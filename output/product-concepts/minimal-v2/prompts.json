@@ -1,0 +1,45 @@
+{
+  "prompt": "Use case: ui-mockup. Edit the supplied Russian «поступишь» desktop application screen into a substantially MORE MINIMALIST refined version. Keep the same screen purpose, meaningful content, Russian language, navigation labels and free unrestricted combinations of interests. Preserve warm off-white #f5f5f3 background and near-black #171717 text from existing landing design. RED IS ONLY A TINY ACCENT, NOT A MAIN COLOR: total saturated red less than 0.5 percent of image. No large red cards, no red backgrounds, no red gradients, no red pills, no red toggles, no red title words. Red only a tiny active nav dot or thin marker and one urgent date if relevant. Active navigation uses neutral gray background and black text. Use black toggles and neutral selected interest chips with thin black border. Eliminate blue and peach panel fills as well: main interface almost entirely offwhite, white, black, muted gray. Remove decorative stock images, decorative illustrations, unnecessary badges and repeated demo labels. Retain one small «Демо-концепт» label. Replace large colored cards with clean typographic sections and fine gray rules; use cards sparingly with subtle 1px borders, small 8-12px radii and NO shadows. Quiet spacious balanced grid, more whitespace, fewer containers inside containers. Compact sidebar with small consistent outline icons. Reduce massive headings to tasteful 36-44px, occasional black serif italic accent inherited from landing. Primary action black, smaller and restrained, can retain small white circular arrow. Clear hierarchy and readable useful density. Edge-to-edge flat desktop screenshot around 16:10, no device frame, no collage. Do not add functions or claims. All data remains illustrative. Screen: ",
+  "screens": [
+    [
+      "01-overview",
+      "Обзор"
+    ],
+    [
+      "02-opportunities",
+      "Возможности"
+    ],
+    [
+      "03-opportunity-detail",
+      "Карточка возможности"
+    ],
+    [
+      "04-applications",
+      "Мои заявки"
+    ],
+    [
+      "05-application-detail",
+      "План участия"
+    ],
+    [
+      "06-calendar",
+      "Календарь"
+    ],
+    [
+      "07-portfolio",
+      "Портфолио"
+    ],
+    [
+      "08-documents",
+      "Документы"
+    ],
+    [
+      "09-profile",
+      "Мой профиль"
+    ],
+    [
+      "10-onboarding",
+      "Первый вход"
+    ]
+  ]
+}

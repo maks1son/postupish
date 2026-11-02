@@ -1,0 +1,46 @@
+{
+  "general": "Use case: ui-mockup. Edit this Russian desktop student planning app screenshot. Preserve its excellent existing information architecture, sidebar navigation, layout grid and screen purpose. Refine the content to be significantly MORE MINIMALIST: remove about 50 percent of nonessential body copy, all verbose introductory paragraphs, redundant explanations and helper captions, shorten task labels, reduce metadata and decorative badges. Retain essential headings, useful subject names, dates and functional controls. Use whitespace to replace removed text rather than filling it. Keep warm offwhite #f5f5f3 and near-black typography, tasteful black serif italics, black primary buttons. Branding MUST be plain lowercase Cyrillic «поступишь» with NO star, asterisk, flower or symbol after it. Slightly MORE red than input, but only small functional accents: active sidebar label/icon red with extremely pale red background, selected filter underline or red outline, tiny indicators and occasional important date. Overall red should stay restrained and never dominate; no large red panels or large red headings. Use red #dc3932. Fine gray rules and minimal subtle borders. No large color blocks, no illustrations or photos added. Do not invent extra features or factual claims. One small «Демо-концепт» badge. Free combinations of academic and creative interests, no forced tracks. Render crisp readable Russian. Flat edge-to-edge landscape desktop UI screenshot, not device mockup. Screen: ",
+  "onboarding": "Remove only the star after the wordmark; preserve attached original screen.",
+  "screens": [
+    [
+      "01-overview",
+      "Обзор"
+    ],
+    [
+      "02-opportunities",
+      "Возможности"
+    ],
+    [
+      "03-opportunity-detail",
+      "Карточка возможности"
+    ],
+    [
+      "04-applications",
+      "Мои заявки"
+    ],
+    [
+      "05-application-detail",
+      "План участия"
+    ],
+    [
+      "06-calendar",
+      "Календарь"
+    ],
+    [
+      "07-portfolio",
+      "Портфолио"
+    ],
+    [
+      "08-documents",
+      "Документы"
+    ],
+    [
+      "09-profile",
+      "Мой профиль"
+    ],
+    [
+      "10-onboarding",
+      "Первый вход"
+    ]
+  ]
+}
