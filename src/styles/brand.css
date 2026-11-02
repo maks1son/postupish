@@ -9,5 +9,3 @@
 
 @media(max-width:360px) { .demo-topline .brand-logo { width: 112px; } }
 
-.brand-logo { aspect-ratio: 1600 / 270; }
-.brand-logo-text { font-family: 'Unbounded Display','Golos Text',Arial,sans-serif; font-weight: 600; font-size: 147px; fill: #000; }
