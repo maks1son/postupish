@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowLeft, ArrowRight, Bell, Bookmark, CalendarDays, Check, FileText, House, Layers, LayoutGrid, Menu, Pencil, Plus, Square, Star, UserRound, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Bell, CalendarDays, Check, FileText, House, Layers, LayoutGrid, Menu, Pencil, Plus, Square, Star, UserRound, X } from 'lucide-react'
 import { BrandLogo } from '@/components/ui/brand-logo'
 import '@/styles/product.css'
 import Opportunities from './opportunities'
-import { interestOptions, opportunities, byDate } from './opportunities-data'
+import Overview from './overview'
+import { readParticipation, type Participation } from './season-data'
+import { interestOptions, opportunities } from './opportunities-data'
 
 type Section = 'Обзор' | 'Возможности' | 'Мои заявки' | 'Календарь' | 'Портфолио' | 'Документы' | 'Мой профиль'
 type Profile = { name: string; grade: string; region: string; interests: string[]; goal: string; format: string; complete: boolean }
@@ -35,17 +37,18 @@ export default function ProductApp() {
   const [savedIds, setSavedIds] = useState<string[]>(() => {
     try { const ids: unknown = JSON.parse(localStorage.getItem('postupish.selections.v1') || '[]'); return Array.isArray(ids) ? ids.filter((id): id is string => typeof id === 'string' && opportunities.some(o => o.id === id)) : [] } catch { return [] }
   })
+  const [participation, setParticipation] = useState<Participation[]>(readParticipation)
+  const [requestedOpportunity, setRequestedOpportunity] = useState<string | null>(null)
   const [noticeOpen, setNoticeOpen] = useState(false)
   const [storageError, setStorageError] = useState(false)
   const heading = useRef<HTMLHeadingElement>(null)
   const profile = saved.profile
   const onboarding = !profile.complete && section === 'Обзор'
-  const selected = opportunities.filter(o => savedIds.includes(o.id)).sort(byDate)
   const toggleSave = (id: string) => setSavedIds(ids => ids.includes(id) ? ids.filter(i => i !== id) : [...ids, id])
   useEffect(() => { document.title = 'Поступишь — мой маршрут' }, [])
   useEffect(() => {
-    try { localStorage.setItem(key, JSON.stringify(saved)); localStorage.setItem('postupish.selections.v1', JSON.stringify(savedIds)); setStorageError(false) } catch { setStorageError(true) }
-  }, [saved, savedIds])
+    try { localStorage.setItem(key, JSON.stringify(saved)); localStorage.setItem('postupish.selections.v1', JSON.stringify(savedIds)); localStorage.setItem('postupish.participation.v1', JSON.stringify(participation)); setStorageError(false) } catch { setStorageError(true) }
+  }, [saved, savedIds, participation])
   useEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' }); heading.current?.focus({ preventScroll: true }) }, [step, section, profile.complete])
   useEffect(() => {
     if (!mobileOpen) return
@@ -61,8 +64,10 @@ export default function ProductApp() {
   }
   const finish = () => { addCustom(); update({ complete: true }); setStep(1) }
   const advance = () => { addCustom(); if (step < 3) setStep(step + 1); else finish() }
-  const switchSection = (title: Section) => { setSection(title); setMobileOpen(false); setNoticeOpen(false) }
-  const startEdit = () => { update({ complete: false }); setStep(1); switchSection('Обзор') }
+  const switchSection = (title: Section) => { setRequestedOpportunity(null); setSection(title); setMobileOpen(false); setNoticeOpen(false) }
+  const openOpportunity = (id: string) => { setRequestedOpportunity(id); setSection('Возможности'); setMobileOpen(false); setNoticeOpen(false) }
+  const startTracking = (id: string) => setParticipation(entries => entries.some(p => p.id === id) ? entries : [...entries, { id, status: 'planned', stages: {} }])
+  const updateParticipation = (id: string, changes: Partial<Participation>) => setParticipation(entries => entries.map(entry => entry.id === id ? { ...entry, ...changes, id: entry.id } : entry))
   return <div className="product-app">
     <a className="p-skip" href="#product-content">К содержимому</a>
     {mobileOpen && <button className="p-nav-scrim" aria-label="Закрыть меню" onClick={() => setMobileOpen(false)} />}
@@ -94,12 +99,7 @@ export default function ProductApp() {
 
           </>}
           <div className="p-welcome-actions">{step > 1 && <button className="p-back" onClick={() => setStep(step - 1)} aria-label="Предыдущий шаг"><ArrowLeft size={22} /></button>}<Action onClick={advance}>{step === 3 ? 'К моему обзору' : 'Продолжить'}</Action><button className="p-text-button" onClick={() => step === 3 ? finish() : setStep(step + 1)}>Пропустить</button></div>
-        </section> : section === 'Обзор' ? <section className="p-overview p-guided-overview">
-          <div className="p-overview-heading"><div><span className="p-eyebrow">{profile.name ? `Привет, ${profile.name}` : 'Хорошо, что ты здесь'}</span><h1 ref={heading} tabIndex={-1}>Найдём твоё <em>следующее.</em></h1></div></div>
-          <div className="p-guided-banner"><span className="p-eyebrow">Возможности ждут</span><h2>Тебе — выбирать.<br /><em>Нам — помогать.</em></h2><Action onClick={() => switchSection('Возможности')}>Посмотреть возможности</Action><span className="p-guided-number" aria-hidden="true">→</span></div>
-          <div className="p-guided-grid"><article><div className="p-block-heading"><h2>Твой выбор <span>{selected.length || ''}</span></h2><Bookmark size={20} /></div>{selected.length ? <div className="p-selected-opportunities">{selected.map(o => <div key={o.id}><span>{o.title}<small>{o.dateLabel}</small></span><button aria-label={`Убрать из сохранённого: ${o.title}`} onClick={() => toggleSave(o.id)}><X size={16} /></button></div>)}</div> : <button className="p-selection-empty" onClick={() => switchSection('Возможности')}><span>Найдём то, что откликается</span><ArrowRight size={19} /></button>}</article><article><div className="p-block-heading"><h2>Твои интересы</h2><button className="p-icon-button" aria-label="Изменить интересы" onClick={() => { update({ complete: false }); setStep(2) }}><Pencil size={18} /></button></div><div className="p-overview-interests">{profile.interests.length ? profile.interests.map(i => <span key={i}>{i}</span>) : <span>Открыт всему новому</span>}</div></article></div>
-          <div className="p-overview-footer"><span>{[profile.grade && `${profile.grade} класс`, profile.region, profile.format].filter(Boolean).join(' · ') || 'В своём темпе. Своим путём.'}</span><button onClick={startEdit}>Изменить знакомство <Pencil size={14} /></button></div>
-        </section> : section === 'Возможности' ? <Opportunities savedIds={savedIds} onSave={toggleSave} /> : null}
+        </section> : section === 'Обзор' ? <Overview name={profile.name} interests={profile.interests} savedIds={savedIds} participation={participation} onTrack={startTracking} onUpdate={updateParticipation} onRemove={id => setParticipation(entries => entries.filter(p => p.id !== id))} onOpen={openOpportunity} onExplore={() => switchSection('Возможности')} onEditInterests={() => { update({ complete: false }); setStep(2) }} /> : section === 'Возможности' ? <Opportunities key={requestedOpportunity || 'feed'} initialItemId={requestedOpportunity || undefined} savedIds={savedIds} onSave={toggleSave} trackedIds={participation.map(p => p.id)} onTrack={startTracking} onViewOverview={() => switchSection('Обзор')} /> : null}
       </main>
     </div>
 
