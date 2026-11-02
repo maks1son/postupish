@@ -2,6 +2,7 @@ import { ArrowDown, ArrowUpRight, Atom, CodeXml, Palette, Sparkles } from 'lucid
 
 export default function HeroSection({ onDemo }: { onDemo: () => void }) {
   return <section className="hero-section page-width" aria-labelledby="hero-heading">
+    <div className="hero-route" aria-hidden="true"><span>Сейчас</span><i /><span className="hero-route-end">Вуз мечты <ArrowUpRight size={13} /></span></div>
     <div className="hero-intro"><span className="status-dot" /> Твой вуз. Твои люди. Твоё будущее.</div>
     <h1 id="hero-heading">Вуз мечты.<br />Твой путь <em>к БВИ.</em></h1>
     <p className="hero-description">Путь к поступлению без вступительных испытаний — через олимпиады.<br className="desktop-break" /> Найди свои возможности и собери маршрут к университету мечты.</p>

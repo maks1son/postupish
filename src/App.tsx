@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowDown, ArrowUpRight, CalendarDays, Check, FileText, FolderOpen, GraduationCap, Plus, ScanLine, Search, ShieldCheck, Sparkles } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { BrandLogo } from '@/components/ui/brand-logo'
 import { OriginButton } from '@/components/ui/origin-button'
 import { ProductDemo, type DemoPanel } from '@/components/landing/product-demo'
@@ -90,7 +89,14 @@ export default function App() {
 
         <section id="faq" className="faq-section page-width reveal" aria-labelledby="faq-heading"><div><p className="eyebrow">05 — Кстати</p><h2 id="faq-heading">Есть<br />вопросы<span className="lime-dot">?</span></h2></div><div className="faq-list">{faqs.map((faq, index) => <article key={faq.question} className={openFaq === index ? 'faq-item is-open' : 'faq-item'}><h3><button id={`faq-button-${index}`} aria-expanded={openFaq === index} aria-controls={`faq-answer-${index}`} onClick={() => setOpenFaq(openFaq === index ? null : index)}>{faq.question}<Plus size={23} /></button></h3><div id={`faq-answer-${index}`} role="region" aria-labelledby={`faq-button-${index}`} hidden={openFaq !== index}><p>{faq.answer}</p></div></article>)}</div></section>
 
-        <section className="final-section page-width reveal"><div className="final-meta"><span>Ради этого момента</span><span>9—11 класс / Россия</span></div><h2><span className="final-lead">Однажды ты скажешь:</span><span className="final-quote">«Я поступил».</span></h2><div className="final-bottom"><p>Впереди — твой вуз, твои люди, твоя новая жизнь.<br />Первый шаг к ней можно сделать уже сейчас.</p><Button variant="dark" onClick={() => setDemoPanel('opportunities')}>Сделать первый шаг <ArrowUpRight size={21} /></Button><span className="final-note">Пока — интерактивный концепт.<br />Дальше — больше.</span></div></section>
+        <section className="closing-section page-width" aria-labelledby="closing-heading">
+          <div className="closing-top"><span><i /> Дальше — твоя история</span><span>Поступишь / 9–11 класс</span></div>
+          <div className="closing-grid">
+            <h2 id="closing-heading">Всё начинается<br />с твоего <em>шага.</em></h2>
+            <div className="closing-action"><p>Тот самый кампус. Первая пара. Люди, с которыми ты на одной волне.</p><p>Начни с возможности, которая приблизит тебя к этой жизни.</p><OriginButton onClick={() => setDemoPanel('opportunities')}>Найти свой первый шаг <ArrowUpRight size={19} /></OriginButton><span>Посмотри, как это будет работать — в демо.</span></div>
+          </div>
+          <div className="closing-baseline"><span>Твой вуз мечты — впереди.</span><ArrowUpRight aria-hidden="true" size={35} strokeWidth={1} /></div>
+        </section>
       </main>
 
       <footer className="site-footer page-width"><a className="wordmark" href="#" aria-label="Поступишь, в начало"><BrandLogo /></a><span>Твой следующий шаг.</span><a href="#idea">Наверх <ArrowUpRight size={15} /></a></footer>

@@ -46,7 +46,7 @@ svg { flex-shrink: 0; }
 
 /* Hero: centered sans + italic serif, soft blue/yellow light, reference drawer. */
 .hero-shell { position: relative; overflow: clip; background: #fdfdfb; }
-.hero-shell::before { content: ''; position: absolute; inset: 110px -15% 0; pointer-events: none; background: radial-gradient(ellipse at 23% 61%, #fce0dbb0, transparent 46%), radial-gradient(ellipse at 76% 59%, #f8b1a68a, transparent 41%); }
+.hero-shell::before { content: ''; position: absolute; inset: 110px -15% 0; pointer-events: none; background: radial-gradient(ellipse at 23% 60%, #f8c8bf99, transparent 44%), radial-gradient(ellipse at 77% 60%, #f8c8bf99, transparent 44%); }
 .hero-shell > * { position: relative; }
 .hero-section { text-align: center; padding-top: 112px; padding-bottom: 32px; }
 .hero-intro { display: inline-flex; align-items: center; gap: 9px; font-size: 12px; color: #66665e; margin-bottom: 28px; }
