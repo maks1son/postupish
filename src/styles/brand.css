@@ -8,3 +8,6 @@
 @media(max-width:480px) { .site-header .brand-logo { width: 195px; }.drawer-top .brand-logo { width: 190px; }.site-footer .brand-logo { width: 170px; }.demo-topline .brand-logo { width: 124px; } }
 
 @media(max-width:360px) { .demo-topline .brand-logo { width: 112px; } }
+
+.brand-logo { aspect-ratio: 1600 / 270; }
+.brand-logo-text { font-family: 'Unbounded Display','Golos Text',Arial,sans-serif; font-weight: 600; font-size: 147px; fill: #000; }
