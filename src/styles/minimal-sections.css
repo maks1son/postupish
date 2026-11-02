@@ -29,18 +29,26 @@
 .hero-route > i::before, .hero-route > i::after { content: ''; position: absolute; width: 5px; height: 5px; top: -2px; border-radius: 50%; background: #d9c2bc; }
 .hero-route > i::before { left: 0; }.hero-route > i::after { right: 0; background: #d36a5e; }
 .hero-route-end { display: inline-flex; align-items: center; gap: 5px; color: #9c554b; }
-.closing-section { margin-top: 125px; padding-top: 28px; border-top: 1px solid #dcdcd5; }
-.closing-top { display: flex; justify-content: space-between; gap: 20px; font-size: 11px; color: #86837c; }
-.closing-top > span:first-child { display: flex; gap: 9px; align-items: center; color: #9c554b; }
-.closing-top i { width: 6px; height: 6px; border-radius: 50%; background: #dd7669; }
-.closing-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 8%; align-items: center; padding: 65px 0 75px; }
-.closing-grid h2 { font-size: clamp(48px,6.4vw,91px); line-height: 1.04; letter-spacing: -.065em; font-weight: 500; }
-.closing-grid h2 em { font-family: 'Cormorant Garamond',Georgia,serif; font-size: 1.18em; font-weight: 500; color: #b4574a; }
-.closing-action > p { color: #77756e; font-size: 15px; line-height: 1.7; max-width: 320px; margin-bottom: 16px; }
-.closing-action .origin-button { margin-top: 16px; border-color: #e6b7ac; background: #f9e8e2; }
-.closing-action > span { display: block; font-size: 10px; color: #8b877f; margin-top: 17px; line-height: 1.6; }
-.closing-baseline { display: flex; align-items: center; justify-content: space-between; padding: 18px 0; border-top: 1px solid #dcdcd5; color: #858078; font-size: 11px; }
-.closing-baseline > svg { color: #b4574a; }
 @media(min-width:1600px) { .hero-section { padding-top: 65px; } }
 @media(max-width:760px) { .hero-section { padding-top: 28px; }.hero-route { margin-bottom: 35px; width: 220px; font-size: 9px; }.closing-section { margin-top: 80px; }.closing-grid { gap: 35px; grid-template-columns: 1fr; padding: 45px 0; }.closing-grid h2 { font-size: clamp(44px,8vw,65px); }.closing-action > p { max-width: 390px; font-size: 14px; }.closing-top { font-size: 9px; } }
 @media(max-width:480px) { .hero-section { padding-top: 23px; }.hero-route { margin-bottom: 30px; width: 200px; }.closing-grid h2 { font-size: 11.5vw; }.closing-top > span:last-child { display: none; }.closing-action .origin-button { width: auto; padding-inline: 22px; }.closing-baseline { font-size: 10px; } }
+
+/* Reference-led final CTA: oversized heading and two contrasting cards. */
+.closing-section { margin-top: 120px; padding: 52px 0 30px; background: #dedbd3; }
+.closing-section h2 { margin: 0 0 78px; max-width: 1000px; font-size: clamp(45px,5.4vw,82px); font-weight: 550; line-height: 1.12; letter-spacing: -.065em; }
+.closing-section h2 > span { color: #fff; }
+.closing-cards { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 22px; }
+.closing-card { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; padding: 40px; border-radius: 36px; background: #fff; color: #252523; }
+.closing-card-dark { background: #282827; color: #fff; }
+.closing-photo { width: 92px; height: 92px; object-fit: cover; border-radius: 25px; margin-bottom: 27px; }
+.closing-card h3 { font-size: clamp(24px,2.5vw,35px); font-weight: 500; letter-spacing: -.045em; line-height: 1.15; margin-bottom: 20px; }
+.closing-card ul { padding-left: 18px; margin: 0 0 55px; font-size: 14px; line-height: 1.8; color: #686861; }
+.closing-card-dark ul { color: #dadad5; }
+.closing-card .origin-button { margin-top: auto; background: #f6b3a8; border: 0; min-height: 55px; padding: 16px 25px; font-size: 14px; border-radius: 10px; }
+.closing-card-dark .origin-button { color: #242422; }
+.closing-card-dark .origin-button[data-filled=true] { color: #fff; }
+.closing-card-dark .origin-button-fill { background: #9b3d34; }
+.closing-demo-note { color: #6e6b64; font-size: 10px; line-height: 1.6; margin-top: 24px; }
+@media(max-width:1100px) { .closing-card { padding: 30px; border-radius: 30px; }.closing-card ul { font-size: 12px; }.closing-card .origin-button { font-size: 12px; padding-inline: 18px; } }
+@media(max-width:760px) { .closing-section { margin-top: 80px; padding-top: 40px; }.closing-section h2 { font-size: 8vw; margin-bottom: 42px; }.closing-cards { grid-template-columns: 1fr; gap: 16px; }.closing-card { padding: 30px; }.closing-card h3 { font-size: 29px; }.closing-card ul { font-size: 14px; margin-bottom: 35px; }.closing-photo { width: 80px; height: 80px; border-radius: 22px; margin-bottom: 24px; }.closing-card .origin-button { width: auto; font-size: 13px; } }
+@media(max-width:380px) { .closing-card { padding: 25px; border-radius: 26px; }.closing-card h3 { font-size: 26px; }.closing-card ul { font-size: 12px; }.closing-card .origin-button { width: 100%; font-size: 11px; padding-inline: 12px; } }

@@ -89,13 +89,25 @@ export default function App() {
 
         <section id="faq" className="faq-section page-width reveal" aria-labelledby="faq-heading"><div><p className="eyebrow">05 — Кстати</p><h2 id="faq-heading">Есть<br />вопросы<span className="lime-dot">?</span></h2></div><div className="faq-list">{faqs.map((faq, index) => <article key={faq.question} className={openFaq === index ? 'faq-item is-open' : 'faq-item'}><h3><button id={`faq-button-${index}`} aria-expanded={openFaq === index} aria-controls={`faq-answer-${index}`} onClick={() => setOpenFaq(openFaq === index ? null : index)}>{faq.question}<Plus size={23} /></button></h3><div id={`faq-answer-${index}`} role="region" aria-labelledby={`faq-button-${index}`} hidden={openFaq !== index}><p>{faq.answer}</p></div></article>)}</div></section>
 
-        <section className="closing-section page-width" aria-labelledby="closing-heading">
-          <div className="closing-top"><span><i /> Дальше — твоя история</span><span>Поступишь / 9–11 класс</span></div>
-          <div className="closing-grid">
-            <h2 id="closing-heading">Всё начинается<br />с твоего <em>шага.</em></h2>
-            <div className="closing-action"><p>Тот самый кампус. Первая пара. Люди, с которыми ты на одной волне.</p><p>Начни с возможности, которая приблизит тебя к этой жизни.</p><OriginButton onClick={() => setDemoPanel('opportunities')}>Найти свой первый шаг <ArrowUpRight size={19} /></OriginButton><span>Посмотри, как это будет работать — в демо.</span></div>
+        <section className="closing-section" aria-labelledby="closing-heading">
+          <div className="page-width">
+            <h2 id="closing-heading">Твой <span>вуз</span> ближе,<br />когда есть план.</h2>
+            <div className="closing-cards">
+              <article className="closing-card">
+                <img className="closing-photo" src="/images/campus/msu-aerial.jpg" alt="" loading="lazy" />
+                <h3>Найди свою возможность</h3>
+                <ul><li>Олимпиады, конкурсы, гранты и смены</li><li>Выбор по твоим интересам и целям</li><li>Условия из официальных источников</li></ul>
+                <OriginButton onClick={() => setDemoPanel('opportunities')}>Посмотреть возможности <ArrowUpRight size={19} /></OriginButton>
+              </article>
+              <article className="closing-card closing-card-dark">
+                <img className="closing-photo" src="/images/campus/hse-walkways.jpg" alt="" loading="lazy" />
+                <h3>Собери свой маршрут</h3>
+                <ul><li>Понятные шаги к большой цели</li><li>Заявки и важные даты в одном месте</li><li>Достижения и документы под рукой</li></ul>
+                <OriginButton onClick={() => setDemoPanel('applications')}>Начать свой маршрут <ArrowUpRight size={19} /></OriginButton>
+              </article>
+            </div>
+            <p className="closing-demo-note">Попробуй интерактивный концепт. Примеры в демо — вымышленные.</p>
           </div>
-          <div className="closing-baseline"><span>Твой вуз мечты — впереди.</span><ArrowUpRight aria-hidden="true" size={35} strokeWidth={1} /></div>
         </section>
       </main>
 
