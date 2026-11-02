@@ -31,7 +31,7 @@ pnpm dev
 
 ## После настройки GitHub
 
-Приватный репозиторий: https://github.com/maks1son/postupish. После первичной загрузки исходников (статус указан в PROJECT_STATE.md) выполните под своим GitHub-аккаунтом:
+Проект загружен в приватный репозиторий: https://github.com/maks1son/postupish. Выполните под своим GitHub-аккаунтом:
 
 ```powershell
 git clone https://github.com/maks1son/postupish.git
