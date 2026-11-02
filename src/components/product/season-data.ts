@@ -39,14 +39,18 @@ export function dayWord(value: number) { const n = Math.abs(value) % 100; return
 export function openRegistrations(now: Date) {
   return registrationWindows.filter(w => daysUntil(w.end, now) >= 0 && (!w.start || daysUntil(w.start, now) <= 0)).sort((a, b) => a.end.localeCompare(b.end))
 }
-export function nextCalendarEvent(ids: string[], now: Date, completed: Record<string, string[]> = {}) {
+export function nextCalendarEvents(ids: string[], now: Date, completed: Record<string, string[]> = {}) {
   const all = Object.entries(schedules).flatMap(([id, stages]) => stages.flatMap(stage => {
     if (stage.kind === 'registration' || completed[id]?.includes(stage.id)) return []
     const date = stage.start && daysUntil(stage.start, now) >= 0 ? stage.start : stage.end && daysUntil(stage.end, now) >= 0 ? stage.end : undefined
     if (!date) return []
     return [{ id, stage, date, closing: date === stage.end && date !== stage.start }]
   })).sort((a, b) => a.date.localeCompare(b.date))
-  return all.find(event => ids.includes(event.id)) || all[0]
+  const personal = all.filter(event => ids.includes(event.id))
+  return personal.length ? personal.filter((event, index) => personal.findIndex(candidate => candidate.id === event.id) === index) : all.slice(0, 1)
+}
+export function nextCalendarEvent(ids: string[], now: Date, completed: Record<string, string[]> = {}) {
+  return nextCalendarEvents(ids, now, completed)[0]
 }
 export function readParticipation(): Participation[] {
   try {
