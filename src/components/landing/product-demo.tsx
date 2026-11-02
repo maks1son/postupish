@@ -2,6 +2,7 @@ import * as Dialog from '@radix-ui/react-dialog'
 import { ArrowRight, Bookmark, Check, ChevronRight, FileText, FolderOpen, Plus, Search, ShieldCheck, Sparkles, X } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
+import { BrandLogo } from '@/components/ui/brand-logo'
 
 export type DemoPanel = 'opportunities' | 'applications' | 'calendar' | 'portfolio' | 'documents'
 
@@ -40,7 +41,7 @@ export function ProductDemo({ panel, onPanelChange, onClose }: {
         <Dialog.Overlay className="demo-overlay" />
         <Dialog.Content className="demo-dialog">
           <div className="demo-topline">
-            <div className="wordmark">поступишь<span className="brand-star">✳</span></div>
+            <div className="wordmark"><BrandLogo /></div>
             <span className="demo-badge">Интерактивный концепт</span>
             <Dialog.Close className="icon-button" aria-label="Закрыть демо"><X size={21} /></Dialog.Close>
           </div>

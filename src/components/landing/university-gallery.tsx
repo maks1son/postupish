@@ -4,10 +4,10 @@ import { TiltedGridHero } from '@/components/ui/tilted-grid-hero'
 import credits from '../../../public/images/campus/credits.json'
 
 const campusImages = [
-  { src: '/images/campus/msu-summer.jpg', alt: 'Главное здание МГУ имени М. В. Ломоносова' },
-  { src: '/images/campus/spbu-staircase.jpg', alt: 'Парадная лестница СПбГУ в здании Двенадцати коллегий' },
-  { src: '/images/campus/hse-pokrovka.jpg', alt: 'Корпус НИУ ВШЭ на Покровском бульваре' },
-  { src: '/images/campus/spbu.jpg', alt: 'Здание Двенадцати коллегий СПбГУ' },
+  { src: '/images/campus/msu-aerial.jpg', alt: 'Панорамный вид главного здания МГУ и зелёного кампуса' },
+  { src: '/images/campus/hse-atrium-wide.jpg', alt: 'Светлый центральный атриум НИУ ВШЭ на Покровке' },
+  { src: '/images/campus/innopolis-modern.jpg', alt: 'Современный учебный корпус Университета Иннополис' },
+  { src: '/images/campus/hse-walkways.jpg', alt: 'Стеклянные галереи и лестницы кампуса НИУ ВШЭ' },
 ]
 
 export default function UniversityGallery() {
@@ -27,6 +27,6 @@ export default function UniversityGallery() {
       <div className="campus-bottom"><p>Первая пара. Свои люди. Совсем другой масштаб.<br />Всё это начинается с твоего решения поступить.</p><a href="#idea" className="campus-next">От мечты — к маршруту <ArrowDown size={15} /></a></div>
       <button className="campus-pause" onClick={() => setPaused(value => !value)} aria-pressed={paused} aria-label={paused ? 'Продолжить ленту фотографий' : 'Приостановить ленту фотографий'}>{paused ? <Play size={14} /> : <Pause size={14} />}</button>
     </TiltedGridHero>
-    <div className="campus-source-bar page-width"><span>МГУ · НИУ ВШЭ · СПбГУ</span><details><summary>Фотографии и авторы</summary><div className="photo-credits"><p>Фотографии показывают университетскую атмосферу. Упоминание вузов не означает партнёрство с проектом.</p>{credits.filter(credit => campusImages.some(image => image.src.endsWith(`/${credit.file}`))).map(credit => <div key={credit.file}><a href={credit.source} target="_blank" rel="noreferrer">{credit.alt} — {credit.author}</a><span> · </span>{credit.licenseUrl ? <a href={credit.licenseUrl} target="_blank" rel="noreferrer">{credit.license}</a> : <span>{credit.license}</span>}</div>)}<span>Фото показаны с кадрированием. Исходные изображения и лицензии — по ссылкам выше.</span></div></details></div>
+    <div className="campus-source-bar page-width"><span>МГУ · НИУ ВШЭ · Иннополис</span><details><summary>Фотографии и авторы</summary><div className="photo-credits"><p>Фотографии показывают университетскую атмосферу. Упоминание вузов не означает партнёрство с проектом.</p>{credits.filter(credit => campusImages.some(image => image.src.endsWith(`/${credit.file}`))).map(credit => <div key={credit.file}><a href={credit.source} target="_blank" rel="noreferrer">{credit.alt} — {credit.author}</a><span> · </span>{credit.licenseUrl ? <a href={credit.licenseUrl} target="_blank" rel="noreferrer">{credit.license}</a> : <span>{credit.license}</span>}</div>)}<span>Фото показаны с кадрированием и лёгкой цветокоррекцией. Источники и сведения о правах — по ссылкам выше.</span></div></details></div>
   </section>
 }

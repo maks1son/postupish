@@ -64,5 +64,50 @@
     "license": "CC BY 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
     "treatment": "Displayed with responsive CSS cropping; original downloaded image preserved."
+  },
+  {
+    "file": "innopolis-modern.jpg",
+    "title": "File:Innopolis University.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Innopolis_University.jpg",
+    "imageSource": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Innopolis_University.jpg/1280px-Innopolis_University.jpg",
+    "author": "Lesya Polyakova / Innopolis Media",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "description": "Университет Иннополис",
+    "alt": "Университет Иннополис — современный учебный корпус",
+    "treatment": "Responsive CSS cropping and subtle CSS colour grading; original image preserved."
+  },
+  {
+    "file": "hse-atrium-wide.jpg",
+    "alt": "НИУ ВШЭ — центральный атриум кампуса «Покровка»",
+    "title": "НИУ ВШЭ — центральный атриум кампуса «Покровка»",
+    "source": "https://admissions.hse.ru/campustour/",
+    "imageSource": "https://admissions.hse.ru/pubs/share/direct/788168548.jpg",
+    "author": "Источник: НИУ ВШЭ, официальный кампус-тур «Покровка»",
+    "license": "Права принадлежат правообладателю",
+    "licenseUrl": "",
+    "treatment": "Responsive CSS cropping and subtle CSS colour grading; original image preserved."
+  },
+  {
+    "file": "hse-walkways.jpg",
+    "alt": "НИУ ВШЭ — стеклянные галереи кампуса «Покровка»",
+    "title": "НИУ ВШЭ — стеклянные галереи кампуса «Покровка»",
+    "source": "https://admissions.hse.ru/campustour/",
+    "imageSource": "https://admissions.hse.ru/pubs/share/direct/890748055.jpg",
+    "author": "Источник: НИУ ВШЭ, официальный кампус-тур «Покровка»",
+    "license": "Права принадлежат правообладателю",
+    "licenseUrl": "",
+    "treatment": "Responsive CSS cropping and subtle CSS colour grading; original image preserved."
+  },
+  {
+    "file": "msu-aerial.jpg",
+    "alt": "МГУ — панорамный вид главного здания и зелёного кампуса",
+    "title": "МГУ — панорама университетского кампуса",
+    "source": "https://remont.msu.ru/math",
+    "imageSource": "https://static.tildacdn.com/tild3334-6361-4133-b562-653964663765/1157104_cr2.jpg",
+    "author": "Источник: официальный сайт МГУ, проект обновления аудиторий мехмата",
+    "license": "Права принадлежат правообладателю",
+    "licenseUrl": "",
+    "treatment": "Responsive CSS cropping and subtle CSS colour grading; original image preserved."
   }
 ]
