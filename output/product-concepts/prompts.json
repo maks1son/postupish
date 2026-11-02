@@ -1,0 +1,55 @@
+{
+  "base": "Use case: ui-mockup. Generate ONE polished high fidelity desktop web application screenshot, landscape aspect ratio about 16:10, edge-to-edge flat UI, no physical monitor, no perspective, no presentation collage. Russian student admissions planning product «поступишь✳». Match existing landing visual system exactly: warm offwhite #f5f5f3 page background, near-black #171717 typography, Golos Text-like modern Cyrillic sans, oversized editorial headings 46-60px with occasional Cormorant Garamond italic serif accent. USER REQUIREMENT accent is RED #e4473f (not coral, orange or lime), use sparingly for active navigation, dots, small badges, selected states. Black pill-shaped primary buttons with white circular arrow inset. Fine gray dividers, restrained corner radii 18px, soft pale blue #e8f0f6 and peach #f5e6db secondary card surfaces, ample whitespace, deliberate asymmetric compositions, professional usable application density. Persistent left sidebar approx 210px: wordmark «поступишь✳», nav «Обзор», «Возможности», «Мои заявки», «Календарь», «Портфолио», «Документы»; bottom «Мой профиль». Active current item light red with red small icon. Compact top bar with breadcrumb, «Демо-концепт» and notification icon, no noisy decorations. Content width approx 1100px. Sharp readable Russian text, crisp thin line icons. Consistent coherent UI across series. All examples fictional and subtly labeled «Демонстрационные данные». No real organization deadlines or factual admissions claims, no forced science/humanities academic profiles, no lime accents. Specific screen: ",
+  "screens": [
+    [
+      "01-overview",
+      "Обзор",
+      "Large heading «Твой следующий шаг.» with one italic serif word. Priority task panel «Подготовить работу» and black pill action. Upcoming deadlines list, two current applications, small suggested opportunities, subtle cropped campus photograph. Asymmetric editorial layout."
+    ],
+    [
+      "02-opportunities",
+      "Возможности",
+      "Heading «Найди своё.» Search field, editable interest chips Математика, Русский язык, Информатика, Рисование, Литература all simultaneously selectable. Filter row Класс, Формат, Сроки. 6 spacious opportunity cards with fictional names and category tags, bookmarks. Clearly distinguish available filters from selected interests. No forced academic tracks."
+    ],
+    [
+      "03-opportunity-detail",
+      "Карточка возможности",
+      "Fictional opportunity «Математика вокруг нас». Back link to catalog. Large title, demonstration badge, save icon, black «Добавить в план» action. Eligibility 9–11 класс shown as illustrative only, timeline of selection stages, requirements, what participation offers, official-source section explicitly «Источник появится после проверки». Right summary panel. No admissions guarantees."
+    ],
+    [
+      "04-applications",
+      "Мои заявки",
+      "Heading «От планов — к действию.» List / board switch with board active. Three columns «Планирую», «Готовлю заявку», «Жду результат». 5 fictional participation cards, each with next step and small checklist progress. Red nearest deadline accent. restrained airy kanban; no giant charts."
+    ],
+    [
+      "05-application-detail",
+      "План участия",
+      "Fictional application «Конкурс идей». Back to applications, title and status «Готовлю заявку». Main area checklist with completed and pending tasks, task «Написать описание проекта» expanded. Right rail nearest personal deadline, required documents checklist and notes. Tabs «План», «Документы», «Заметки», «Результат». Obvious next action."
+    ],
+    [
+      "06-calendar",
+      "Календарь",
+      "Heading «Всё вовремя.» Large beautifully typeset month calendar «Ноябрь 2026» with weekdays and correct grid Nov 1 Sunday, restrained red selected date, pale blue and peach event blocks. Right upcoming agenda with personal tasks and organizer stages labeled distinctly. Month/list toggle, black «Добавить задачу» pill. Illustrative dates only."
+    ],
+    [
+      "07-portfolio",
+      "Портфолио",
+      "Heading «Есть чем гордиться.» Editorial grid of achievement cards and document thumbnails labeled «Пример достижения», fictional literature, mathematics, art and coding examples together. Year and subject filters, black «Добавить достижение» action, one featured warm red card. No fake real institution awards, no inflated counters. No admissions guarantees."
+    ],
+    [
+      "08-documents",
+      "Документы",
+      "Heading «Всё нужное — под рукой.» Search, folders «Эссе», «Резюме», «Согласия», «Конкурсные работы». Document table with filename, related application, update date and draft status. Right preview of a fictional motivational-letter outline with organizer requirements panel. Black «Добавить документ» action. Demo file badges, no real personal data."
+    ],
+    [
+      "09-profile",
+      "Мой профиль",
+      "Heading «Можно быть разным.» Profile fields class and region, optional goals. Prominent editable interest chips «Математика», «Русский язык», «Информатика», «Рисование», «Литература» together and «Добавить интерес». Text «Выбирай любые интересы — их можно менять». No technical/humanitarian grouping. Lower settings for notifications and privacy with clean toggles. Initials avatar no invented personal biography."
+    ],
+    [
+      "10-onboarding",
+      "Первый вход",
+      "Centered welcoming step 2 of 3 onboarding in same application shell but minimal navigation. Heading «Что тебе интересно?» with italic serif word. Multiselect generous subject chips mixing mathematics, Russian, informatics, drawing, literature; selected chips pale red with red border. «Можно выбрать сколько угодно и изменить позже». Optional custom interest input. Black continue pill with white circular arrow and subtle skip link. Very faint blue and warm gradient same as landing."
+    ]
+  ]
+}
