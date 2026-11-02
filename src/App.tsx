@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowDown, ArrowUpRight, CalendarDays, Check, FileText, FolderOpen, GraduationCap, Plus, ScanLine, Search, ShieldCheck, Sparkles } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { BrandLogo } from '@/components/ui/brand-logo'
-import { FeaturePreview } from '@/components/landing/feature-preview'
+import { OriginButton } from '@/components/ui/origin-button'
 import { ProductDemo, type DemoPanel } from '@/components/landing/product-demo'
 import AgencyHeroSection from '@/components/ui/hero-01'
 import UniversityGallery from '@/components/landing/university-gallery'
@@ -47,10 +47,8 @@ export default function App() {
             <h2 className="about-title">Хочешь<br />в тот самый<br /><span>вуз</span>?</h2>
             <div className="about-copy">
               <h2>Однажды скажешь:<br /><span>«Я поступил».</span></h2>
-              <p>Зайти в кампус уже студентом. Найти людей, с которыми на одной волне. Учиться тому, что правда зажигает.</p>
-              <p>А пока — выбрать направление, найти подходящие олимпиады и собрать маршрут к поступлению. В том числе к БВИ — без вступительных испытаний.</p>
-              <Button onClick={() => setDemoPanel('opportunities')}>Посмотреть, как это работает <ArrowUpRight size={19} /></Button>
-              <span className="audience-note">Для школьников 9–11 классов. И больших планов.</span>
+              <p>Найди свои олимпиады и собери путь в вуз мечты — от первого шага до поступления.</p>
+              <OriginButton onClick={() => setDemoPanel('opportunities')}>Посмотреть, как это работает <ArrowUpRight size={19} /></OriginButton>
               <details className="bvi-detail"><summary>Как работает путь к БВИ?</summary><p>Право на БВИ зависит от олимпиадного результата и правил выбранного вуза, программы и года приёма. Для ряда олимпиад требуется подтверждающий результат ЕГЭ. Проверяй условия своего набора.</p><a href="https://ba.hse.ru/trajectory" target="_blank" rel="noreferrer">Пример: официальные траектории НИУ ВШЭ ↗</a><span>Источник проверен 2 ноября 2026 года.</span></details>
             </div>
           </div>
@@ -60,11 +58,10 @@ export default function App() {
         <section id="possibilities" className="features-section page-width">
           <div className="section-heading reveal"><div><p className="eyebrow">02 — Что внутри</p><h2>Всё сложится<span className="lime-dot">.</span></h2></div><p>Когда возможности, планы и достижения<br className="desktop-break" /> наконец собираются в одном месте.</p></div>
           <div className="features-grid">
-            {features.map(({ icon: Icon, ...feature }) => <button key={feature.id} className={`feature-card feature-${feature.theme} reveal`} onClick={() => setDemoPanel(feature.id)} aria-label={`${feature.title} — открыть демо`}>
-              <div className="feature-top"><span className="feature-icon"><Icon size={19} strokeWidth={1.7} /></span><span className="feature-number">/{feature.number}</span><ArrowUpRight className="feature-arrow" size={23} /></div>
+            {features.map(feature => <button key={feature.id} className={`feature-card feature-${feature.theme} reveal`} onClick={() => setDemoPanel(feature.id)} aria-label={`${feature.title} — открыть демо`}>
+              <div className="feature-top"><span className="feature-number">{feature.number}</span><ArrowUpRight className="feature-arrow" size={23} /></div>
               <h3>{feature.title}</h3>
-              <FeaturePreview type={feature.id} />
-              <div className="feature-bottom"><p>{feature.text}</p><div className="feature-tags">{feature.tags.map(tag => <span key={tag}>{tag}</span>)}</div></div>
+              <div className="feature-bottom"><p>{feature.text}</p></div>
             </button>)}
           </div>
         </section>
