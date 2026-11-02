@@ -91,6 +91,7 @@ export default function App() {
 
         <section className="closing-section" aria-labelledby="closing-heading">
           <div className="page-width">
+            <p className="eyebrow closing-eyebrow">06 — Твой первый шаг</p>
             <h2 id="closing-heading">Твой <span>вуз</span> ближе,<br />когда есть план.</h2>
             <div className="closing-cards">
               <article className="closing-card">
@@ -99,7 +100,7 @@ export default function App() {
                 <ul><li>Олимпиады, конкурсы, гранты и смены</li><li>Выбор по твоим интересам и целям</li><li>Условия из официальных источников</li></ul>
                 <button className="closing-cta" onClick={() => setDemoPanel('opportunities')}>Найти возможность <span><ArrowUpRight size={20} /></span></button>
               </article>
-              <article className="closing-card closing-card-dark">
+              <article className="closing-card">
                 <img className="closing-photo" src="/images/campus/hse-walkways.jpg" alt="" loading="lazy" />
                 <h3>Собери свой маршрут</h3>
                 <ul><li>Понятные шаги к большой цели</li><li>Заявки и важные даты в одном месте</li><li>Достижения и документы под рукой</li></ul>

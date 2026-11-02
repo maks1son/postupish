@@ -58,3 +58,11 @@
 @media(max-width:380px) { .closing-cta { width: 100%; padding-left: 17px; font-size: 12px; gap: 14px; } }
 
 @media(max-width:760px) { .hero-route { transform: translateY(-18px); } }
+
+/* The final section shares one palette and the page's numbered structure. */
+.closing-section > .page-width { border-top: 1px solid #dcdcd5; padding-top: 38px; }
+.closing-eyebrow { margin-bottom: 30px; }
+.closing-section h2 { margin-bottom: 48px; }
+.closing-card { border: 1px solid #e4e3dc; background: #fff; }
+.closing-card .closing-cta { background: #20201e; color: #fff; }
+@media(max-width:760px) { .closing-section > .page-width { padding-top: 28px; }.closing-eyebrow { margin-bottom: 24px; }.closing-section h2 { margin-bottom: 32px; } }
