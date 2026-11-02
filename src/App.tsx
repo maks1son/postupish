@@ -97,13 +97,13 @@ export default function App() {
                 <img className="closing-photo" src="/images/campus/msu-aerial.jpg" alt="" loading="lazy" />
                 <h3>Найди свою возможность</h3>
                 <ul><li>Олимпиады, конкурсы, гранты и смены</li><li>Выбор по твоим интересам и целям</li><li>Условия из официальных источников</li></ul>
-                <OriginButton onClick={() => setDemoPanel('opportunities')}>Посмотреть возможности <ArrowUpRight size={19} /></OriginButton>
+                <button className="closing-cta" onClick={() => setDemoPanel('opportunities')}>Найти возможность <span><ArrowUpRight size={20} /></span></button>
               </article>
               <article className="closing-card closing-card-dark">
                 <img className="closing-photo" src="/images/campus/hse-walkways.jpg" alt="" loading="lazy" />
                 <h3>Собери свой маршрут</h3>
                 <ul><li>Понятные шаги к большой цели</li><li>Заявки и важные даты в одном месте</li><li>Достижения и документы под рукой</li></ul>
-                <OriginButton onClick={() => setDemoPanel('applications')}>Начать свой маршрут <ArrowUpRight size={19} /></OriginButton>
+                <button className="closing-cta" onClick={() => setDemoPanel('applications')}>Построить маршрут <span><ArrowUpRight size={20} /></span></button>
               </article>
             </div>
             <p className="closing-demo-note">Попробуй интерактивный концепт. Примеры в демо — вымышленные.</p>
