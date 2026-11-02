@@ -68,9 +68,9 @@
 @media(max-width:760px) { .closing-section > .page-width { padding-top: 28px; }.closing-eyebrow { margin-bottom: 24px; }.closing-section h2 { margin-bottom: 32px; } }
 
 @font-face { font-family: 'Manrope Display'; font-style: normal; font-weight: 700; font-display: swap; src: url('/fonts/manrope-bold.ttf') format('truetype'); }
-.hero-section #hero-heading { font-family: 'Manrope Display','Golos Text',Arial,sans-serif; font-weight: 700; font-size: clamp(48px,7.1vw,108px); line-height: 1.09; letter-spacing: -.065em; }
+.hero-section #hero-heading { font-family: 'Manrope Display','Golos Text',Arial,sans-serif; font-weight: 700; font-size: clamp(54px,8.1vw,120px); line-height: 1.04; letter-spacing: -.055em; }
 .hero-title-line { display: block; }
-.hero-title-line:first-child { font-size: 1.12em; margin-bottom: .06em; }
+.hero-title-line:first-child { font-size: 1.22em; margin-bottom: .1em; }
 .hero-title-accent { color: #c95347; white-space: nowrap; }
-@media(max-width:760px) { .hero-section #hero-heading { font-size: clamp(35px,7.7vw,57px); letter-spacing: -.06em; line-height: 1.14; } }
-@media(max-width:480px) { .hero-section #hero-heading { font-size: 8.5vw; letter-spacing: -.065em; }.hero-title-line:first-child { font-size: 1.25em; margin-bottom: .12em; } }
+@media(max-width:760px) { .hero-section #hero-heading { font-size: clamp(36px,8.2vw,62px); letter-spacing: -.055em; line-height: 1.1; } }
+@media(max-width:480px) { .hero-section #hero-heading { font-size: 8.9vw; letter-spacing: -.055em; }.hero-title-line:first-child { font-size: 1.3em; margin-bottom: .16em; } }
