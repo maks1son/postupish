@@ -24,7 +24,7 @@
 
 /* A small route motif fills the air above the hero without competing with it. */
 .hero-section { padding-top: 48px; }
-.hero-route { display: flex; align-items: center; justify-content: center; gap: 14px; width: 250px; margin: 0 auto 42px; font-size: 10px; color: #88847e; }
+.hero-route { transform: translateY(-28px); display: flex; align-items: center; justify-content: center; gap: 14px; width: 250px; margin: 0 auto 42px; font-size: 10px; color: #88847e; }
 .hero-route > i { position: relative; flex: 1; height: 1px; background: #d9c2bc; }
 .hero-route > i::before, .hero-route > i::after { content: ''; position: absolute; width: 5px; height: 5px; top: -2px; border-radius: 50%; background: #d9c2bc; }
 .hero-route > i::before { left: 0; }.hero-route > i::after { right: 0; background: #d36a5e; }
@@ -56,3 +56,5 @@
 @media(max-width:380px) { .closing-card { padding: 25px; border-radius: 26px; }.closing-card h3 { font-size: 26px; }.closing-card ul { font-size: 12px; }.closing-card .origin-button { width: 100%; font-size: 11px; padding-inline: 12px; } }
 
 @media(max-width:380px) { .closing-cta { width: 100%; padding-left: 17px; font-size: 12px; gap: 14px; } }
+
+@media(max-width:760px) { .hero-route { transform: translateY(-18px); } }
