@@ -19,7 +19,7 @@ export default function Header({ navigationData, onDemo }: { navigationData: Nav
           <Dialog.Title className="sr-only">Меню сайта</Dialog.Title>
           <Dialog.Description className="sr-only">Навигация по лендингу «Поступишь»</Dialog.Description>
           <nav aria-label="Навигация по сайту">{navigationData.map((item, index) => <a key={item.href} href={item.href} onClick={() => setOpen(false)}><span>0{index + 1}</span>{item.title}<ArrowUpRight size={23} /></a>)}</nav>
-          <button className="hero-cta" onClick={() => { setOpen(false); onDemo() }}>Посмотреть демо <span><ArrowUpRight size={21} /></span></button>
+          <button className="hero-cta" onClick={() => { setOpen(false); onDemo() }}>Открыть продукт <span><ArrowUpRight size={21} /></span></button>
           <div className="drawer-footer"><p>Большие планы.<br />Твой собственный путь.</p><span>Веб-платформа / 9—11 класс</span></div>
         </Dialog.Content>
       </Dialog.Portal>

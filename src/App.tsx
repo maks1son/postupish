@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowDown, ArrowUpRight, CalendarDays, Check, FileText, FolderOpen, GraduationCap, Plus, ScanLine, Search, ShieldCheck, Sparkles } from 'lucide-react'
 import { BrandLogo } from '@/components/ui/brand-logo'
 import { OriginButton } from '@/components/ui/origin-button'
-import { ProductDemo, type DemoPanel } from '@/components/landing/product-demo'
 import AgencyHeroSection from '@/components/ui/hero-01'
 import UniversityGallery from '@/components/landing/university-gallery'
 
@@ -20,11 +19,11 @@ const faqs = [
   { question: 'Нужно ли уже иметь портфолио?', answer: 'Начать можно с любого опыта: школьного проекта, участия в конкурсе или волонтёрства. Важны твоя роль, результат и подтверждающие материалы. Портфолио будет расти вместе с тобой.' },
   { question: 'А если я ещё не выбрал вуз?', answer: 'Можно начать с интересов: изучать направления и форматы, пробовать новое и постепенно уточнять свои планы. Выбирать университет сразу необязательно.' },
   { question: 'Здесь только олимпиады?', answer: 'В концепции также есть конкурсы, гранты и образовательные смены. Можно выбрать формат, который подходит твоим интересам и целям.' },
-  { question: 'Можно уже пользоваться платформой?', answer: 'Пока доступен интерактивный концепт: можно посмотреть пример каталога, отметить шаги заявки и попробовать редактор черновика. Это демонстрация будущего продукта. Регистрация, реальные заявки и хранение документов ещё не подключены.' },
+  { question: 'Можно уже пользоваться платформой?', answer: 'Да, кнопки на этой странице открывают продукт. Доступны знакомство, обзор, возможности и мои заявки. Данные сохраняются локально в браузере; некоторые разделы ещё разрабатываются. Заявки организаторам платформа не отправляет.' },
 ]
 
 export default function App() {
-  const [demoPanel, setDemoPanel] = useState<DemoPanel | null>(null)
+  const openProduct = () => window.location.assign('/app')
   const [openFaq, setOpenFaq] = useState<number | null>(0)
   const pageRef = useRef<HTMLDivElement>(null)
 
@@ -40,7 +39,7 @@ export default function App() {
     <div ref={pageRef}>
       <a className="skip-link" href="#idea">К содержимому</a>
       <main>
-        <AgencyHeroSection onDemo={() => setDemoPanel('opportunities')} />
+        <AgencyHeroSection onDemo={() => openProduct()} />
         <UniversityGallery />
         <section id="idea" className="about-section page-width reveal">
           <p className="eyebrow">01 — Знакомимся</p>
@@ -49,7 +48,7 @@ export default function App() {
             <div className="about-copy">
               <h2>Однажды скажешь:<br /><span>«Я поступил».</span></h2>
               <p>Найди свои олимпиады и собери путь в вуз мечты — от первого шага до поступления.</p>
-              <OriginButton onClick={() => setDemoPanel('opportunities')}>Посмотреть, как это работает <ArrowUpRight size={19} /></OriginButton>
+              <OriginButton onClick={() => openProduct()}>Посмотреть, как это работает <ArrowUpRight size={19} /></OriginButton>
               <details className="bvi-detail"><summary>Как работает путь к БВИ?</summary><p>Право на БВИ зависит от олимпиадного результата и правил выбранного вуза, программы и года приёма. Для ряда олимпиад требуется подтверждающий результат ЕГЭ. Проверяй условия своего набора.</p><a href="https://ba.hse.ru/trajectory" target="_blank" rel="noreferrer">Пример: официальные траектории НИУ ВШЭ ↗</a><span>Источник проверен 2 ноября 2026 года.</span></details>
             </div>
           </div>
@@ -59,7 +58,7 @@ export default function App() {
         <section id="possibilities" className="features-section page-width">
           <div className="section-heading reveal"><div><p className="eyebrow">02 — Что внутри</p><h2>Всё сложится<span className="lime-dot">.</span></h2></div><p>Когда возможности, планы и достижения<br className="desktop-break" /> наконец собираются в одном месте.</p></div>
           <div className="features-grid">
-            {features.map(feature => <button key={feature.id} className={`feature-card feature-${feature.theme} reveal`} onClick={() => setDemoPanel(feature.id)} aria-label={`${feature.title} — открыть демо`}>
+            {features.map(feature => <button key={feature.id} className={`feature-card feature-${feature.theme} reveal`} onClick={() => openProduct()} aria-label={`${feature.title} — перейти в продукт`}>
               <div className="feature-top"><span className="feature-number">{feature.number}</span><ArrowUpRight className="feature-arrow" size={23} /></div>
               <h3>{feature.title}</h3>
               <div className="feature-bottom"><p>{feature.text}</p></div>
@@ -78,11 +77,11 @@ export default function App() {
         <section id="how-it-works" className="journey-section page-width">
           <div className="section-heading reveal"><div><p className="eyebrow">04 — От интереса к действию</p><h2>Твой следующий шаг.</h2></div><p>Большие планы начинаются<br />с маленького «попробую».</p></div>
           <div className="journey-grid">
-            <button className="journey-card journey-find reveal" onClick={() => setDemoPanel('opportunities')}>
+            <button className="journey-card journey-find reveal" onClick={() => openProduct()}>
               <div className="journey-visual"><div className="visual-label">Возможности / пример интерфейса</div><div className="search-sticker"><Search size={19} /><span>То самое, что тебе интересно</span></div><div className="mini-opportunity mini-first"><span>Олимпиада</span><Sparkles size={30} /><strong>А если<br />попробовать?</strong><small>Вымышленный пример</small></div><div className="mini-opportunity mini-second"><span>Образовательная смена</span><GraduationCap size={32} /><strong>Найти<br />своих.</strong><small>Вымышленный пример</small></div><span className="floating-star">✳</span></div>
               <div className="journey-caption"><h3>Найди то, что откликается</h3><ArrowUpRight size={22} /></div><p>По интересам, направлению и твоим планам.</p>
             </button>
-            <button className="journey-card journey-plan reveal" onClick={() => setDemoPanel('applications')}>
+            <button className="journey-card journey-plan reveal" onClick={() => openProduct()}>
               <div className="journey-visual"><div className="visual-label">Мои заявки / пример интерфейса</div><div className="mini-board"><div className="mini-board-top"><span className="tiny-logo"><BrandLogo /></span><span>Мой маршрут</span></div><h4>Одна цель.<br />Понятные шаги.</h4><div className="mini-task done"><Check size={15} /><span>Выбрать возможность</span></div><div className="mini-task done"><Check size={15} /><span>Проверить требования</span></div><div className="mini-task"><span className="empty-check" /><span>Рассказать о себе</span><span className="task-status">В процессе</span></div><div className="mini-board-footer"><span>Пример подготовки</span><span>02 / 03</span></div></div><div className="goal-sticker"><ArrowUpRight size={26} /><span>Всё получится.</span></div></div>
               <div className="journey-caption"><h3>Двигайся к своей цели</h3><ArrowUpRight size={22} /></div><p>Задачи, документы и этапы — перед глазами.</p>
             </button>
@@ -123,22 +122,21 @@ export default function App() {
                 <img className="closing-photo" src="/images/campus/msu-aerial.jpg" alt="" loading="lazy" />
                 <h3>Найди свою возможность</h3>
                 <ul><li>Олимпиады, конкурсы, гранты и смены</li><li>Выбор по твоим интересам и целям</li><li>Условия из официальных источников</li></ul>
-                <button className="closing-cta" onClick={() => setDemoPanel('opportunities')}>Найти возможность <span><ArrowUpRight size={20} /></span></button>
+                <button className="closing-cta" onClick={() => openProduct()}>Найти возможность <span><ArrowUpRight size={20} /></span></button>
               </article>
               <article className="closing-card">
                 <img className="closing-photo" src="/images/campus/hse-walkways.jpg" alt="" loading="lazy" />
                 <h3>Собери свой маршрут</h3>
                 <ul><li>Понятные шаги к большой цели</li><li>Заявки и важные даты в одном месте</li><li>Достижения и документы под рукой</li></ul>
-                <button className="closing-cta" onClick={() => setDemoPanel('applications')}>Построить маршрут <span><ArrowUpRight size={20} /></span></button>
+                <button className="closing-cta" onClick={() => openProduct()}>Построить маршрут <span><ArrowUpRight size={20} /></span></button>
               </article>
             </div>
-            <p className="closing-demo-note">Попробуй интерактивный концепт. Примеры в демо — вымышленные.</p>
+            <p className="closing-demo-note">Твой путь начинается здесь. Открой своё пространство поступления.</p>
           </div>
         </section>
       </main>
 
       <footer className="site-footer page-width"><a className="wordmark" href="#" aria-label="Поступишь, в начало"><BrandLogo /></a><span>Твой следующий шаг.</span><a href="#idea">Наверх <ArrowUpRight size={15} /></a></footer>
-      <ProductDemo panel={demoPanel} onPanelChange={setDemoPanel} onClose={() => setDemoPanel(null)} />
     </div>
   )
 }
