@@ -7,6 +7,12 @@ import { verifiedTracking } from './tracking-state'
 import GmailConnection, { type GmailSync } from './gmail-sync'
 
 type Props = { gmailSync: GmailSync; participation: Participation[]; onUpdate: (id: string, changes: Partial<Participation>) => void; onExplore: () => void; onOpen: (id: string) => void }
+const campusCovers: Partial<Record<string, string>> = {
+  hse: 'hse-atrium-wide.jpg',
+  'hse-code': 'hse-atrium-wide.jpg',
+  spbu: 'spbu-staircase.jpg',
+  lomonosov: 'msu.jpg',
+}
 const coverPatterns: Record<string, string> = {
   paper: 'M-20 175 Q45 175 90 120 T220 60 M-20 195 Q55 195 104 137 T220 80 M-20 215 Q65 215 118 154 T220 100',
   blue: 'M35 220 V112 A72 72 0 0 1 179 112 V220 M55 220 V112 A52 52 0 0 1 159 112 V220 M75 220 V112 A32 32 0 0 1 139 112 V220',
@@ -30,11 +36,14 @@ export default function Applications({ gmailSync, participation, onExplore, onOp
       const note = tracking.evidence?.phase === 'account-created' ? 'Заявка ещё не подтверждена' : tracking.evidence?.phase === 'submitted' ? 'Ждём решения организатора' : !tracking.evidence ? 'Ждём данные организатора' : null
       const stages = schedules[entry.id] || []
       const nextStage = stages.find(stage => stage.kind !== 'registration' && (!stage.end || daysUntil(stage.end) >= 0))
+      const campusCover = campusCovers[item.id]
       return <article className={`a-card a-${themeFor(entry.id)}`} key={entry.id}>
-        <div className="a-cover"><div className="a-card-top"><span className="a-emblem">{item.mark}</span><span>{item.organizer}</span><button onClick={() => onOpen(entry.id)} aria-label={`Открыть карточку: ${item.title}`}><ArrowUpRight size={20} /></button></div>
-        <h2>{item.title}</h2><svg className="a-cover-pattern" viewBox="0 0 200 200" fill="none" aria-hidden="true">
+        <div className={`a-cover${campusCover ? ' a-cover-campus' : ''}`}>
+          {campusCover && <img className="a-campus-photo" src={`/images/campus/${campusCover}`} alt="" decoding="async" />}
+          <div className="a-card-top"><span className="a-emblem">{item.mark}</span><span>{item.organizer}</span><button onClick={() => onOpen(entry.id)} aria-label={`Открыть карточку: ${item.title}`}><ArrowUpRight size={20} /></button></div>
+        <h2>{item.title}</h2>{campusCover ? <a className="a-campus-credit" href="/images/campus/credits.json" target="_blank" rel="noreferrer">Фото кампуса ↗</a> : <svg className="a-cover-pattern" viewBox="0 0 200 200" fill="none" aria-hidden="true">
           <path d={coverPatterns[themeFor(entry.id)]} stroke="currentColor" strokeWidth="1.25" />
-        </svg></div>
+        </svg>}</div>
         <div className={`a-phase ${tracking.evidence ? 'is-verified' : 'is-pending'}`}><h3>{tracking.label}</h3>{note && <p>{note}</p>}</div>
         {nextStage && tracking.evidence && !['account-created','submitted'].includes(tracking.evidence.phase) && <div className="a-calendar-line"><span>Календарь · {nextStage.title}</span><strong>{nextStage.dateLabel}</strong></div>}
         <footer className="a-card-footer"><a className="a-action" href={item.source} target="_blank" rel="noreferrer">{action}<span><ArrowUpRight size={22} /></span></a>{tracking.evidence ? <a className="a-evidence" href={`https://mail.google.com/mail/u/0/#all/${encodeURIComponent(tracking.evidence.messageId)}`} target="_blank" rel="noreferrer">Письмо-подтверждение <ArrowUpRight size={16} /></a> : <span className="a-local-note">Обновится автоматически</span>}</footer>
