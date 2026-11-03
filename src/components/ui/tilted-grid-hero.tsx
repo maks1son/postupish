@@ -127,6 +127,7 @@ export type TiltedGridHeroProps = {
   paused?: boolean;
   onImageClick?: (image: TiltedGridImage) => void;
   renderImageOverlay?: (image: TiltedGridImage) => React.ReactNode;
+  getImageClassName?: (image: TiltedGridImage) => string;
 };
 
 export function TiltedGridHero({
@@ -143,6 +144,7 @@ export function TiltedGridHero({
   paused = false,
   onImageClick,
   renderImageOverlay,
+  getImageClassName,
   ...props
 }: React.ComponentProps<"div"> & TiltedGridHeroProps) {
   const ref = React.useRef<HTMLDivElement>(null);
@@ -282,9 +284,11 @@ export function TiltedGridHero({
                 });
               }}
             >
+              <div className={img && getImageClassName ? getImageClassName(img) : undefined} style={{ position: 'absolute', inset: 0, transformStyle: 'preserve-3d' }}>
               {Array.from({ length: SLICES }, (_, k) => (
                 <div
                   key={k}
+                  data-campus-slice=""
                   className={cn(
                     "absolute top-0 overflow-hidden bg-muted",
                     k === 0 && "rounded-l-lg",
@@ -321,6 +325,7 @@ export function TiltedGridHero({
                   {img && renderImageOverlay && <div style={{ position: 'absolute', top: 0, left: u(-k * share), width: u(aspectRatio), height: u(1) }}>{renderImageOverlay(img)}</div>}
                 </div>
               ))}
+              </div>
             </div>
           );
         })}
