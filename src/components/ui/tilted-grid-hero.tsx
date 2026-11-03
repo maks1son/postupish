@@ -124,6 +124,9 @@ export type TiltedGridHeroProps = {
   /** Content rendered above the band. */
   children?: React.ReactNode;
   className?: string;
+  paused?: boolean;
+  onImageClick?: (image: TiltedGridImage) => void;
+  renderImageOverlay?: (image: TiltedGridImage) => React.ReactNode;
 };
 
 export function TiltedGridHero({
@@ -137,6 +140,9 @@ export function TiltedGridHero({
   fade = 12,
   children,
   className,
+  paused = false,
+  onImageClick,
+  renderImageOverlay,
   ...props
 }: React.ComponentProps<"div"> & TiltedGridHeroProps) {
   const ref = React.useRef<HTMLDivElement>(null);
@@ -248,6 +254,7 @@ export function TiltedGridHero({
             <div
               key={t}
               data-campus-tile=""
+              onClick={() => img && onImageClick?.(img)}
               className={cn(tile, "absolute")}
               style={{
                 left: `calc(50% - ${u(aspectRatio / 2)})`,
@@ -257,6 +264,9 @@ export function TiltedGridHero({
                 transformStyle: "preserve-3d",
                 // Tile t starts t tiles along the loop.
                 animation: `${orbit} ${duration}s linear ${-t * speed}s infinite`,
+                animationPlayState: paused ? 'paused' : undefined,
+                pointerEvents: onImageClick ? 'auto' : undefined,
+                cursor: onImageClick ? 'pointer' : undefined,
                 "--campus-orbit": `${orbit} ${duration}s linear ${-t * speed}s infinite`,
               } as React.CSSProperties}
               onAnimationIteration={(e) => {
@@ -304,6 +314,7 @@ export function TiltedGridHero({
                       }}
                     />
                   ) : null}
+                  {img && renderImageOverlay && <div style={{ position: 'absolute', top: 0, left: u(-k * share), width: u(aspectRatio), height: u(1) }}>{renderImageOverlay(img)}</div>}
                 </div>
               ))}
             </div>

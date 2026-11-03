@@ -1,3 +1,5 @@
+import UniversityPicker from './university-picker'
+import { readUniversityIds } from './universities'
 import { sitePath } from '@/lib/site-path'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, Bell, CalendarDays, Check, FileText, House, Layers, LayoutGrid, Menu, Pencil, Plus, Square, Star, UserRound, X } from 'lucide-react'
@@ -11,18 +13,18 @@ import { readParticipation, type Participation } from './season-data'
 import { interestOptions, opportunities } from './opportunities-data'
 
 type Section = 'Обзор' | 'Возможности' | 'Мои заявки' | 'Календарь' | 'Портфолио' | 'Документы' | 'Мой профиль'
-type Profile = { name: string; grade: string; region: string; interests: string[]; goal: string; format: string; complete: boolean }
+type Profile = { name: string; grade: string; region: string; interests: string[]; universityIds: string[]; goal: string; format: string; complete: boolean }
 type Task = { id: string; title: string; date: string; done: boolean }
 type Saved = { profile: Profile; tasks: Task[] }
 const key = 'postupish.workspace.v1'
-const emptyProfile: Profile = { name: '', grade: '', region: '', interests: [], goal: '', format: '', complete: false }
+const emptyProfile: Profile = { name: '', grade: '', region: '', interests: [], universityIds: [], goal: '', format: '', complete: false }
 const subjects = interestOptions
 const navigation = [{ title: 'Обзор', icon: House }, { title: 'Возможности', icon: LayoutGrid }, { title: 'Мои заявки', icon: Layers }, { title: 'Календарь', icon: CalendarDays }, { title: 'Портфолио', icon: Star }, { title: 'Документы', icon: FileText }] as const
 function readSaved(): Saved {
   try {
     const value = JSON.parse(localStorage.getItem(key) || 'null')
     if (value?.profile && typeof value.profile.name === 'string' && Array.isArray(value.profile.interests) && value.profile.interests.every((v: unknown) => typeof v === 'string') && Array.isArray(value.tasks)) {
-      return { profile: { ...emptyProfile, ...value.profile }, tasks: value.tasks.filter((t: Task) => typeof t?.id === 'string' && typeof t.title === 'string' && typeof t.date === 'string' && typeof t.done === 'boolean') }
+      return { profile: { ...emptyProfile, ...value.profile, universityIds: readUniversityIds(value.profile.universityIds) }, tasks: value.tasks.filter((t: Task) => typeof t?.id === 'string' && typeof t.title === 'string' && typeof t.date === 'string' && typeof t.done === 'boolean') }
     }
   } catch { /* A fresh workspace remains usable when storage is unavailable. */ }
   return { profile: emptyProfile, tasks: [] }
@@ -67,7 +69,7 @@ export default function ProductApp() {
     if (values.length) { update({ interests: [...new Set([...profile.interests, ...values])] }); setCustom('') }
   }
   const finish = () => { addCustom(); update({ complete: true }); setStep(1) }
-  const advance = () => { addCustom(); if (step < 3) setStep(step + 1); else finish() }
+  const advance = () => { addCustom(); if (step < 4) setStep(step + 1); else finish() }
   const switchSection = (title: Section) => { setRequestedOpportunity(null); setSection(title); setMobileOpen(false); setNoticeOpen(false) }
   const openOpportunity = (id: string) => { setRequestedOpportunity(id); setSection('Возможности'); setMobileOpen(false); setNoticeOpen(false) }
   const startTracking = (id: string) => setParticipation(entries => entries.some(p => p.id === id) ? entries : [...entries, { id, status: 'planned', stages: {} }])
@@ -88,7 +90,7 @@ export default function ProductApp() {
       {storageError && <p className="p-storage-error" role="status">Браузер не позволяет сохранить данные. Они доступны до перезагрузки.</p>}
       <main id="product-content" className={onboarding ? 'p-main p-onboarding' : 'p-main'}>
         {onboarding ? <section className={`p-welcome p-step-${step}`} aria-label="Первое знакомство">
-          <div className="p-stepper"><span>Первое знакомство</span><span className="p-step-count">{step} из 3</span><div className="p-step-dots" aria-hidden="true">{[1, 2, 3].map(i => <span key={i} className={i <= step ? 'filled' : ''} />)}</div></div>
+          <div className="p-stepper"><span>Первое знакомство</span><span className="p-step-count">{step} из 4</span><div className="p-step-dots" aria-hidden="true">{[1, 2, 3, 4].map(i => <span key={i} className={i <= step ? 'filled' : ''} />)}</div></div>
           {step === 1 ? <>
             <h1 ref={heading} tabIndex={-1}>Давай <em>знакомиться.</em></h1><p className="p-subtitle">Начнём с тебя. Всё можно пропустить.</p>
             <div className="p-intro-fields"><label>Как тебя зовут?<input autoComplete="given-name" maxLength={50} value={profile.name} onChange={e => update({ name: e.target.value })} placeholder="Твоё имя" /></label><div className="p-field-pair"><label>Класс<select value={profile.grade} onChange={e => update({ grade: e.target.value })}><option value="">Выбрать</option>{['9', '10', '11'].map(g => <option key={g} value={g}>{g} класс</option>)}</select></label><label>Регион<input maxLength={80} value={profile.region} onChange={e => update({ region: e.target.value })} placeholder="Город или область" /></label></div></div>
@@ -97,13 +99,16 @@ export default function ProductApp() {
             <div className="p-subjects">{[...(allInterests ? subjects : subjects.slice(0, 12)), ...profile.interests.filter(i => !(allInterests ? subjects : subjects.slice(0, 12)).includes(i))].map(interest => <button className={profile.interests.includes(interest) ? 'is-selected' : ''} aria-pressed={profile.interests.includes(interest)} key={interest} onClick={() => toggleInterest(interest)}>{profile.interests.includes(interest) ? <Check size={21} /> : <Square size={21} />}<span>{interest}</span></button>)}</div>
             <button className="p-more-interests" onClick={() => setAllInterests(!allInterests)}>{allInterests ? 'Свернуть' : `Ещё ${subjects.length - 12} интересов`} <Plus size={15} /></button>
             <form className="p-custom-interest" onSubmit={e => { e.preventDefault(); addCustom() }}><label htmlFor="custom-interest">Свой вариант (необязательно)</label><div><Pencil size={19} /><input id="custom-interest" maxLength={120} placeholder="Например, дизайн, фотография, музыка…" value={custom} onChange={e => setCustom(e.target.value)} />{custom.trim() && <button type="submit" aria-label="Добавить интерес"><Plus size={22} /></button>}</div></form>
+          </> : step === 3 ? <>
+            <h1 ref={heading} tabIndex={-1}>Куда бы ты хотел <em>поступить?</em></h1><p className="p-subtitle">Выбери вузы, которые тебя вдохновляют. Можно несколько.</p>
+            <UniversityPicker selected={profile.universityIds} onChange={universityIds => update({ universityIds })} />
           </> : <>
             <h1 ref={heading} tabIndex={-1}>Как тебе <em>удобнее?</em></h1><p className="p-subtitle">Выбирай формат. Или оставь все варианты.</p>
             <div className="p-goals">{['Онлайн', 'Очно', 'Любой формат'].map(format => <button key={format} aria-pressed={profile.format === format} className={profile.format === format ? 'is-selected' : ''} onClick={() => update({ format })}>{format}<span>{profile.format === format ? <Check size={20} /> : <Plus size={20} />}</span></button>)}</div>
 
           </>}
-          <div className="p-welcome-actions">{step > 1 && <button className="p-back" onClick={() => setStep(step - 1)} aria-label="Предыдущий шаг"><ArrowLeft size={22} /></button>}<Action onClick={advance}>{step === 3 ? 'К моему обзору' : 'Продолжить'}</Action><button className="p-text-button" onClick={() => step === 3 ? finish() : setStep(step + 1)}>Пропустить</button></div>
-        </section> : section === 'Обзор' ? <Overview name={profile.name} interests={profile.interests} savedIds={savedIds} participation={participation} onTrack={startTracking} onUpdate={updateParticipation} onRemove={id => setParticipation(entries => entries.filter(p => p.id !== id))} onOpen={openOpportunity} onExplore={() => switchSection('Возможности')} onEditInterests={() => { update({ complete: false }); setStep(2) }} /> : section === 'Мои заявки' ? <Applications gmailSync={gmailSync} participation={participation} onUpdate={updateParticipation} onExplore={() => switchSection('Возможности')} onOpen={openOpportunity} /> : section === 'Возможности' ? <Opportunities key={requestedOpportunity || 'feed'} initialItemId={requestedOpportunity || undefined} savedIds={savedIds} onSave={toggleSave} trackedIds={participation.map(p => p.id)} onTrack={startTracking} onViewOverview={() => switchSection('Обзор')} /> : null}
+          <div className="p-welcome-actions">{step > 1 && <button className="p-back" onClick={() => setStep(step - 1)} aria-label="Предыдущий шаг"><ArrowLeft size={22} /></button>}<Action onClick={advance}>{step === 4 ? 'К моему обзору' : 'Продолжить'}</Action><button className="p-text-button" onClick={() => step === 4 ? finish() : setStep(step + 1)}>Пропустить</button></div>
+        </section> : section === 'Обзор' ? <Overview universityIds={profile.universityIds} onUniversitiesChange={universityIds => update({ universityIds })} name={profile.name} interests={profile.interests} savedIds={savedIds} participation={participation} onTrack={startTracking} onUpdate={updateParticipation} onRemove={id => setParticipation(entries => entries.filter(p => p.id !== id))} onOpen={openOpportunity} onExplore={() => switchSection('Возможности')} onEditInterests={() => { update({ complete: false }); setStep(2) }} /> : section === 'Мои заявки' ? <Applications gmailSync={gmailSync} participation={participation} onUpdate={updateParticipation} onExplore={() => switchSection('Возможности')} onOpen={openOpportunity} /> : section === 'Возможности' ? <Opportunities key={requestedOpportunity || 'feed'} initialItemId={requestedOpportunity || undefined} savedIds={savedIds} onSave={toggleSave} trackedIds={participation.map(p => p.id)} onTrack={startTracking} onViewOverview={() => switchSection('Обзор')} /> : null}
       </main>
     </div>
 
