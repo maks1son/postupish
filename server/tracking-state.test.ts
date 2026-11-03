@@ -1,0 +1,8 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { verifiedTracking } from '../src/components/product/tracking-state.ts'
+const evidence = { messageId: 'fixture', receivedAt: '2026-10-01T12:00:00Z', phase: 'waiting-round', season: '2026/2027' } as const
+test('legacy manual finished state is not a confirmed result', () => { const tracking = verifiedTracking({ id: 'spbu', status: 'finished', applicationPhase: 'finished', stages: { final: 'done' } }); assert.equal(tracking.phase, 'pending'); assert.deepEqual(tracking.stages, {}); assert.equal(tracking.status, 'planned') })
+test('HSE registration evidence overrides manual phases in the view', () => { const tracking = verifiedTracking({ id: 'hse', status: 'finished', applicationPhase: 'finished', stages: { final: 'done' }, syncEvidence: evidence }); assert.equal(tracking.phase, 'waiting-round'); assert.equal(tracking.label, 'Регистрация подтверждена'); assert.deepEqual(tracking.stages, { registration: 'done' }) })
+test('unsupported olympiad and old season cannot borrow HSE evidence', () => { assert.equal(verifiedTracking({ id: 'spbu', status: 'registered', stages: {}, syncEvidence: evidence }).phase, 'pending'); assert.equal(verifiedTracking({ id: 'hse', status: 'registered', stages: {}, syncEvidence: { ...evidence, season: '2025/2026' } }).phase, 'pending') })
+test('personal results do not mark a particular round completed', () => { const tracking = verifiedTracking({ id: 'hse', status: 'planned', stages: {}, syncEvidence: { ...evidence, phase: 'results' } }); assert.equal(tracking.phase, 'results'); assert.deepEqual(tracking.stages, { registration: 'done' }) })
