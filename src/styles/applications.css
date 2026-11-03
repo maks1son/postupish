@@ -59,3 +59,13 @@
 @media(prefers-reduced-motion:reduce){.product-app .a-card:hover .a-artwork img{transform:none}}
 .product-app .a-blue .a-cover .a-artwork{bottom:-92px}
 @media(max-width:760px){.a-cover{min-height:345px}.product-app .a-blue .a-cover .a-artwork{bottom:-85px}}
+
+/* Keep the approved cover composition while showing the complete objects. */
+.product-app .a-cover{display:flex;flex-direction:column;min-height:350px}
+.product-app .a-cover .a-artwork{position:relative;inset:auto;align-self:flex-end;flex-shrink:0;width:190px;height:160px;margin:8px 0 0;transform:none}
+.product-app .a-paper .a-cover .a-artwork{width:175px;height:165px;transform:rotate(8deg)}
+.product-app .a-olive .a-cover .a-artwork{width:190px;transform:rotate(-5deg)}
+.product-app .a-ink .a-cover .a-artwork{width:180px;transform:rotate(5deg)}
+.product-app .a-cover h2{max-width:100%}
+@media(max-width:760px){.product-app .a-cover{min-height:350px}.product-app .a-cover .a-artwork{margin-top:12px;height:155px}.product-app .a-paper .a-cover .a-artwork{height:160px}}
+.product-app .a-card .a-cover .a-artwork{top:auto;right:auto;bottom:auto;left:auto;margin-top:auto}
