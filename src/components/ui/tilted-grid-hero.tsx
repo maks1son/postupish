@@ -263,7 +263,11 @@ export function TiltedGridHero({
                 height: u(1),
                 transformStyle: "preserve-3d",
                 // Tile t starts t tiles along the loop.
-                animation: `${orbit} ${duration}s linear ${-t * speed}s infinite`,
+                animationName: orbit,
+                animationDuration: `${duration}s`,
+                animationTimingFunction: 'linear',
+                animationDelay: `${-t * speed}s`,
+                animationIterationCount: 'infinite',
                 animationPlayState: paused ? 'paused' : undefined,
                 pointerEvents: onImageClick ? 'auto' : undefined,
                 cursor: onImageClick ? 'pointer' : undefined,
