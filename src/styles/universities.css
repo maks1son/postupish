@@ -8,7 +8,7 @@
 .u-campus-surface{translate:0 0;scale:1;transition:translate .32s cubic-bezier(.2,.8,.2,1),scale .32s cubic-bezier(.2,.8,.2,1)}
 .u-campus-surface [data-campus-slice]{transition:box-shadow .32s ease}
 .u-photo-caption{transition:box-shadow .25s ease,background-color .25s ease}
-.u-photo-caption.is-selected{box-shadow:inset 0 0 0 2px #fff,inset 0 0 0 3px #17171780}
+.u-photo-caption.is-selected{box-shadow:none}
 .u-photo-caption.is-selected:after{display:none}
 .u-photo-caption>div{transition:translate .28s ease}
 .u-campus-surface.is-selected{translate:0 -9px;scale:1.018;animation:u-photo-select .58s cubic-bezier(.2,.75,.25,1) both}
@@ -32,6 +32,6 @@
 @media(max-width:700px){.u-board-tabs{padding:10px;gap:2px}.u-board-tabs button{padding:8px 11px;font-size:11px}.u-board-content{grid-template-columns:1fr}.u-board-cover{min-height:95px}.u-board-cover>div{left:17px;bottom:16px;right:42px}.u-board-cover h3{font-size:22px;max-width:none;margin-top:5px}.u-board-cover>svg{left:auto;right:17px;top:19px}.u-board-agenda{padding:0 16px 11px}.u-agenda-event{padding:13px 0}.u-dashboard-heading{gap:10px}.u-dashboard-heading h2{font-size:24px}}
 @media(prefers-reduced-motion:reduce){.u-board-cover{animation:none}}
 /* A soft red pool of light behind the selected campus, on its own depth plane. */
-.u-campus-surface:before{content:'';position:absolute;inset:-22px -28px;pointer-events:none;border-radius:42%;background:radial-gradient(ellipse at 50% 56%,#ef493eaa 0%,#f45b4c70 42%,#f4786c00 73%);filter:blur(18px);transform:translateZ(-24px);opacity:0;transition:opacity .35s ease}
+.u-campus-surface:before{content:'';position:absolute;inset:-30px -37px;pointer-events:none;border-radius:42%;background:radial-gradient(ellipse at 50% 54%,#e93629ed 0%,#f04c3bd1 38%,#f265535c 62%,#f4786c00 80%);filter:blur(20px);transform:translateZ(-24px);opacity:0;transition:opacity .35s ease}
 .u-campus-surface.is-selected:before{opacity:1}
 @media(prefers-reduced-motion:reduce){.u-campus-surface:before{transition:none}}
