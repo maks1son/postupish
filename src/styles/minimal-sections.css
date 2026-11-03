@@ -123,3 +123,19 @@
 .faq-dialogue { top: 250px; }
 @media(max-width:760px) { .faq-section #faq-heading { font-size: 7.4vw; }.faq-dialogue { top: 190px; } }
 @media(max-width:480px) { .faq-section #faq-heading { font-size: 17vw; } }
+
+/* Editorial accordion with a clear active state. */
+.faq-section .faq-list { padding: 0; background: transparent; border: 0; border-radius: 0; display: flex; flex-direction: column; gap: 9px; }
+.faq-list .faq-item, .faq-list .faq-item:first-child, .faq-list .faq-item:last-child { border: 1px solid #e3e2dc; border-radius: 15px; background: #fff; overflow: hidden; transition: border-color .2s, background .2s; }
+.faq-list .faq-item:hover { border-color: #c9c6bd; }
+.faq-list .faq-item.is-open { border-color: #dfb6ac; background: #fffaf7; }
+.faq-list .faq-item h3 button { display: grid; grid-template-columns: 24px minmax(0,1fr) 29px; gap: 14px; padding: 20px; align-items: center; }
+.faq-index { font-size: 10px; font-weight: 450; color: #a5a096; letter-spacing: .02em; }
+.faq-question { font-size: 14px; font-weight: 500; letter-spacing: -.025em; line-height: 1.45; }
+.faq-toggle { display: grid; place-items: center; width: 29px; height: 29px; border-radius: 50%; background: #f4f3ef; color: #66645c; transition: background .2s, color .2s; }
+.faq-list .faq-item h3 svg { width: 17px; height: 17px; padding: 0; background: none; border-radius: 0; color: inherit; }
+.faq-item.is-open .faq-index { color: #b45d4d; }
+.faq-item.is-open .faq-toggle { background: #f4786c; color: #25201d; }
+.faq-list .faq-item p { margin: 0 20px 22px 58px; padding: 0 12px 0 15px; border-left: 2px solid #edb1a5; font-size: 12px; line-height: 1.75; color: #777169; }
+@media(max-width:760px) { .faq-list .faq-item h3 button { gap: 9px; grid-template-columns: 20px minmax(0,1fr) 27px; padding: 17px; }.faq-question { font-size: 12px; }.faq-list .faq-item p { margin-left: 46px; margin-right: 14px; font-size: 11px; } }
+@media(max-width:480px) { .faq-question { font-size: 13px; }.faq-list .faq-item h3 button { padding-block: 18px; } }
