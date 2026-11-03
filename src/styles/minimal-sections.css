@@ -102,18 +102,3 @@
 .faq-item p { font-size: 13px; line-height: 1.75; }
 @media(max-width:760px) { .hero-section #hero-heading { font-size: 8.6vw; line-height: 1.08; letter-spacing: -.055em; }.features-grid .feature-card, .features-grid .feature-card:nth-child(3) { min-height: 245px; padding: 24px; border: 1px solid #e4e3dc; }.benefit-card { padding: 27px; }.faq-list { padding-inline: 22px; }.faq-item h3 { font-size: 13px; } }
 @media(max-width:480px) { .hero-section #hero-heading { font-size: 9.1vw; }.features-grid { gap: 12px; }.features-grid .feature-card, .features-grid .feature-card:nth-child(3) { min-height: 215px; border-radius: 20px; }.benefit-card { border-radius: 20px; }.faq-list { border-radius: 20px; padding-inline: 20px; }.faq-item p { font-size: 12px; }.faq-section { gap: 28px; } }
-
-.faq-compass { margin-top: 42px; max-width: 360px; padding: 26px; border: 1px solid #e4e3dc; border-radius: 22px; background: #f9f8f5; }
-.faq-compass-label { font-size: 10px; color: #8a857d; }
-.faq-compass > p { font-size: clamp(24px,2.7vw,37px); line-height: 1.12; letter-spacing: -.06em; font-weight: 500; margin: 20px 0 29px; }
-.faq-compass > p > span { color: #b45a4d; }
-.faq-compass ol { list-style: none; padding: 0; margin: 0; }
-.faq-compass li { position: relative; display: flex; gap: 15px; align-items: flex-start; padding-bottom: 24px; }
-.faq-compass li:not(:last-child)::after { content: ''; position: absolute; top: 29px; bottom: 4px; left: 14px; width: 1px; background: #e4d5ce; }
-.faq-compass li > span { display: grid; place-items: center; flex-shrink: 0; width: 29px; height: 29px; border: 1px solid #e5d4cd; border-radius: 50%; font-size: 9px; color: #a04d40; }
-.faq-compass strong { display: block; font-size: 13px; font-weight: 500; margin-top: 3px; }
-.faq-compass small { display: block; font-size: 10px; color: #88837b; margin-top: 6px; line-height: 1.5; }
-.faq-compass > button { display: flex; justify-content: space-between; align-items: center; width: 100%; gap: 12px; border: 0; border-top: 1px solid #e4e3dc; padding: 19px 0 0; font-size: 12px; font-weight: 500; background: transparent; text-align: left; }
-.faq-compass > button > svg { color: #a04d40; }
-@media(max-width:760px) { .faq-compass { padding: 22px; }.faq-compass li { gap: 11px; }.faq-compass strong { font-size: 12px; }.faq-compass small { font-size: 9px; } }
-@media(max-width:480px) { .faq-compass { max-width: none; margin-top: 28px; }.faq-compass > p { font-size: 31px; }.faq-compass small { font-size: 11px; }.faq-compass strong { font-size: 14px; } }
