@@ -115,3 +115,6 @@
 
 .faq-dialogue { width: min(96%,345px); filter: drop-shadow(0 13px 16px #703b2912); }
 @media(max-width:760px) { .faq-dialogue { width: 100%; } }
+
+.faq-dialogue { width: min(100%,410px); }
+@media(max-width:760px) { .faq-dialogue { width: 100%; } }
