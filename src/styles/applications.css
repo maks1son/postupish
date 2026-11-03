@@ -33,3 +33,29 @@
 @media(prefers-reduced-motion:reduce){.a-card,.a-action>span{transition:none}.a-card:hover,.a-action:hover>span{transform:none}}
 
 @media(prefers-reduced-motion:reduce){.a-artwork img{transition:none}.a-card:hover .a-artwork img{transform:none}}
+
+/* Each sculpture anchors a full editorial cover with a quiet, readable status below. */
+.product-app .a-card{padding:0;min-height:590px;gap:0;box-shadow:0 6px 18px #18233112;border:1px solid #0000000a}
+.product-app .a-card:before,.product-app .a-card:after{display:none}
+.a-cover{position:relative;isolation:isolate;overflow:hidden;min-height:325px;padding:26px 28px;background:radial-gradient(ellipse at 88% 95%,#ffffff38,transparent 65%)}
+.a-cover:after{content:'';position:absolute;right:-55px;bottom:-110px;width:320px;height:240px;border-radius:50%;background:#0002;filter:blur(30px);z-index:-1}
+.a-cover .a-card-top{position:relative;z-index:2}.a-cover .a-card-top>span:nth-child(2){max-width:180px}
+.product-app .a-cover h2{position:relative;z-index:2;margin:26px 0 0;min-height:0;font-size:34px;max-width:88%;line-height:1.07;text-wrap:balance}
+.product-app .a-cover .a-artwork{position:absolute;inset:auto -32px -65px auto;margin:0;width:280px;height:250px;justify-content:center;z-index:1;transform:rotate(-8deg)}
+.product-app .a-cover .a-artwork img{width:100%;height:100%;transform:none;filter:drop-shadow(-12px 15px 12px #0003)}
+.product-app .a-paper .a-cover .a-artwork{right:-20px;bottom:-75px;transform:rotate(24deg);width:250px;height:260px}
+.product-app .a-olive .a-cover .a-artwork{right:-36px;bottom:-75px;transform:rotate(-16deg)}
+.product-app .a-ink .a-cover .a-artwork{right:-45px;bottom:-60px;transform:rotate(15deg)}
+.product-app .a-card .a-phase{border:0;background:#fff;padding:26px 28px 22px;gap:13px;color:#242824;min-height:136px;z-index:2;box-shadow:0 -1px 0 #ffffff66}
+.product-app .a-phase h3{font-size:28px;font-weight:600;max-width:100%}.product-app .a-phase>p{color:#6d726c;font-size:16px;margin:0}
+.product-app .a-calendar-line{background:#fff;color:#242824;border:0;padding:0 28px 20px;gap:6px}.product-app .a-calendar-line>span{color:#73776f}.product-app .a-calendar-line strong{font-size:23px}
+.product-app .a-card-footer{background:#fff;margin:0;padding:0 28px 25px;border:0;z-index:2}
+.product-app .a-action{background:var(--a-bg);border-radius:16px;padding:9px 10px 9px 17px;color:var(--a-fg);font-size:17px;min-height:55px}
+.product-app .a-action>span{width:36px;height:36px;box-shadow:none}
+.product-app .a-evidence,.product-app .a-local-note{color:#72766e;font-size:14px;margin-top:15px}
+.product-app .a-card:hover .a-artwork img{transform:translateY(-5px) scale(1.025)}
+@media(min-width:1500px){.product-app .a-cover h2{font-size:31px}.a-cover{padding:25px}.product-app .a-card .a-phase{padding:24px 25px 20px}.product-app .a-card-footer{padding:0 25px 24px}}
+@media(max-width:760px){.product-app .a-card{min-height:550px}.a-cover{min-height:320px;padding:25px}.product-app .a-cover h2{font-size:32px;max-width:95%}.product-app .a-card .a-phase{padding:24px 25px 20px;min-height:132px}.product-app .a-phase h3{font-size:27px}.product-app .a-card-footer{padding:0 25px 24px}.product-app .a-calendar-line{padding:0 25px 20px}}
+@media(prefers-reduced-motion:reduce){.product-app .a-card:hover .a-artwork img{transform:none}}
+.product-app .a-blue .a-cover .a-artwork{bottom:-92px}
+@media(max-width:760px){.a-cover{min-height:345px}.product-app .a-blue .a-cover .a-artwork{bottom:-85px}}

@@ -26,9 +26,9 @@ export default function Applications({ gmailSync, participation, onExplore, onOp
       const stages = schedules[entry.id] || []
       const nextStage = stages.find(stage => stage.kind !== 'registration' && (!stage.end || daysUntil(stage.end) >= 0))
       return <article className={`a-card a-${themeFor(entry.id)}`} key={entry.id}>
-        <div className="a-card-top"><span className="a-emblem">{item.mark}</span><span>{item.organizer}</span><button onClick={() => onOpen(entry.id)} aria-label={`Открыть карточку: ${item.title}`}><ArrowUpRight size={20} /></button></div>
-        <h2>{item.title}</h2>
-        <div className={`a-phase ${tracking.evidence ? 'is-verified' : 'is-pending'}`}><div className="a-artwork" aria-hidden="true"><img src={`/images/applications/${artwork[themeFor(entry.id)]}.png`} alt="" width="200" height="160" decoding="async" /></div><h3>{tracking.label}</h3>{note && <p>{note}</p>}</div>
+        <div className="a-cover"><div className="a-card-top"><span className="a-emblem">{item.mark}</span><span>{item.organizer}</span><button onClick={() => onOpen(entry.id)} aria-label={`Открыть карточку: ${item.title}`}><ArrowUpRight size={20} /></button></div>
+        <h2>{item.title}</h2><div className="a-artwork" aria-hidden="true"><img src={`/images/applications/${artwork[themeFor(entry.id)]}.png`} alt="" width="280" height="280" decoding="async" /></div></div>
+        <div className={`a-phase ${tracking.evidence ? 'is-verified' : 'is-pending'}`}><h3>{tracking.label}</h3>{note && <p>{note}</p>}</div>
         {nextStage && tracking.evidence && !['account-created','submitted'].includes(tracking.evidence.phase) && <div className="a-calendar-line"><span>Календарь · {nextStage.title}</span><strong>{nextStage.dateLabel}</strong></div>}
         <footer className="a-card-footer"><a className="a-action" href={item.source} target="_blank" rel="noreferrer">{action}<span><ArrowUpRight size={22} /></span></a>{tracking.evidence ? <a className="a-evidence" href={`https://mail.google.com/mail/u/0/#all/${encodeURIComponent(tracking.evidence.messageId)}`} target="_blank" rel="noreferrer">Письмо-подтверждение <ArrowUpRight size={16} /></a> : <span className="a-local-note">Обновится автоматически</span>}</footer>
       </article>
