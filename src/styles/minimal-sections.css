@@ -112,3 +112,6 @@
 .faq-dialogue { position: absolute; top: 240px; left: 0; width: min(90%,310px); height: auto; pointer-events: none; }
 @media(max-width:760px) { .faq-dialogue { top: 190px; width: 95%; } }
 @media(max-width:480px) { .faq-dialogue { display: none; } }
+
+.faq-dialogue { width: min(96%,345px); filter: drop-shadow(0 13px 16px #703b2912); }
+@media(max-width:760px) { .faq-dialogue { width: 100%; } }
