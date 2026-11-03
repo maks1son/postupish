@@ -7,8 +7,6 @@
 .product-app .a-card:before{width:5px;opacity:.85;top:29px;bottom:29px}
 .product-app .a-card:after{content:'';position:absolute;right:28px;top:110px;width:48px;height:9px;border-top:2px solid var(--a-fg);border-bottom:2px solid var(--a-fg);opacity:.25;pointer-events:none}
 .product-app .a-card-top>button{background:var(--a-fg);color:var(--a-bg);border-color:transparent}
-.product-app .a-step-number{background:#ffffff13;border-width:2px;box-shadow:0 0 0 7px #ffffff08}
-.product-app .a-olive .a-step-number{background:#25281f0a;box-shadow:0 0 0 7px #25281f05}
 .product-app .a-emblem{background:#ffffff0c;border-color:var(--a-rule)}
 .product-app .a-action>span{box-shadow:0 3px 0 #00000018}
 /* Overview: dates, registrations and personal season carry distinct visual jobs. */
