@@ -90,8 +90,28 @@ export default function App() {
         </section>
 
         <section id="faq" className="faq-section page-width reveal" aria-labelledby="faq-heading"><div><p className="eyebrow">05 — Кстати</p><h2 id="faq-heading">Есть<br />вопросы<span className="lime-dot">?</span></h2><svg className="faq-dialogue" viewBox="0 0 340 240" fill="none" aria-hidden="true">
-            <g transform="rotate(-5 125 80)"><rect x="13" y="15" width="229" height="128" rx="22" fill="#252522"/><circle cx="36" cy="39" r="4" fill="#f4786c"/><text x="49" y="43" fill="#bfbfb6" fontSize="9" fontFamily="Golos Text, Arial">МНОГО ВОПРОСОВ — ЭТО НОРМАЛЬНО</text><path d="M32 55h190" stroke="#494940"/><text x="32" y="85" fill="#fff" fontSize="19" fontWeight="500" letterSpacing="-.5" fontFamily="Golos Text, Arial">С чего начать, если</text><text x="32" y="110" fill="#fff" fontSize="19" fontWeight="500" letterSpacing="-.5" fontFamily="Golos Text, Arial">хочется большего?</text></g>
-            <g transform="rotate(4 220 163)"><rect x="97" y="105" width="229" height="124" rx="22" fill="#f4786c"/><rect x="114" y="122" width="72" height="20" rx="10" fill="#ffffff55"/><text x="125" y="135" fill="#71372f" fontSize="8" fontWeight="500" fontFamily="Golos Text, Arial">ПЕРВЫЙ ШАГ</text><text x="115" y="168" fill="#292420" fontSize="20" fontWeight="550" letterSpacing="-.6" fontFamily="Golos Text, Arial">С того, что тебе</text><text x="115" y="193" fill="#292420" fontSize="20" fontWeight="550" letterSpacing="-.6" fontFamily="Golos Text, Arial">интересно.</text><path d="M116 212h82m7 0h22" stroke="#a34c40" strokeLinecap="round"/><circle cx="298" cy="198" r="13" fill="#fff"/><path d="m293 203 10-10m-10 0h10v10" stroke="#292420" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></g>
+            <defs>
+              <linearGradient id="faq-ink" x1="35" y1="15" x2="220" y2="150" gradientUnits="userSpaceOnUse"><stop stopColor="#44443e"/><stop offset="1" stopColor="#20201e"/></linearGradient>
+              <linearGradient id="faq-coral" x1="130" y1="95" x2="305" y2="225" gradientUnits="userSpaceOnUse"><stop stopColor="#ffa093"/><stop offset="1" stopColor="#ec6558"/></linearGradient>
+              <linearGradient id="faq-pearl" x1="90" y1="45" x2="135" y2="115" gradientUnits="userSpaceOnUse"><stop stopColor="#fff"/><stop offset="1" stopColor="#d4d4c9"/></linearGradient>
+            </defs>
+            <g transform="rotate(-6 120 85)">
+              <path d="M38 18h155a23 23 0 0 1 23 23v72a23 23 0 0 1-23 23h-82l-40 26v-26H38a23 23 0 0 1-23-23V41a23 23 0 0 1 23-23Z" fill="url(#faq-ink)" stroke="#51514a"/>
+              <path d="M39 24h146" stroke="#ffffff26" strokeLinecap="round"/>
+              <circle cx="37" cy="39" r="2" fill="#f4786c"/><circle cx="45" cy="39" r="2" fill="#78786f"/><circle cx="53" cy="39" r="2" fill="#78786f"/>
+              <path d="M94 65c0-13 10-21 24-21s25 8 25 20c0 18-25 20-25 36" stroke="#00000045" strokeWidth="12" strokeLinecap="round" transform="translate(3 4)"/>
+              <path d="M94 65c0-13 10-21 24-21s25 8 25 20c0 18-25 20-25 36" stroke="url(#faq-pearl)" strokeWidth="11" strokeLinecap="round"/>
+              <circle cx="118" cy="117" r="6" fill="url(#faq-pearl)"/>
+            </g>
+            <g transform="rotate(5 225 160)">
+              <path d="M145 100h157a23 23 0 0 1 23 23v66a23 23 0 0 1-23 23h-24v20l-34-20h-99a23 23 0 0 1-23-23v-66a23 23 0 0 1 23-23Z" fill="url(#faq-coral)" stroke="#e77c6c"/>
+              <path d="M146 106h142" stroke="#ffffff66" strokeLinecap="round"/>
+              <circle cx="226" cy="157" r="34" stroke="#a43f3030" strokeWidth="1"/>
+              <circle cx="226" cy="157" r="29" fill="#ffffff30" stroke="#ffffff55"/>
+              <path d="m211 158 11 11 23-26" stroke="#a33e3460" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round" transform="translate(1 3)"/>
+              <path d="m211 158 11 11 23-26" stroke="#fffaf5" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round"/>
+              <path d="M143 191h18m6 0h7" stroke="#9b493c70" strokeWidth="2" strokeLinecap="round"/>
+            </g>
           </svg></div><div className="faq-list">{faqs.map((faq, index) => <article key={faq.question} className={openFaq === index ? 'faq-item is-open' : 'faq-item'}><h3><button id={`faq-button-${index}`} aria-expanded={openFaq === index} aria-controls={`faq-answer-${index}`} onClick={() => setOpenFaq(openFaq === index ? null : index)}>{faq.question}<Plus size={23} /></button></h3><div id={`faq-answer-${index}`} role="region" aria-labelledby={`faq-button-${index}`} hidden={openFaq !== index}><p>{faq.answer}</p></div></article>)}</div></section>
 
         <section className="closing-section" aria-labelledby="closing-heading">
