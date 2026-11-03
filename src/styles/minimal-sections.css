@@ -120,6 +120,6 @@
 @media(max-width:760px) { .faq-dialogue { width: 100%; } }
 
 .faq-section #faq-heading { font-size: clamp(54px,6.7vw,96px); }
-.faq-dialogue { top: 270px; }
-@media(max-width:760px) { .faq-section #faq-heading { font-size: 7.4vw; }.faq-dialogue { top: 205px; } }
+.faq-dialogue { top: 250px; }
+@media(max-width:760px) { .faq-section #faq-heading { font-size: 7.4vw; }.faq-dialogue { top: 190px; } }
 @media(max-width:480px) { .faq-section #faq-heading { font-size: 17vw; } }
