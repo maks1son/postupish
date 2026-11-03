@@ -7,7 +7,7 @@ import { verifiedTracking } from './tracking-state'
 import GmailConnection, { type GmailSync } from './gmail-sync'
 
 type Props = { gmailSync: GmailSync; participation: Participation[]; onUpdate: (id: string, changes: Partial<Participation>) => void; onExplore: () => void; onOpen: (id: string) => void }
-const artwork: Record<string, string> = { paper: 'ribbon-v2', blue: 'arch-v2', olive: 'prism-v2', ink: 'mechanism-v2' }
+const artwork: Record<string, string> = { paper: 'ribbon', blue: 'arch', olive: 'prism', ink: 'mechanism' }
 const themes = ['paper', 'ink', 'olive', 'blue']
 const themeFor = (id: string) => ({ hse: 'paper', spbu: 'blue', lomonosov: 'olive', nto: 'ink' }[id] || themes[Array.from(id).reduce((sum, c) => sum + c.charCodeAt(0), 0) % themes.length])
 export default function Applications({ gmailSync, participation, onExplore, onOpen }: Props) {

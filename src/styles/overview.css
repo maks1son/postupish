@@ -141,19 +141,10 @@
 .v-season{background:#e7e9dd;border:0;padding:27px;border-radius:27px}.v-tracking-card{border:0;border-radius:23px;box-shadow:0 3px 0 #d4d8c6}.v-tracking-head{background:#f9faf2}.v-tracking-title .v-event-mark{background:#333d30!important;color:#fff;border-radius:12px}.v-stage{border:0;background:#eeefe5;border-radius:16px;padding:19px 14px}.v-stage.done,.v-stage.done:hover{background:#dce5c9;border:0}.v-stage-state{font-size:9px}.v-stage-node{border:0;background:#fff}.v-tracking-note{font-size:10px}
 @media(max-width:760px){.v-season{padding:20px 15px}.v-stage{padding:16px 12px}}
 
-/* The overview starts with a quiet masthead and three direct routes into the workspace. */
-.product-app .v-heading{display:grid;justify-items:center;justify-content:center;text-align:center;gap:10px;margin-bottom:24px;padding:24px 44px 0}
-.product-app .v-heading h1{margin:0;font-size:clamp(30px,4vw,46px);overflow-wrap:anywhere}
-.product-app .v-today{position:static;transform:none;display:flex;gap:8px;font-size:14px;text-transform:none}
-.v-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:22px}
-.v-shortcut{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;min-height:80px;padding:12px;text-align:left;background:#fff;color:#222;border:1px solid #e4e4e0;border-radius:17px;text-decoration:none;transition:border-color .18s,box-shadow .18s}
-.v-shortcut:hover{border-color:#a9aaa3;box-shadow:0 3px 10px #181c1210}
-.v-shortcut:focus-visible{outline:2px solid #181818;outline-offset:3px}
-.v-shortcut-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;color:#fff;background:#242723}
-.v-shortcut-icon.is-calendar{background:#2856c0}.v-shortcut-icon.is-explore{background:#b83b2f}
-.v-shortcut strong,.v-shortcut small{display:block;line-height:1.3}.v-shortcut strong{font-size:15px}.v-shortcut small{font-size:12px;color:#62645f;margin-top:4px}
-.v-shortcut>svg{color:#666}
-#overview-calendar,#overview-season{scroll-margin-top:22px}
-@media(max-width:1000px){.v-shortcut{grid-template-columns:auto minmax(0,1fr)}.v-shortcut>svg{display:none}}
-@media(max-width:760px){.product-app .v-heading{padding:16px 22px 0}.v-shortcuts{grid-template-columns:1fr;gap:8px}.v-shortcut{grid-template-columns:auto minmax(0,1fr) auto;min-height:66px}.v-shortcut>svg{display:block}}
-@media(prefers-reduced-motion:reduce){.v-shortcut{transition:none}}
+.v-accessible-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.product-app .v-registrations{background:#fff;border:1px solid #e6dfd5;box-shadow:none}
+.product-app .v-registration{background:#f8f6f1;box-shadow:none}
+.product-app .v-registration:hover{background:#eeeae2}
+.product-app .v-registration .v-event-mark{background:#272723!important}
+.product-app .v-registration .v-link-circle{color:#262621}
+@media(min-width:761px){.v-accessible-title + :is(.v-summary,.v-first-step){margin-right:48px}.v-accessible-title + .v-first-step{width:calc(100% - 48px)}}

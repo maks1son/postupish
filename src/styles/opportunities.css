@@ -414,3 +414,9 @@ to{opacity:1;transform:translateX(0)}
 .o-program-card:nth-child(3),.o-grants{background:#f4f4ec}
 .o-short-row:hover,.o-discover-tags button:hover{background:#eeeee4;border-color:#d5d8c9}
 .o-category-tabs>button.active{background:#eaeae3;color:#34382d}
+
+.o-project-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.o-feature-project::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#151912ed,#15191245),linear-gradient(0deg,#151912b0,transparent 45%);z-index:-1}
+.product-app .o-feature-project .o-project-title,.product-app .o-feature-project .o-project-title em,.product-app .o-feature-project .o-project-label,.product-app .o-feature-project .o-project-bottom{color:#fff}
+.o-project-thumb{width:76px;height:56px;object-fit:cover;border-radius:10px;flex:none}
+.o-project-credits{font-size:11px;color:#514722;margin:10px 0}.o-project-credits a{text-decoration:underline}

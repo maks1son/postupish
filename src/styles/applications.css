@@ -73,3 +73,12 @@
 .product-app .a-cover .a-artwork img{filter:drop-shadow(0 7px 9px #00000014);opacity:.94}
 .product-app .a-artwork:before{content:'';position:absolute;left:24%;right:12%;bottom:5px;height:12px;border-radius:50%;background:#00000017;filter:blur(11px);z-index:-1}
 .product-app .a-paper .a-cover .a-artwork,.product-app .a-olive .a-cover .a-artwork,.product-app .a-ink .a-cover .a-artwork{transform:none}
+
+/* Put the original sculptures beside the title, with room for the whole silhouette. */
+.product-app .a-cover{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:12px;min-height:278px;align-items:center}
+.a-cover .a-card-top{grid-column:1/-1}
+.product-app .a-cover h2{margin:0;font-size:clamp(22px,2.4vw,34px);text-wrap:initial;overflow-wrap:anywhere}
+.product-app .a-card .a-cover .a-artwork{align-self:center;width:100%;height:auto;aspect-ratio:1;margin:0}
+.product-app .a-cover .a-artwork img{opacity:1;filter:drop-shadow(0 8px 12px #0004)}
+.product-app .a-card .a-cover .a-artwork:before{display:none}
+@media(max-width:400px){.product-app .a-cover{padding:20px;column-gap:8px;min-height:230px}}
