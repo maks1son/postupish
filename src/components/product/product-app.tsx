@@ -4,6 +4,7 @@ import { BrandLogo } from '@/components/ui/brand-logo'
 import '@/styles/product.css'
 import Opportunities from './opportunities'
 import Overview from './overview'
+import Applications from './applications'
 import { readParticipation, type Participation } from './season-data'
 import { interestOptions, opportunities } from './opportunities-data'
 
@@ -67,7 +68,7 @@ export default function ProductApp() {
   const switchSection = (title: Section) => { setRequestedOpportunity(null); setSection(title); setMobileOpen(false); setNoticeOpen(false) }
   const openOpportunity = (id: string) => { setRequestedOpportunity(id); setSection('Возможности'); setMobileOpen(false); setNoticeOpen(false) }
   const startTracking = (id: string) => setParticipation(entries => entries.some(p => p.id === id) ? entries : [...entries, { id, status: 'planned', stages: {} }])
-  const updateParticipation = (id: string, changes: Partial<Participation>) => setParticipation(entries => entries.map(entry => entry.id === id ? { ...entry, ...changes, id: entry.id } : entry))
+  const updateParticipation = (id: string, changes: Partial<Participation>) => setParticipation(entries => entries.map(entry => entry.id === id ? { ...entry, ...changes, ...(changes.status && !changes.applicationPhase ? { applicationPhase: undefined } : {}), id: entry.id } : entry))
   return <div className="product-app">
     <a className="p-skip" href="#product-content">К содержимому</a>
     {mobileOpen && <button className="p-nav-scrim" aria-label="Закрыть меню" onClick={() => setMobileOpen(false)} />}
@@ -99,7 +100,7 @@ export default function ProductApp() {
 
           </>}
           <div className="p-welcome-actions">{step > 1 && <button className="p-back" onClick={() => setStep(step - 1)} aria-label="Предыдущий шаг"><ArrowLeft size={22} /></button>}<Action onClick={advance}>{step === 3 ? 'К моему обзору' : 'Продолжить'}</Action><button className="p-text-button" onClick={() => step === 3 ? finish() : setStep(step + 1)}>Пропустить</button></div>
-        </section> : section === 'Обзор' ? <Overview name={profile.name} interests={profile.interests} savedIds={savedIds} participation={participation} onTrack={startTracking} onUpdate={updateParticipation} onRemove={id => setParticipation(entries => entries.filter(p => p.id !== id))} onOpen={openOpportunity} onExplore={() => switchSection('Возможности')} onEditInterests={() => { update({ complete: false }); setStep(2) }} /> : section === 'Возможности' ? <Opportunities key={requestedOpportunity || 'feed'} initialItemId={requestedOpportunity || undefined} savedIds={savedIds} onSave={toggleSave} trackedIds={participation.map(p => p.id)} onTrack={startTracking} onViewOverview={() => switchSection('Обзор')} /> : null}
+        </section> : section === 'Обзор' ? <Overview name={profile.name} interests={profile.interests} savedIds={savedIds} participation={participation} onTrack={startTracking} onUpdate={updateParticipation} onRemove={id => setParticipation(entries => entries.filter(p => p.id !== id))} onOpen={openOpportunity} onExplore={() => switchSection('Возможности')} onEditInterests={() => { update({ complete: false }); setStep(2) }} /> : section === 'Мои заявки' ? <Applications participation={participation} onUpdate={updateParticipation} onExplore={() => switchSection('Возможности')} onOpen={openOpportunity} /> : section === 'Возможности' ? <Opportunities key={requestedOpportunity || 'feed'} initialItemId={requestedOpportunity || undefined} savedIds={savedIds} onSave={toggleSave} trackedIds={participation.map(p => p.id)} onTrack={startTracking} onViewOverview={() => switchSection('Обзор')} /> : null}
       </main>
     </div>
 
