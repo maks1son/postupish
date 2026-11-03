@@ -4,3 +4,18 @@
 .product-app .p-step-3 h1{font-size:46px;line-height:1.12;letter-spacing:-.05em;margin-top:28px;margin-bottom:14px}.product-app .p-step-3 h1 em{display:inline;font:inherit;color:#bc655a}.p-step-3 .p-subtitle{font-size:15px;line-height:1.6;margin-bottom:6px}.p-step-3 .u-curved-film{height:280px}.p-step-3 .u-choice-grid>button{padding:13px 17px}.p-step-3 .p-welcome-actions{margin-top:22px}
 @media(max-width:700px){.product-app .p-step-3 h1{font-size:35px;line-height:1.13}.p-step-3 .p-subtitle{font-size:13px}.p-step-3 .u-curved-film{height:240px}}
 @media(max-width:700px) and (pointer:coarse){.u-film-controls>span{font-size:0}.u-film-controls>span:after{content:'Останови ленту кнопкой «Пауза»';font-size:10px}}
+/* Emphasize the hovered university while the curved film keeps moving. */
+.u-curved-film [data-campus-tile] img{transition:filter .3s ease}
+.u-photo-caption{transition:box-shadow .3s ease,background-color .3s ease}
+.u-photo-caption>div{transition:transform .3s cubic-bezier(.2,.75,.25,1)}
+.u-photo-check{transition:transform .3s cubic-bezier(.2,.75,.25,1),background-color .25s ease,box-shadow .25s ease}
+@media(hover:hover) and (pointer:fine){
+ .u-curved-film [data-campus-tile]:hover img{filter:brightness(1.08) saturate(1.08)}
+ .u-curved-film [data-campus-tile]:hover .u-photo-caption{background-color:#1717170d;box-shadow:inset 0 0 0 3px #fff}
+ .u-curved-film [data-campus-tile]:hover .u-photo-caption>div{transform:translateY(-5px)}
+ .u-curved-film [data-campus-tile]:hover .u-photo-check{transform:scale(1.14) rotate(90deg);background:#f4786c;box-shadow:0 0 0 5px #ffffff32}
+ .u-curved-film [data-campus-tile]:hover .u-photo-caption.is-selected{box-shadow:inset 0 0 0 5px #f4786c}
+ .u-curved-film [data-campus-tile]:hover .is-selected .u-photo-check{transform:scale(1.14)}
+}
+.u-photo-caption.is-selected .u-photo-check{box-shadow:0 0 0 4px #f4786c38}
+@media(prefers-reduced-motion:reduce){.u-curved-film [data-campus-tile]:hover .u-photo-caption>div,.u-curved-film [data-campus-tile]:hover .u-photo-check{transform:none}}
