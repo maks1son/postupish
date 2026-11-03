@@ -69,3 +69,7 @@
 .product-app .a-cover h2{max-width:100%}
 @media(max-width:760px){.product-app .a-cover{min-height:350px}.product-app .a-cover .a-artwork{margin-top:12px;height:155px}.product-app .a-paper .a-cover .a-artwork{height:160px}}
 .product-app .a-card .a-cover .a-artwork{top:auto;right:auto;bottom:auto;left:auto;margin-top:auto}
+/* Tone-on-tone materials inherit the visual weight of their cover. */
+.product-app .a-cover .a-artwork img{filter:drop-shadow(0 7px 9px #00000014);opacity:.94}
+.product-app .a-artwork:before{content:'';position:absolute;left:24%;right:12%;bottom:5px;height:12px;border-radius:50%;background:#00000017;filter:blur(11px);z-index:-1}
+.product-app .a-paper .a-cover .a-artwork,.product-app .a-olive .a-cover .a-artwork,.product-app .a-ink .a-cover .a-artwork{transform:none}
