@@ -79,7 +79,7 @@ export default function ProductApp() {
     <div className="p-workspace">
       <header className="p-topbar">
         <button className="p-mobile-toggle" aria-label={mobileOpen ? 'Закрыть меню' : 'Открыть меню'} aria-expanded={mobileOpen} onClick={() => setMobileOpen(!mobileOpen)}>{mobileOpen ? <X /> : <Menu />}</button>
-        <div className="p-topbar-right"><span className="p-local-badge">Локальный прототип</span><div className="p-notification-wrap"><button className="p-icon-button" aria-label="Уведомления" aria-expanded={noticeOpen} onClick={() => setNoticeOpen(!noticeOpen)}><Bell size={23} strokeWidth={1.6} /></button>{noticeOpen && <div className="p-notifications" role="status"><strong>Пока без уведомлений</strong><p>Сохранённые возможности — в обзоре.</p></div>}</div></div>
+        <div className="p-topbar-right"><div className="p-notification-wrap"><button className="p-icon-button" aria-label="Уведомления" aria-expanded={noticeOpen} onClick={() => setNoticeOpen(!noticeOpen)}><Bell size={23} strokeWidth={1.6} /></button>{noticeOpen && <div className="p-notifications" role="status"><strong>Пока без уведомлений</strong><p>Сохранённые возможности — в обзоре.</p></div>}</div></div>
       </header>
       {storageError && <p className="p-storage-error" role="status">Браузер не позволяет сохранить данные. Они доступны до перезагрузки.</p>}
       <main id="product-content" className={onboarding ? 'p-main p-onboarding' : 'p-main'}>
