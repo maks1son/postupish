@@ -106,3 +106,9 @@
 /* Two additional FAQ rows use the existing gap before section 06. */
 .closing-section { margin-top: 0; padding-top: 28px; }
 @media(max-width:760px) { .closing-section { margin-top: 0; padding-top: 0; } }
+
+/* Uses the spare left column, without adding height to the FAQ grid. */
+.faq-section > div:first-child { position: relative; }
+.faq-dialogue { position: absolute; top: 240px; left: 0; width: min(90%,310px); height: auto; pointer-events: none; }
+@media(max-width:760px) { .faq-dialogue { top: 190px; width: 95%; } }
+@media(max-width:480px) { .faq-dialogue { display: none; } }
