@@ -1,13 +1,17 @@
 import type { Participation } from './season-data'
-// Personal progress requires evidence. Calendar dates and old manual marks are not proof.
+import { evidenceLabels, providerForEvidence } from './tracking-providers.ts'
+// Dates and legacy manual marks are not personal evidence.
 export function verifiedTracking(entry: Participation) {
-  const evidence = entry.id === 'hse' && entry.syncEvidence?.season === '2026/2027' && ['waiting-round', 'results'].includes(entry.syncEvidence.phase) ? entry.syncEvidence : undefined
-  const hasResults = evidence?.phase === 'results'
+  const candidate = entry.syncEvidence
+  const provider = candidate ? providerForEvidence(candidate) : undefined
+  const evidence = candidate?.season === '2026/2027' && provider?.id === entry.id && Object.hasOwn(evidenceLabels, candidate.phase) ? candidate : undefined
+  const result = evidence?.phase === 'results' || evidence?.phase === 'round-submitted'
+  const registered = evidence && !['account-created','submitted'].includes(evidence.phase)
   return {
     evidence,
-    phase: evidence ? (hasResults ? 'results' : 'waiting-round') : 'pending',
-    label: evidence ? (hasResults ? 'Результаты опубликованы' : 'Регистрация подтверждена') : 'Ожидаем подтверждение',
-    status: (evidence ? (hasResults ? 'waiting' : 'registered') : 'planned') as Participation['status'],
-    stages: (evidence ? { registration: 'done' } : {}) as Participation['stages'],
+    phase: !evidence ? 'pending' : evidence.phase === 'results' ? 'results' : evidence.phase === 'round-submitted' ? 'waiting-results' : ['account-created','submitted'].includes(evidence.phase) ? 'registration' : 'waiting-round',
+    label: evidence ? evidenceLabels[evidence.phase] : 'Ожидаем подтверждение',
+    status: (result ? 'waiting' : evidence && evidence.phase !== 'account-created' ? 'registered' : 'planned') as Participation['status'],
+    stages: (registered ? { registration: 'done' } : {}) as Participation['stages'],
   }
 }

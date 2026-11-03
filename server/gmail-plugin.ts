@@ -2,17 +2,18 @@ import type { Plugin } from 'vite'
 import { randomBytes, createCipheriv, createDecipheriv } from 'node:crypto'
 import { mkdir, readFile, writeFile, unlink } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { recognizeHseMail, type GmailMessage, type MailEvidence } from './hse-mail'
+import type { GmailMessage } from './hse-mail'
+import { recognizeOlympiadMail, type OlympiadEvidence } from './olympiad-mail'
+import { trackingProviders } from '../src/components/product/tracking-providers'
 
 type Client = { client_id: string; client_secret: string }
 type Connection = { refresh_token: string; access_token: string; expires: number }
 const base = '/api/gmail'
 const origins = new Set(['http://127.0.0.1:5173', 'http://localhost:5173'])
-const query = 'from:(hse.ru) "Высшая проба" after:2026/08/01 -in:spam -in:trash'
 export function gmailPlugin(): Plugin {
   const folder = resolve('.local/gmail')
   let connection: Connection | undefined
-  let evidence: MailEvidence[] = []
+  let evidence: OlympiadEvidence[] = []
   let lastChecked: string | null = null
   let error: string | null = null
   let syncing: Promise<void> | undefined
@@ -64,17 +65,24 @@ export function gmailPlugin(): Plugin {
     if (syncing) return syncing
     syncing = (async () => {
       try {
-        let page: string | undefined; const found = new Map<string, MailEvidence>()
-        for (let batch = 0; batch < 5; batch++) {
-          const params = new URLSearchParams({ q: query, maxResults: '100', ...(page ? { pageToken: page } : {}) })
-          const list = await api(`messages?${params}`)
-          for (const message of list.messages || []) {
-            const full = await api(`messages/${encodeURIComponent(message.id)}?format=full`) as GmailMessage
-            const event = recognizeHseMail(full); if (event) found.set(event.messageId, event)
+        const found = new Map<string, OlympiadEvidence>()
+        for (const provider of trackingProviders) {
+          let page: string | undefined
+          for (let batch = 0; batch < 5; batch++) {
+            const params = new URLSearchParams({ q: `${provider.query} after:2026/08/01 -in:spam -in:trash`, maxResults: '100', ...(page ? { pageToken: page } : {}) })
+            const list = await api(`messages?${params}`)
+            const messages = (list.messages || []) as { id: string }[]
+            for (let offset = 0; offset < messages.length; offset += 8) {
+              const events = await Promise.all(messages.slice(offset, offset + 8).map(async message => {
+                const full = await api(`messages/${encodeURIComponent(message.id)}?format=full`) as GmailMessage
+                return recognizeOlympiadMail(full, '2026/2027', provider.id)
+              }))
+              for (const event of events) if (event) found.set(`${provider.id}:${event.messageId}`, event)
+            }
+            page = list.nextPageToken; if (!page) break
           }
-          page = list.nextPageToken; if (!page) break
+          if (page) throw new Error(`Слишком много писем: ${provider.name}. Проверка не завершена, предыдущие подтверждения сохранены.`)
         }
-        if (page) throw new Error('Слишком много писем: проверка не завершена. Нужна более узкая выборка.')
         evidence = [...found.values()].sort((a, b) => a.receivedAt.localeCompare(b.receivedAt)); lastChecked = new Date().toISOString(); error = null; await persist()
       } catch (e) { error = e instanceof Error ? e.message : 'Ошибка проверки Gmail.' }
       finally { syncing = undefined }
@@ -95,7 +103,7 @@ export function gmailPlugin(): Plugin {
       // Reject cross-origin requests (including cross-origin top-level navigation to connect).
       if (url.pathname !== `${base}/callback` && ((req.headers.origin && req.headers.origin !== origin) || (req.headers['sec-fetch-site'] && !['same-origin', 'none'].includes(String(req.headers['sec-fetch-site']))))) return json(403, { error: 'Запрос должен исходить с сайта.' })
       try {
-        if (url.pathname === `${base}/status` && req.method === 'GET') return json(200, { configured: !!await client(), connected: !!connection, lastChecked, error, evidence, syncing: !!syncing })
+        if (url.pathname === `${base}/status` && req.method === 'GET') return json(200, { configured: !!await client(), connected: !!connection, lastChecked, error, evidence, providers: trackingProviders.map(p => ({ id: p.id, name: p.name, confirmations: evidence.filter(e => (e.opportunityId || (e.source === 'gmail-hse' ? 'hse' : '')) === p.id).length })), syncing: !!syncing })
         if (url.pathname === `${base}/connect` && req.method === 'GET') {
           const config = await client(); if (!config) return json(503, { error: 'Нужен .local/gmail-client.json. Инструкция: GMAIL_SETUP.md' })
           const state = randomBytes(32).toString('hex'); const now = Date.now(); for (const [key, value] of states) if (value.until < now) states.delete(key)

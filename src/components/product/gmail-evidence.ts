@@ -1,17 +1,20 @@
 import type { Participation } from './season-data'
-type Evidence = { messageId: string; receivedAt: string; phase: 'waiting-round' | 'results'; source: 'gmail-hse'; season: string }
-export function applyMailEvidence(entries: Participation[], events: Evidence[]): Participation[] {
+import { providerForEvidence, type TrackingEvidence } from './tracking-providers.ts'
+export function applyMailEvidence(entries: Participation[], events: TrackingEvidence[]): Participation[] {
   let result = entries
-  for (const event of [...events].sort((a, b) => a.receivedAt.localeCompare(b.receivedAt))) {
-    if (event.source !== 'gmail-hse' || event.season !== '2026/2027') continue
-    const entry = result.find(p => p.id === 'hse')
-    if (!entry && event.phase !== 'waiting-round') continue
+  for (const event of [...events].sort((a,b) => a.receivedAt.localeCompare(b.receivedAt))) {
+    const provider = providerForEvidence(event)
+    if (!provider || event.season !== '2026/2027') continue
+    const entry = result.find(p => p.id === provider.id)
+    if (!entry && ['results','round-submitted','admitted'].includes(event.phase)) continue
     if (entry?.syncEvidence && event.receivedAt <= entry.syncEvidence.receivedAt) continue
-    const syncEvidence = { messageId: event.messageId, receivedAt: event.receivedAt, phase: event.phase, season: event.season }
-    const phase = entry?.status === 'finished' ? entry.applicationPhase : event.phase === 'waiting-round' && entry && ['active', 'waiting'].includes(entry.status) ? entry.applicationPhase : event.phase
-    const status = event.phase === 'results' ? (entry?.status === 'finished' ? 'finished' : 'waiting') : entry && ['active', 'waiting', 'finished'].includes(entry.status) ? entry.status : 'registered'
-    const updated: Participation = { ...(entry || { id: 'hse', stages: {} }), status, applicationPhase: phase, syncEvidence }
-    result = entry ? result.map(p => p.id === 'hse' ? updated : p) : [...result, updated]
+    if (entry?.syncEvidence && event.phase === 'account-created' && entry.syncEvidence.phase !== 'account-created') continue
+    if (entry?.syncEvidence && ['submitted','waiting-round'].includes(event.phase) && ['admitted','results','round-submitted'].includes(entry.syncEvidence.phase)) continue
+    const syncEvidence: TrackingEvidence = { messageId: event.messageId, receivedAt: event.receivedAt, phase: event.phase, season: event.season, opportunityId: provider.id, source: `gmail-${provider.id}` }
+    const applicationPhase = event.phase === 'results' ? 'results' : event.phase === 'round-submitted' ? 'waiting-results' : ['waiting-round','admitted'].includes(event.phase) ? 'waiting-round' : 'registration'
+    const status: Participation['status'] = ['results','round-submitted'].includes(event.phase) ? 'waiting' : event.phase === 'account-created' ? 'planned' : 'registered'
+    const updated: Participation = { ...(entry || { id: provider.id, stages: {} }), status, applicationPhase, syncEvidence }
+    result = entry ? result.map(p => p.id === provider.id ? updated : p) : [...result, updated]
   }
   return result
 }
