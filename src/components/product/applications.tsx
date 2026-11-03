@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, ArrowUpRight, Check, ClipboardList, Plus } from 'lucide-react'
 import { opportunities } from './opportunities-data'
-import { schedules, type Participation } from './season-data'
+import { daysUntil, schedules, type Participation } from './season-data'
 import '@/styles/applications.css'
 import GmailConnection, { type GmailSync } from './gmail-sync'
 
 export const applicationPhases = [
   { id: 'documents', title: 'Подготовка документов', action: 'Открыть требования', hint: 'Проверь состав заявки и требования организатора.' },
   { id: 'registration', title: 'Регистрация', action: 'Перейти к регистрации', hint: 'Зарегистрируйся в личном кабинете организатора.' },
-  { id: 'waiting-round', title: 'Ожидание тура', action: 'Посмотреть расписание', hint: 'Проверь дату, формат и доступ к заданиям.' },
+  { id: 'waiting-round', title: 'Ожидание тура', action: 'Посмотреть расписание', hint: 'Расписание и допуск к туру проверь у организатора.' },
   { id: 'round', title: 'Прохождение тура', action: 'Открыть кабинет олимпиады', hint: 'Задания и отправка работы — на сайте организатора.' },
   { id: 'waiting-results', title: 'Ожидание результатов', action: 'Проверить результаты', hint: 'Следи за публикацией результатов на официальном сайте.' },
   { id: 'results', title: 'Просмотр результатов', action: 'Посмотреть результаты', hint: 'Проверь результат тура и условия следующего этапа.' },
@@ -35,7 +35,7 @@ export default function Applications({ gmailSync, participation, onUpdate, onExp
       const phase = phaseFor(entry); const index = applicationPhases.findIndex(p => p.id === phase); const current = applicationPhases[index]
       const stages = schedules[entry.id] || []
       const activeStage = stages.find(s => entry.stages[s.id] === 'active')
-      const nextStage = activeStage || stages.find(s => entry.stages[s.id] !== 'done' && (phase === 'documents' || phase === 'registration' ? s.kind === 'registration' : phase === 'results' || phase === 'waiting-results' ? s.kind === 'results' : s.kind === 'round' || s.kind === 'final'))
+      const nextStage = activeStage || stages.find(s => entry.stages[s.id] !== 'done' && (!s.end || daysUntil(s.end) >= 0) && (phase === 'documents' || phase === 'registration' ? s.kind === 'registration' : phase === 'results' || phase === 'waiting-results' ? s.kind === 'results' : s.kind === 'round' || s.kind === 'final'))
       return <article className={`a-card a-${themeFor(entry.id)}`} key={entry.id}>
         <div className="a-card-top"><span className="a-emblem">{item.mark}</span><span>{item.organizer}<small>{item.tags.slice(0, 2).join(' · ')}</small></span><button onClick={() => onOpen(entry.id)} aria-label={`Открыть карточку: ${item.title}`}><ArrowUpRight size={20} /></button></div>
         <h2>{item.title}</h2><div className="a-phase"><span className="a-step-number">{phase === 'finished' ? <Check size={34} /> : String(index + 1).padStart(2, '0')}</span><div><span>Твой текущий шаг</span><h3>{current.title}</h3></div></div>

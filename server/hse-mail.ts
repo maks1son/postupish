@@ -20,8 +20,11 @@ export function recognizeHseMail(message: GmailMessage, season = '2026/2027'): M
   if (!/высш(?:ая|ей|ую)\s+проб[аыуе]/.test(text)) return null
   if (/не\s+(?:зарегистрирован|завершена|подтверждена)|регистраци[яи]\s+(?:отменена|отклонена)|ошибка\s+регистрации/.test(text)) return null
   const profile = text.match(/(?:профиль|предмет)\s*[:—-]\s*([^\n.]{2,70})/)?.[1]?.trim()
-  const registration = /(?:вы\s+успешно\s+зарегистрированы|ваша\s+регистрация\s+(?:успешно\s+)?(?:завершена|подтверждена))/.test(text)
+  const numberedConfirmation = /(?:вы\s+успешно\s+зарегистрированы|ваша\s+регистрация\s+(?:успешно\s+)?(?:завершена|подтверждена))/.test(text)
     && /регистрационн(?:ый|ого)\s+номер\s*[:№#-]?\s*[a-zа-я0-9][a-zа-я0-9/-]{2,}/i.test(text)
+  // HSE also sends a direct confirmation naming the olympiad without a number on the same line.
+  const namedConfirmation = /(?:^|\n)\s*вы\s+зарегистрированы\s+на\s+всероссийскую\s+олимпиаду\s+школьников\s+[«"“]?высшая\s+проба[»"”]?\s*[.!\r\n]/.test(text)
+  const registration = numberedConfirmation || namedConfirmation
   const personalResults = /(?:ваши\s+результаты|результаты\s+вашей\s+работы)/.test(text) && /(?:опубликованы|доступны)/.test(text)
   if (!registration && !personalResults) return null
   return { messageId: message.id, receivedAt: date.toISOString(), phase: personalResults ? 'results' : 'waiting-round', subject, ...(profile ? { profile } : {}), source: 'gmail-hse', season }
