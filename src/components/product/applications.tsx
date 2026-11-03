@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowRight, ArrowUpRight, ClipboardList, Plus } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Check, Clock3, ClipboardList, Plus } from 'lucide-react'
 import { opportunities } from './opportunities-data'
 import { daysUntil, schedules, type Participation } from './season-data'
 import '@/styles/applications.css'
@@ -37,9 +37,9 @@ export default function Applications({ gmailSync, participation, onExplore, onOp
       const nextStage = stages.find(stage => stage.kind !== 'registration' && (!stage.end || daysUntil(stage.end) >= 0))
       return <article className={`a-card a-${themeFor(entry.id)}`} key={entry.id}>
         <div className="a-card-top"><span className="a-emblem">{item.mark}</span><span>{item.organizer}<small>{item.tags.slice(0, 2).join(' · ')}</small></span><button onClick={() => onOpen(entry.id)} aria-label={`Открыть карточку: ${item.title}`}><ArrowUpRight size={20} /></button></div>
-        <h2>{item.title}</h2><div className="a-phase"><span className="a-step-number">{tracking.evidence ? '✓' : '…'}</span><div><span>{tracking.evidence ? 'Подтверждено автоматически' : 'Проверяем статус'}</span><h3>{tracking.label}</h3></div></div>
+        <h2>{item.title}</h2><div className={`a-phase ${tracking.evidence ? 'is-verified' : 'is-pending'}`}><span className="a-step-number">{tracking.evidence ? <Check size={34} strokeWidth={1.7} /> : <Clock3 size={32} strokeWidth={1.5} />}</span><div><span>{tracking.evidence ? 'Подтверждено автоматически' : 'Проверяем статус'}</span><h3>{tracking.label}</h3></div></div>
         <div className="a-auto-state"><span className={`a-auto-dot ${tracking.evidence ? 'confirmed' : ''}`} />{tracking.evidence ? 'Источник — письмо организатора' : entry.id === 'hse' ? (gmailSync.state?.connected ? 'Gmail подключён · ждём письмо' : 'Подключи Gmail для проверки') : 'Подключение источника готовится'}</div>
-        <div className="a-next"><span>На что обратить внимание</span><p>{current.hint}</p>{nextStage && tracking.evidence && <div className="a-date"><strong>В календаре · {nextStage.title}</strong><span>{nextStage.dateLabel}</span></div>}</div>
+        <div className="a-next"><span>На что обратить внимание</span><p>{current.hint}</p>{nextStage && tracking.evidence && <div className="a-date"><strong><span>В календаре олимпиады</span>{nextStage.title}</strong><span>{nextStage.dateLabel}</span></div>}</div>
         <div className="a-route" aria-label="Этапы заявки">{applicationPhases.map((p, i) => <span key={p.id} title={p.title} className={i === index ? 'current' : ''} />)}</div>
         <a className="a-action" href={item.source} target="_blank" rel="noreferrer">{current.action}<span><ArrowUpRight size={19} /></span></a>{tracking.evidence ? <a className="a-evidence" href={`https://mail.google.com/mail/u/0/#all/${encodeURIComponent(tracking.evidence.messageId)}`} target="_blank" rel="noreferrer">Из письма Gmail · {new Date(tracking.evidence.receivedAt).toLocaleDateString('ru-RU')} ↗</a> : <small className="a-local-note">Мы обновим карточку, когда появится подтверждение</small>}
       </article>
