@@ -7,7 +7,12 @@ import { verifiedTracking } from './tracking-state'
 import GmailConnection, { type GmailSync } from './gmail-sync'
 
 type Props = { gmailSync: GmailSync; participation: Participation[]; onUpdate: (id: string, changes: Partial<Participation>) => void; onExplore: () => void; onOpen: (id: string) => void }
-const artwork: Record<string, string> = { paper: 'ribbon', blue: 'arch', olive: 'prism', ink: 'mechanism' }
+const coverPatterns: Record<string, string> = {
+  paper: 'M-20 175 Q45 175 90 120 T220 60 M-20 195 Q55 195 104 137 T220 80 M-20 215 Q65 215 118 154 T220 100',
+  blue: 'M35 220 V112 A72 72 0 0 1 179 112 V220 M55 220 V112 A52 52 0 0 1 159 112 V220 M75 220 V112 A32 32 0 0 1 139 112 V220',
+  olive: 'M20 190 L112 35 L204 190 Z M48 190 L112 82 L176 190 M76 190 L112 129 L148 190',
+  ink: 'M10 170 L110 70 L210 170 M10 145 L110 45 L210 145 M10 195 L110 95 L210 195',
+}
 const themes = ['paper', 'ink', 'olive', 'blue']
 const themeFor = (id: string) => ({ hse: 'paper', spbu: 'blue', lomonosov: 'olive', nto: 'ink' }[id] || themes[Array.from(id).reduce((sum, c) => sum + c.charCodeAt(0), 0) % themes.length])
 export default function Applications({ gmailSync, participation, onExplore, onOpen }: Props) {
@@ -27,7 +32,9 @@ export default function Applications({ gmailSync, participation, onExplore, onOp
       const nextStage = stages.find(stage => stage.kind !== 'registration' && (!stage.end || daysUntil(stage.end) >= 0))
       return <article className={`a-card a-${themeFor(entry.id)}`} key={entry.id}>
         <div className="a-cover"><div className="a-card-top"><span className="a-emblem">{item.mark}</span><span>{item.organizer}</span><button onClick={() => onOpen(entry.id)} aria-label={`Открыть карточку: ${item.title}`}><ArrowUpRight size={20} /></button></div>
-        <h2>{item.title}</h2><div className="a-artwork" aria-hidden="true"><img src={`/images/applications/${artwork[themeFor(entry.id)]}.png`} alt="" width="280" height="280" decoding="async" /></div></div>
+        <h2>{item.title}</h2><svg className="a-cover-pattern" viewBox="0 0 200 200" fill="none" aria-hidden="true">
+          <path d={coverPatterns[themeFor(entry.id)]} stroke="currentColor" strokeWidth="1.25" />
+        </svg></div>
         <div className={`a-phase ${tracking.evidence ? 'is-verified' : 'is-pending'}`}><h3>{tracking.label}</h3>{note && <p>{note}</p>}</div>
         {nextStage && tracking.evidence && !['account-created','submitted'].includes(tracking.evidence.phase) && <div className="a-calendar-line"><span>Календарь · {nextStage.title}</span><strong>{nextStage.dateLabel}</strong></div>}
         <footer className="a-card-footer"><a className="a-action" href={item.source} target="_blank" rel="noreferrer">{action}<span><ArrowUpRight size={22} /></span></a>{tracking.evidence ? <a className="a-evidence" href={`https://mail.google.com/mail/u/0/#all/${encodeURIComponent(tracking.evidence.messageId)}`} target="_blank" rel="noreferrer">Письмо-подтверждение <ArrowUpRight size={16} /></a> : <span className="a-local-note">Обновится автоматически</span>}</footer>

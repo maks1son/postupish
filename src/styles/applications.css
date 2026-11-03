@@ -8,13 +8,6 @@
 .a-card-top{display:flex;align-items:center;gap:12px}.a-emblem{display:flex;align-items:center;justify-content:center;flex-shrink:0;width:47px;height:47px;border:1px solid var(--a-rule);border-radius:14px;color:var(--a-fg);font-size:16px;font-weight:600;background:transparent}.a-card-top>span:nth-child(2){font-size:14px;line-height:1.4;color:var(--a-muted)}.a-card-top>button{margin-left:auto;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:transparent;color:var(--a-fg);border:1px solid var(--a-rule);width:40px;height:40px;border-radius:50%}
 .a-card h2{font-size:clamp(30px,2.8vw,40px);line-height:1.08;letter-spacing:-.055em;font-weight:650;margin:30px 0 29px;min-height:87px;max-width:100%}
 .a-phase{position:relative;padding:26px 0 24px;border-top:1px solid var(--a-rule);display:flex;flex-direction:column;align-items:flex-start;gap:20px;background:transparent;color:var(--a-fg);flex:1}
-/* Generated sculptures belong to the card theme, not to its verification state. */
-.a-artwork{height:145px;width:100%;position:relative;display:flex;align-items:center;justify-content:flex-end;margin:-14px 0 -8px;pointer-events:none}
-.a-artwork img{width:200px;height:165px;object-fit:contain;filter:drop-shadow(0 14px 14px #0002);transform:rotate(-5deg);transition:transform .45s cubic-bezier(.2,.7,.2,1)}
-.a-blue .a-artwork{justify-content:center}.a-blue .a-artwork img{transform:rotate(5deg)}
-.a-olive .a-artwork{justify-content:flex-start}.a-olive .a-artwork img{transform:rotate(-9deg)}
-.a-ink .a-artwork img{transform:rotate(8deg)}
-.a-card:hover .a-artwork img{transform:translateY(-5px) rotate(0)}
 .a-phase h3{font-size:29px;line-height:1.12;letter-spacing:-.045em;font-weight:550;max-width:330px}.a-phase>p{font-size:16px;line-height:1.45;color:var(--a-muted);max-width:330px;margin-top:-7px}
 .a-calendar-line{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--a-rule);padding:19px 0 23px}.a-calendar-line>span{font-size:15px;color:var(--a-muted);line-height:1.4}.a-calendar-line strong{font-size:25px;letter-spacing:-.04em;font-weight:500;line-height:1.15}
 .a-card-footer{margin-top:8px;padding-top:20px;border-top:1px solid var(--a-rule)}.a-action{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:49px;color:var(--a-fg);font-size:17px;font-weight:500;line-height:1.3}.a-action>span{display:flex;align-items:center;justify-content:center;width:43px;height:43px;border-radius:50%;background:var(--a-fg);color:var(--a-bg);flex-shrink:0;transition:transform .2s}.a-action:hover>span{transform:rotate(7deg)}
@@ -29,23 +22,16 @@
 .a-gmail-error{width:100%;font-size:14px;color:#ad4938;line-height:1.6}.a-gmail-setup{border-top:1px solid #d8ddcf;padding-top:16px;width:100%;font-size:15px;color:#6e795f;line-height:1.6}.a-gmail-setup strong{font-weight:550;color:#333e28}.a-gmail-setup p{margin-top:9px}
 @media(min-width:1500px){.a-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.a-card{padding:28px}.a-card h2{font-size:34px}.a-phase h3{font-size:27px}.a-card-top>span:nth-child(2){font-size:14px}}
 @media(max-width:1100px){.a-page{padding:30px 27px}.a-grid{gap:21px}.a-card{padding:24px}.a-card h2{font-size:32px;min-height:103px}.a-card-top{gap:9px}.a-card-top>span:nth-child(2){font-size:14px}.a-emblem{width:40px;height:40px;font-size:14px}.a-card-top>button{height:34px;width:34px}.a-phase h3{font-size:27px}}
-@media(max-width:760px){.a-page{padding:28px 20px}.a-heading{padding-right:0}.product-app .a-heading h1{font-size:33px;margin-bottom:22px}.a-toolbar{align-items:flex-start;flex-direction:column;gap:16px;margin:22px 0}.a-toolbar button{font-size:14px;padding:10px 12px}.a-grid{grid-template-columns:1fr;gap:25px}.a-card{padding:26px;min-height:510px;border-radius:25px}.a-card h2{font-size:34px;min-height:0;margin:29px 0}.a-phase{min-height:217px}.a-phase h3{font-size:29px}.a-artwork{height:135px}.a-artwork img{width:185px;height:155px}.a-phase>p{font-size:16px}.a-calendar-line strong{font-size:25px}.a-action{font-size:17px}.a-card-top>span:nth-child(2){font-size:14px}.a-gmail{gap:7px;padding:11px 12px}.a-gmail-icon{width:22px}.a-gmail-copy{min-width:120px}.a-gmail-copy h2{font-size:14px}.a-gmail-actions{gap:6px}.a-gmail-actions button,.a-gmail-actions a{font-size:13px;gap:5px}.a-gmail-actions button>svg{width:15px}.a-provider-list>span{font-size:14px}.a-empty h2{font-size:28px}}
+@media(max-width:760px){.a-page{padding:28px 20px}.a-heading{padding-right:0}.product-app .a-heading h1{font-size:33px;margin-bottom:22px}.a-toolbar{align-items:flex-start;flex-direction:column;gap:16px;margin:22px 0}.a-toolbar button{font-size:14px;padding:10px 12px}.a-grid{grid-template-columns:1fr;gap:25px}.a-card{padding:26px;min-height:510px;border-radius:25px}.a-card h2{font-size:34px;min-height:0;margin:29px 0}.a-phase{min-height:217px}.a-phase h3{font-size:29px}.a-phase>p{font-size:16px}.a-calendar-line strong{font-size:25px}.a-action{font-size:17px}.a-card-top>span:nth-child(2){font-size:14px}.a-gmail{gap:7px;padding:11px 12px}.a-gmail-icon{width:22px}.a-gmail-copy{min-width:120px}.a-gmail-copy h2{font-size:14px}.a-gmail-actions{gap:6px}.a-gmail-actions button,.a-gmail-actions a{font-size:13px;gap:5px}.a-gmail-actions button>svg{width:15px}.a-provider-list>span{font-size:14px}.a-empty h2{font-size:28px}}
 @media(prefers-reduced-motion:reduce){.a-card,.a-action>span{transition:none}.a-card:hover,.a-action:hover>span{transform:none}}
 
-@media(prefers-reduced-motion:reduce){.a-artwork img{transition:none}.a-card:hover .a-artwork img{transform:none}}
 
-/* Each sculpture anchors a full editorial cover with a quiet, readable status below. */
 .product-app .a-card{padding:0;min-height:590px;gap:0;box-shadow:0 6px 18px #18233112;border:1px solid #0000000a}
 .product-app .a-card:before,.product-app .a-card:after{display:none}
 .a-cover{position:relative;isolation:isolate;overflow:hidden;min-height:325px;padding:26px 28px;background:radial-gradient(ellipse at 88% 95%,#ffffff38,transparent 65%)}
 .a-cover:after{content:'';position:absolute;right:-55px;bottom:-110px;width:320px;height:240px;border-radius:50%;background:#0002;filter:blur(30px);z-index:-1}
 .a-cover .a-card-top{position:relative;z-index:2}.a-cover .a-card-top>span:nth-child(2){max-width:180px}
 .product-app .a-cover h2{position:relative;z-index:2;margin:26px 0 0;min-height:0;font-size:34px;max-width:88%;line-height:1.07;text-wrap:balance}
-.product-app .a-cover .a-artwork{position:absolute;inset:auto -32px -65px auto;margin:0;width:280px;height:250px;justify-content:center;z-index:1;transform:rotate(-8deg)}
-.product-app .a-cover .a-artwork img{width:100%;height:100%;transform:none;filter:drop-shadow(-12px 15px 12px #0003)}
-.product-app .a-paper .a-cover .a-artwork{right:-20px;bottom:-75px;transform:rotate(24deg);width:250px;height:260px}
-.product-app .a-olive .a-cover .a-artwork{right:-36px;bottom:-75px;transform:rotate(-16deg)}
-.product-app .a-ink .a-cover .a-artwork{right:-45px;bottom:-60px;transform:rotate(15deg)}
 .product-app .a-card .a-phase{border:0;background:#fff;padding:26px 28px 22px;gap:13px;color:#242824;min-height:136px;z-index:2;box-shadow:0 -1px 0 #ffffff66}
 .product-app .a-phase h3{font-size:28px;font-weight:600;max-width:100%}.product-app .a-phase>p{color:#6d726c;font-size:16px;margin:0}
 .product-app .a-calendar-line{background:#fff;color:#242824;border:0;padding:0 28px 20px;gap:6px}.product-app .a-calendar-line>span{color:#73776f}.product-app .a-calendar-line strong{font-size:23px}
@@ -53,32 +39,39 @@
 .product-app .a-action{background:var(--a-bg);border-radius:16px;padding:9px 10px 9px 17px;color:var(--a-fg);font-size:17px;min-height:55px}
 .product-app .a-action>span{width:36px;height:36px;box-shadow:none}
 .product-app .a-evidence,.product-app .a-local-note{color:#72766e;font-size:14px;margin-top:15px}
-.product-app .a-card:hover .a-artwork img{transform:translateY(-5px) scale(1.025)}
 @media(min-width:1500px){.product-app .a-cover h2{font-size:31px}.a-cover{padding:25px}.product-app .a-card .a-phase{padding:24px 25px 20px}.product-app .a-card-footer{padding:0 25px 24px}}
 @media(max-width:760px){.product-app .a-card{min-height:550px}.a-cover{min-height:320px;padding:25px}.product-app .a-cover h2{font-size:32px;max-width:95%}.product-app .a-card .a-phase{padding:24px 25px 20px;min-height:132px}.product-app .a-phase h3{font-size:27px}.product-app .a-card-footer{padding:0 25px 24px}.product-app .a-calendar-line{padding:0 25px 20px}}
-@media(prefers-reduced-motion:reduce){.product-app .a-card:hover .a-artwork img{transform:none}}
-.product-app .a-blue .a-cover .a-artwork{bottom:-92px}
-@media(max-width:760px){.a-cover{min-height:345px}.product-app .a-blue .a-cover .a-artwork{bottom:-85px}}
 
-/* Keep the approved cover composition while showing the complete objects. */
 .product-app .a-cover{display:flex;flex-direction:column;min-height:350px}
-.product-app .a-cover .a-artwork{position:relative;inset:auto;align-self:flex-end;flex-shrink:0;width:190px;height:160px;margin:8px 0 0;transform:none}
-.product-app .a-paper .a-cover .a-artwork{width:175px;height:165px;transform:rotate(8deg)}
-.product-app .a-olive .a-cover .a-artwork{width:190px;transform:rotate(-5deg)}
-.product-app .a-ink .a-cover .a-artwork{width:180px;transform:rotate(5deg)}
 .product-app .a-cover h2{max-width:100%}
-@media(max-width:760px){.product-app .a-cover{min-height:350px}.product-app .a-cover .a-artwork{margin-top:12px;height:155px}.product-app .a-paper .a-cover .a-artwork{height:160px}}
-.product-app .a-card .a-cover .a-artwork{top:auto;right:auto;bottom:auto;left:auto;margin-top:auto}
-/* Tone-on-tone materials inherit the visual weight of their cover. */
-.product-app .a-cover .a-artwork img{filter:drop-shadow(0 7px 9px #00000014);opacity:.94}
-.product-app .a-artwork:before{content:'';position:absolute;left:24%;right:12%;bottom:5px;height:12px;border-radius:50%;background:#00000017;filter:blur(11px);z-index:-1}
-.product-app .a-paper .a-cover .a-artwork,.product-app .a-olive .a-cover .a-artwork,.product-app .a-ink .a-cover .a-artwork{transform:none}
 
-/* Put the original sculptures beside the title, with room for the whole silhouette. */
 .product-app .a-cover{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:12px;min-height:278px;align-items:center}
 .a-cover .a-card-top{grid-column:1/-1}
 .product-app .a-cover h2{margin:0;font-size:clamp(22px,2.4vw,34px);text-wrap:initial;overflow-wrap:anywhere}
-.product-app .a-card .a-cover .a-artwork{align-self:center;width:100%;height:auto;aspect-ratio:1;margin:0}
-.product-app .a-cover .a-artwork img{opacity:1;filter:drop-shadow(0 8px 12px #0004)}
-.product-app .a-card .a-cover .a-artwork:before{display:none}
 @media(max-width:400px){.product-app .a-cover{padding:20px;column-gap:8px;min-height:230px}}
+
+.product-app .a-cover {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 250px;
+  gap: 32px;
+}
+.product-app .a-cover h2 {
+  margin: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.a-cover-pattern {
+  position: absolute;
+  width: 72%;
+  height: auto;
+  right: -12%;
+  bottom: -27%;
+  opacity: .22;
+  pointer-events: none;
+  mask-image: linear-gradient(115deg, transparent 5%, black 72%);
+}
+@media (max-width: 760px) {
+  .product-app .a-cover { min-height: 225px; }
+}
