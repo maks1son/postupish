@@ -149,3 +149,12 @@
 .faq-list .faq-item h3 svg { transition: transform .38s cubic-bezier(.22,1,.36,1); }
 .faq-index { transition: color .3s ease; }
 @media(prefers-reduced-motion:reduce) { .faq-answer, .faq-item.is-open .faq-answer, .faq-list .faq-item, .faq-toggle, .faq-list .faq-item h3 svg, .faq-index { transition: none; } }
+
+.faq-list .faq-item { transition: border-color .3s ease, background-color .3s ease, box-shadow .3s ease, transform .3s cubic-bezier(.22,1,.36,1); }
+@media(hover:hover) and (pointer:fine) {
+  .faq-list .faq-item:hover { transform: translateY(-2px); border-color: #dca69a; background: #fffaf7; box-shadow: 0 7px 18px #60382b08; }
+  .faq-item:not(.is-open):hover .faq-toggle { background: #f8e1da; color: #a34e43; }
+  .faq-item:hover .faq-index { color: #a34e43; }
+}
+.faq-list .faq-item:focus-within { border-color: #dca69a; }
+@media(prefers-reduced-motion:reduce) { .faq-list .faq-item { transition: none; }.faq-list .faq-item:hover { transform: none; } }
