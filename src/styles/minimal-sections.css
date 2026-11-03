@@ -139,3 +139,13 @@
 .faq-list .faq-item p { margin: 0 20px 22px 58px; padding: 0 12px 0 15px; border-left: 2px solid #edb1a5; font-size: 12px; line-height: 1.75; color: #777169; }
 @media(max-width:760px) { .faq-list .faq-item h3 button { gap: 9px; grid-template-columns: 20px minmax(0,1fr) 27px; padding: 17px; }.faq-question { font-size: 12px; }.faq-list .faq-item p { margin-left: 46px; margin-right: 14px; font-size: 11px; } }
 @media(max-width:480px) { .faq-question { font-size: 13px; }.faq-list .faq-item h3 button { padding-block: 18px; } }
+
+/* Animate natural answer height, including when switching between questions. */
+.faq-answer { display: grid; grid-template-rows: 0fr; opacity: 0; visibility: hidden; transition: grid-template-rows .42s cubic-bezier(.22,1,.36,1), opacity .26s ease, visibility 0s linear .42s; }
+.faq-answer-inner { min-height: 0; overflow: hidden; }
+.faq-item.is-open .faq-answer { grid-template-rows: 1fr; opacity: 1; visibility: visible; transition: grid-template-rows .42s cubic-bezier(.22,1,.36,1), opacity .32s ease .06s, visibility 0s; }
+.faq-list .faq-item { transition: border-color .3s ease, background-color .3s ease; }
+.faq-toggle { transition: background-color .3s ease, color .3s ease; }
+.faq-list .faq-item h3 svg { transition: transform .38s cubic-bezier(.22,1,.36,1); }
+.faq-index { transition: color .3s ease; }
+@media(prefers-reduced-motion:reduce) { .faq-answer, .faq-item.is-open .faq-answer, .faq-list .faq-item, .faq-toggle, .faq-list .faq-item h3 svg, .faq-index { transition: none; } }
