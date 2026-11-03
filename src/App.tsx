@@ -15,10 +15,15 @@ const features = [
 ]
 
 const faqs = [
+  { question: 'А если я ещё не выбрал вуз?', answer: 'Начни с того, что тебе интересно. Выбирать университет сразу необязательно: можно знакомиться с форматами, пробовать разные направления и постепенно уточнять свои планы.' },
   { question: 'Для кого «Поступишь»?', answer: 'Мы проектируем платформу для школьников России, 9–11 классов: тех, кто уже знает своё направление, и тех, кто пока присматривается к возможностям.' },
   { question: 'Откуда будут браться условия и дедлайны?', answer: 'Из официальных источников: сайтов организаторов, положений и правил конкретного сезона. В карточке возможности планируем показывать ссылку и дату проверки. Неопубликованные или противоречивые условия должны быть отмечены отдельно.' },
   { question: 'Нужно ли уже иметь портфолио?', answer: 'Начать можно с любого опыта: школьного проекта, участия в конкурсе или волонтёрства. Важны твоя роль, результат и подтверждающие материалы. Портфолио будет расти вместе с тобой.' },
   { question: 'Можно уже пользоваться платформой?', answer: 'Пока доступен интерактивный концепт: можно посмотреть пример каталога, отметить шаги заявки и попробовать редактор черновика. Это демонстрация будущего продукта. Регистрация, реальные заявки и хранение документов ещё не подключены.' },
+  { question: 'Здесь только олимпиады?', answer: 'В концепции есть и другие форматы: конкурсы, гранты и образовательные смены. Они дают разный опыт — от знакомства с направлением до работы над собственным проектом.' },
+  { question: 'Можно ли поступить без вступительных испытаний?', answer: 'Такой путь существует, но зависит от результата олимпиады и правил конкретного вуза, программы и года приёма. Платформа не гарантирует зачисление: условия нужно проверять в официальных правилах выбранного набора.' },
+  { question: 'А если у меня пока нет достижений?', answer: 'Это нормальная точка старта. Можно начать с интереса к предмету, небольшого проекта или первого участия. Важно найти посильный следующий шаг, а не сравнивать свой путь с чужим.' },
+  { question: 'Нужно ли сразу подавать заявку?', answer: 'Нет. Сначала можно изучить возможность, проверить требования и решить, подходит ли она тебе. Участие остаётся твоим выбором. Действия в демо не отправляют заявки организаторам.' },
 ]
 
 export default function App() {
@@ -87,7 +92,9 @@ export default function App() {
           </div>
         </section>
 
-        <section id="faq" className="faq-section page-width reveal" aria-labelledby="faq-heading"><div><p className="eyebrow">05 — Кстати</p><h2 id="faq-heading">Есть<br />вопросы<span className="lime-dot">?</span></h2></div><div className="faq-list">{faqs.map((faq, index) => <article key={faq.question} className={openFaq === index ? 'faq-item is-open' : 'faq-item'}><h3><button id={`faq-button-${index}`} aria-expanded={openFaq === index} aria-controls={`faq-answer-${index}`} onClick={() => setOpenFaq(openFaq === index ? null : index)}>{faq.question}<Plus size={23} /></button></h3><div id={`faq-answer-${index}`} role="region" aria-labelledby={`faq-button-${index}`} hidden={openFaq !== index}><p>{faq.answer}</p></div></article>)}</div></section>
+        <section id="faq" className="faq-section page-width reveal" aria-labelledby="faq-heading"><div><p className="eyebrow">05 — Кстати</p><h2 id="faq-heading">Есть<br />вопросы<span className="lime-dot">?</span></h2>
+          <div className="faq-compass"><span className="faq-compass-label">Не нужно знать всё заранее</span><p>Достаточно понять,<br />с чего <span>начать.</span></p><ol><li><span>01</span><div><strong>Твой интерес</strong><small>Что хочется попробовать?</small></div></li><li><span>02</span><div><strong>Твоя возможность</strong><small>Где можно сделать первый шаг?</small></div></li><li><span>03</span><div><strong>Твой маршрут</strong><small>Что понадобится дальше?</small></div></li></ol><button onClick={() => setDemoPanel('opportunities')}>Посмотреть на примере <ArrowUpRight size={17} /></button></div>
+          </div><div className="faq-list">{faqs.map((faq, index) => <article key={faq.question} className={openFaq === index ? 'faq-item is-open' : 'faq-item'}><h3><button id={`faq-button-${index}`} aria-expanded={openFaq === index} aria-controls={`faq-answer-${index}`} onClick={() => setOpenFaq(openFaq === index ? null : index)}>{faq.question}<Plus size={23} /></button></h3><div id={`faq-answer-${index}`} role="region" aria-labelledby={`faq-button-${index}`} hidden={openFaq !== index}><p>{faq.answer}</p></div></article>)}</div></section>
 
         <section className="closing-section" aria-labelledby="closing-heading">
           <div className="page-width">
