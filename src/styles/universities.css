@@ -45,3 +45,13 @@
 @keyframes u-photo-select{0%{translate:0 0;scale:1}42%{translate:0 -24px;scale:1.055}70%{translate:0 -8px;scale:1.025}100%{translate:0 -12px;scale:1.035}}
 @keyframes u-red-arrival{0%{opacity:0;translate:0 18%}45%{opacity:1}100%{opacity:1;translate:0 0}}
 @media(prefers-reduced-motion:reduce){.u-photo-caption.is-selected:before{animation:none}.u-campus-surface.is-selected{animation:none;translate:0 0;scale:1}}
+/* A chosen destination reads as saved, rather than rejected. */
+.u-photo-caption:before,.u-photo-caption.is-selected:before{display:none;animation:none}
+.u-campus-surface:before{background:radial-gradient(ellipse at 50% 62%,#f4786ca6 8%,#f692785c 48%,#f4786c00 78%);filter:blur(16px)}
+.u-photo-caption:after{content:'В твоём списке';display:block;position:absolute;top:17px;left:20px;padding:8px 12px;border-radius:30px;background:#fffffff5;color:#292c26;box-shadow:0 4px 16px #1717171a;font-size:11px;font-weight:600;letter-spacing:-.01em;opacity:0;translate:0 -8px;transition:opacity .24s ease,translate .35s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.u-photo-caption.is-selected:after{display:block;opacity:1;translate:0 0}
+.u-campus-surface.is-selected img{filter:brightness(1.08) saturate(1.08)}
+.u-choice-grid>button[aria-pressed=true]{background:#fff;border-color:#c8c9bf;box-shadow:0 6px 18px #292c2612}
+.u-choice-grid [aria-pressed=true] .u-choice-state{background:#292c26;border-radius:20px;padding:6px 10px;color:#fff!important}
+@media(max-width:700px){.u-photo-caption:after{top:12px;left:14px;font-size:9px;padding:6px 9px}}
+@media(prefers-reduced-motion:reduce){.u-photo-caption:after{transition:none}}
