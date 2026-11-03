@@ -1,3 +1,4 @@
+import { sitePath } from '@/lib/site-path'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, Bell, CalendarDays, Check, FileText, House, Layers, LayoutGrid, Menu, Pencil, Plus, Square, Star, UserRound, X } from 'lucide-react'
 import { BrandLogo } from '@/components/ui/brand-logo'
@@ -75,7 +76,7 @@ export default function ProductApp() {
     <a className="p-skip" href="#product-content">К содержимому</a>
     {mobileOpen && <button className="p-nav-scrim" aria-label="Закрыть меню" onClick={() => setMobileOpen(false)} />}
     <aside className={`p-sidebar ${mobileOpen ? 'is-open' : ''}`} aria-label="Навигация продукта">
-      <a href="/" className="p-logo" aria-label="Поступишь — лендинг"><BrandLogo /></a>
+      <a href={sitePath()} className="p-logo" aria-label="Поступишь — лендинг"><BrandLogo /></a>
       <nav aria-label="Основные разделы">{navigation.map(({ title, icon: Icon }) => <button key={title} aria-current={section === title ? 'page' : undefined} className={section === title ? 'is-active' : ''} onClick={() => switchSection(title)}><Icon size={25} strokeWidth={1.65} /><span>{title}</span></button>)}</nav>
       <div className="p-sidebar-bottom"><button aria-current={section === 'Мой профиль' ? 'page' : undefined} className={section === 'Мой профиль' ? 'is-active' : ''} onClick={() => switchSection('Мой профиль')}><UserRound size={25} strokeWidth={1.65} /><span>Мой профиль</span></button></div>
     </aside>

@@ -1,13 +1,14 @@
+import { sitePath } from '@/lib/site-path'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowDown, Pause, Play } from 'lucide-react'
 import { TiltedGridHero } from '@/components/ui/tilted-grid-hero'
 import credits from '../../../public/images/campus/credits.json'
 
 const campusImages = [
-  { src: '/images/campus/msu-aerial.jpg', alt: 'Панорамный вид главного здания МГУ и зелёного кампуса' },
-  { src: '/images/campus/hse-atrium-wide.jpg', alt: 'Светлый центральный атриум НИУ ВШЭ на Покровке' },
-  { src: '/images/campus/innopolis-modern.jpg', alt: 'Современный учебный корпус Университета Иннополис' },
-  { src: '/images/campus/hse-walkways.jpg', alt: 'Стеклянные галереи и лестницы кампуса НИУ ВШЭ' },
+  { src: sitePath('/images/campus/msu-aerial.jpg'), alt: 'Панорамный вид главного здания МГУ и зелёного кампуса' },
+  { src: sitePath('/images/campus/hse-atrium-wide.jpg'), alt: 'Светлый центральный атриум НИУ ВШЭ на Покровке' },
+  { src: sitePath('/images/campus/innopolis-modern.jpg'), alt: 'Современный учебный корпус Университета Иннополис' },
+  { src: sitePath('/images/campus/hse-walkways.jpg'), alt: 'Стеклянные галереи и лестницы кампуса НИУ ВШЭ' },
 ]
 
 export default function UniversityGallery() {
