@@ -102,3 +102,7 @@
 .faq-item p { font-size: 13px; line-height: 1.75; }
 @media(max-width:760px) { .hero-section #hero-heading { font-size: 8.6vw; line-height: 1.08; letter-spacing: -.055em; }.features-grid .feature-card, .features-grid .feature-card:nth-child(3) { min-height: 245px; padding: 24px; border: 1px solid #e4e3dc; }.benefit-card { padding: 27px; }.faq-list { padding-inline: 22px; }.faq-item h3 { font-size: 13px; } }
 @media(max-width:480px) { .hero-section #hero-heading { font-size: 9.1vw; }.features-grid { gap: 12px; }.features-grid .feature-card, .features-grid .feature-card:nth-child(3) { min-height: 215px; border-radius: 20px; }.benefit-card { border-radius: 20px; }.faq-list { border-radius: 20px; padding-inline: 20px; }.faq-item p { font-size: 12px; }.faq-section { gap: 28px; } }
+
+/* Two additional FAQ rows use the existing gap before section 06. */
+.closing-section { margin-top: 0; padding-top: 28px; }
+@media(max-width:760px) { .closing-section { margin-top: 0; padding-top: 0; } }
