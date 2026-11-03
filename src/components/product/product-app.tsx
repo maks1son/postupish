@@ -5,6 +5,7 @@ import '@/styles/product.css'
 import Opportunities from './opportunities'
 import Overview from './overview'
 import Applications from './applications'
+import { useGmailSync } from './gmail-sync'
 import { readParticipation, type Participation } from './season-data'
 import { interestOptions, opportunities } from './opportunities-data'
 
@@ -30,7 +31,7 @@ function Action({ children, onClick, type = 'button' }: { children: React.ReactN
 }
 export default function ProductApp() {
   const [saved, setSaved] = useState<Saved>(readSaved)
-  const [section, setSection] = useState<Section>('Обзор')
+  const [section, setSection] = useState<Section>(() => new URLSearchParams(window.location.search).has('gmail') ? 'Мои заявки' : 'Обзор')
   const [step, setStep] = useState(1)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [custom, setCustom] = useState('')
@@ -39,6 +40,7 @@ export default function ProductApp() {
     try { const ids: unknown = JSON.parse(localStorage.getItem('postupish.selections.v1') || '[]'); return Array.isArray(ids) ? ids.filter((id): id is string => typeof id === 'string' && opportunities.some(o => o.id === id)) : [] } catch { return [] }
   })
   const [participation, setParticipation] = useState<Participation[]>(readParticipation)
+  const gmailSync = useGmailSync(setParticipation)
   const [requestedOpportunity, setRequestedOpportunity] = useState<string | null>(null)
   const [noticeOpen, setNoticeOpen] = useState(false)
   const [storageError, setStorageError] = useState(false)
@@ -100,7 +102,7 @@ export default function ProductApp() {
 
           </>}
           <div className="p-welcome-actions">{step > 1 && <button className="p-back" onClick={() => setStep(step - 1)} aria-label="Предыдущий шаг"><ArrowLeft size={22} /></button>}<Action onClick={advance}>{step === 3 ? 'К моему обзору' : 'Продолжить'}</Action><button className="p-text-button" onClick={() => step === 3 ? finish() : setStep(step + 1)}>Пропустить</button></div>
-        </section> : section === 'Обзор' ? <Overview name={profile.name} interests={profile.interests} savedIds={savedIds} participation={participation} onTrack={startTracking} onUpdate={updateParticipation} onRemove={id => setParticipation(entries => entries.filter(p => p.id !== id))} onOpen={openOpportunity} onExplore={() => switchSection('Возможности')} onEditInterests={() => { update({ complete: false }); setStep(2) }} /> : section === 'Мои заявки' ? <Applications participation={participation} onUpdate={updateParticipation} onExplore={() => switchSection('Возможности')} onOpen={openOpportunity} /> : section === 'Возможности' ? <Opportunities key={requestedOpportunity || 'feed'} initialItemId={requestedOpportunity || undefined} savedIds={savedIds} onSave={toggleSave} trackedIds={participation.map(p => p.id)} onTrack={startTracking} onViewOverview={() => switchSection('Обзор')} /> : null}
+        </section> : section === 'Обзор' ? <Overview name={profile.name} interests={profile.interests} savedIds={savedIds} participation={participation} onTrack={startTracking} onUpdate={updateParticipation} onRemove={id => setParticipation(entries => entries.filter(p => p.id !== id))} onOpen={openOpportunity} onExplore={() => switchSection('Возможности')} onEditInterests={() => { update({ complete: false }); setStep(2) }} /> : section === 'Мои заявки' ? <Applications gmailSync={gmailSync} participation={participation} onUpdate={updateParticipation} onExplore={() => switchSection('Возможности')} onOpen={openOpportunity} /> : section === 'Возможности' ? <Opportunities key={requestedOpportunity || 'feed'} initialItemId={requestedOpportunity || undefined} savedIds={savedIds} onSave={toggleSave} trackedIds={participation.map(p => p.id)} onTrack={startTracking} onViewOverview={() => switchSection('Обзор')} /> : null}
       </main>
     </div>
 

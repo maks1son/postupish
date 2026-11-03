@@ -3,7 +3,7 @@ import { opportunities } from './opportunities-data'
 export type Stage = { id: string; title: string; start?: string; end?: string; dateLabel: string; kind: 'registration' | 'round' | 'results' | 'final' }
 export type StageState = 'active' | 'done'
 export type ParticipationStatus = 'planned' | 'registered' | 'active' | 'waiting' | 'finished'
-export type Participation = { id: string; status: ParticipationStatus; stages: Record<string, StageState>; applicationPhase?: 'documents' | 'registration' | 'waiting-round' | 'round' | 'waiting-results' | 'results' | 'finished' }
+export type Participation = { id: string; status: ParticipationStatus; stages: Record<string, StageState>; syncEvidence?: { messageId: string; receivedAt: string; phase: 'waiting-round' | 'results'; season: string }; applicationPhase?: 'documents' | 'registration' | 'waiting-round' | 'round' | 'waiting-results' | 'results' | 'finished' }
 export const participationLabels: Record<ParticipationStatus, string> = { planned: 'Планирую', registered: 'Заявка подана', active: 'Участвую', waiting: 'Жду результат', finished: 'Завершено' }
 export const schedules: Record<string, Stage[]> = {
   hse: [
