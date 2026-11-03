@@ -95,3 +95,21 @@
 .v-personal-grid{border:0;gap:23px}.v-bookmarks,.v-personal-interests{border:1px solid #deded7;border-radius:23px;padding:24px;background:#fff}.v-personal-interests{background:#eeeee8}.v-interest-tags>span{background:#fff;border:1px solid #ddddd4;color:#383830}.v-personal-interests>button{color:#222}
 @media(max-width:760px){.v-summary{border-radius:19px;padding:16px;gap:14px}.v-countdown{min-height:370px}.v-countdown-single .v-count-number>span{font-size:118px}.v-registrations .v-block-heading h2{font-size:24px}.v-news{min-height:235px}.v-news h3{font-size:29px}.v-news-apricot{min-height:260px}.v-section-heading h2{font-size:27px}.v-tracking-title h3{font-size:20px}.v-personal-grid{padding-top:0}.v-bookmarks,.v-personal-interests{padding:23px}.v-stage-track{gap:22px 16px}}
 .v-photo-credit{display:block;text-align:right;font-size:9px;color:#777;margin-top:12px;text-decoration:underline;text-underline-offset:3px}
+
+/* Neutral workspace with a strong calendar and an encouraging first step. */
+.v-heading{position:relative;padding-right:60px;min-height:65px}
+.product-app .v-today{position:absolute;left:52%;top:50%;transform:translate(-50%,-50%);margin:0;color:#555}
+.v-today>svg{display:none}.v-today>span{font-size:14px}.v-today small{font-size:11px}
+.v-first-step{display:flex;align-items:center;gap:19px;width:100%;text-align:left;background:#20221f;color:#fff;border:1px solid #41443b;border-radius:22px;padding:22px 25px;margin-bottom:25px;box-shadow:0 5px 0 #e1e2d9;position:relative;overflow:hidden}
+.v-first-step:before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 4% 50%,#ffad3822,transparent 50%)}
+.v-first-flame{display:flex;align-items:center;justify-content:center;flex-shrink:0;width:51px;height:56px;border-radius:17px;background:#ffb653;color:#65330c;box-shadow:0 0 23px #ffad3840;animation:first-glow 3s ease-in-out infinite}
+.v-first-step strong{display:block;font-size:20px;letter-spacing:-.04em;font-weight:600}.v-first-step small{display:block;color:#c4c7bb;font-size:12px;line-height:1.5;margin-top:7px}.v-first-cta{margin-left:auto;display:flex;align-items:center;gap:13px;white-space:nowrap;border-radius:40px;background:#fff;color:#20221f;padding:12px 17px;font-size:12px}.v-first-step:hover{background:#2c3027}
+@keyframes first-glow{50%{box-shadow:0 0 30px #ffad3870}}
+.v-countdown{background:#222521;border:1px solid #222521;box-shadow:0 6px 0 #d9ddd2;color:#fff}
+.v-countdown-top{border-color:#ffffff26}.v-countdown-top .v-eyebrow{color:#dedfd8}.v-calendar-icon{background:#ffffff0d;color:#c6ceba;border:1px solid #ffffff26}
+.v-count-number>span{color:#f4786c}.v-countdown-single .v-count-number>small{color:#c5cbbd}.v-countdown .v-count-label,.v-countdown .v-count-event>span{color:#bfc6b7}.v-countdown .v-count-action{background:#fff;color:#222521;box-shadow:none}.v-countdown .v-count-action>span{background:#e9eddf;color:#222521}
+.v-countdown-multiple .v-count-item,.v-countdown-multiple .v-count-number{border-color:#ffffff26}.v-countdown-multiple .v-count-action{background:transparent;color:#e4e9dc}
+.v-registration:hover{background:#eeeee8;border-color:#d0d0c6}.v-news-lilac,.v-news-lilac:hover{background:linear-gradient(135deg,#f5f5ed,#e0e5d5)}.v-news-lilac .v-news-top{color:#687058}
+.v-season-start{background:linear-gradient(115deg,#e9ecdf,#fff 65%)}.v-start-icon{color:#626d48}.v-stage.active .v-stage-state{background:#eeeee5;color:#535c3e}
+@media(max-width:760px){.v-heading{padding-right:0;min-height:65px;align-items:flex-start}.product-app .v-today{position:static;transform:none;margin:4px 0 0;align-self:center}.v-first-step{flex-wrap:wrap;padding:23px 21px;gap:15px}.v-first-step>span:nth-child(2){flex:1;min-width:180px}.v-first-step strong{font-size:20px}.v-first-cta{margin-left:66px}.v-countdown-single .v-count-number>span{color:#f4786c}}
+@media(prefers-reduced-motion:reduce){.v-first-flame{animation:none}}

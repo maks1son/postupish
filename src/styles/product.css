@@ -214,3 +214,8 @@
 .product-app .v-today,.product-app .o-saved-link{margin-right:60px}
 @media(max-width:760px){.product-app .p-topbar{position:relative;top:auto;right:auto;height:62px;padding:0 20px;background:transparent}.p-main{min-height:calc(100dvh - 62px)}.product-app .v-today,.product-app .o-saved-link{margin-right:0}.p-mobile-toggle{width:40px;height:40px;border:1px solid #deded7;background:#fff;border-radius:50%}.p-notifications{top:50px;max-width:calc(100vw - 40px)}}
 .product-app .p-workspace>.p-topbar{background:transparent;border:0}
+/* No pale pink surfaces in the product. */
+.p-sidebar button.is-active{background:#eaeae3;color:#b63f32}
+.p-subjects button.is-selected,.p-goals button.is-selected{background:#eeeee6}
+.p-step-count{background:#eeeee6}.p-onboarding{background:#f5f5f3}
+.p-icon-button:hover{background:#eeeee7}
