@@ -1,5 +1,5 @@
 import { useEffect, useState, type Dispatch, type SetStateAction } from 'react'
-import { ArrowUpRight, Mail, RefreshCw, Unplug } from 'lucide-react'
+import { ArrowUpRight, ChevronDown, Mail, RefreshCw, Unplug } from 'lucide-react'
 import type { Participation } from './season-data'
 import { applyMailEvidence } from './gmail-evidence'
 import { trackingProviders, type TrackingEvidence } from './tracking-providers'
@@ -34,11 +34,14 @@ export type GmailSync = ReturnType<typeof useGmailSync>
 export default function GmailConnection({ sync }: { sync: GmailSync }) {
   const [busy, setBusy] = useState(false)
   const [setup, setSetup] = useState(false)
+  const [expanded, setExpanded] = useState(false)
   const { state } = sync
   const run = async (action: 'sync' | 'disconnect') => { setBusy(true); await sync.act(action); setBusy(false) }
-  return <section className="a-gmail" aria-label="Автоматическое отслеживание Gmail"><div className="a-gmail-icon"><Mail size={22} /></div><div className="a-gmail-copy"><h2>{state?.connected ? 'Gmail подключён' : 'Пусть заявка обновляется сама'}</h2><p>{state?.connected ? `Основные олимпиады · ${state.lastChecked ? `проверено ${new Date(state.lastChecked).toLocaleString('ru-RU')}` : 'Первая проверка писем…'}` : 'Высшая проба, СПбГУ, Ломоносов, НТО и Политехническая — по письмам организаторов.'}</p>{state?.connected && <small>{state.evidence.length ? `Распознано подтверждений: ${state.evidence.length}` : 'Подтверждений пока нет. Статус не меняем.'} · проверка каждые 5 минут, пока работает локальный сервер</small>}</div><div className="a-gmail-actions">{state?.connected ? <><button disabled={busy || state.syncing} onClick={() => void run('sync')}><RefreshCw size={15} />{busy || state.syncing ? 'Проверяем…' : 'Проверить'}</button><button disabled={busy} aria-label="Отключить Gmail" onClick={() => void run('disconnect')}><Unplug size={17} /></button></> : state?.configured ? <a href="/api/gmail/connect">Подключить Gmail <ArrowUpRight size={17} /></a> : <button onClick={() => setSetup(!setup)}>Настроить Gmail <ArrowUpRight size={17} /></button>}</div>
-    {state?.connected && <div className="a-provider-list" aria-label="Источники автотрекинга">{trackingProviders.map(provider => { const count = state.providers?.find(p => p.id === provider.id)?.confirmations || 0; return <span key={provider.id} className={count ? 'has-evidence' : ''}>{provider.name}<small>{count ? 'Есть подтверждения' : 'Проверяем письма'}</small></span> })}</div>}
+  return <section className={`a-gmail ${expanded ? 'is-expanded' : ''}`} aria-label="Автоматическое отслеживание Gmail">
+    <div className="a-gmail-icon"><Mail size={19} /></div><div className="a-gmail-copy"><h2>{state?.connected ? 'Gmail подключён' : 'Подключи автотрекинг'}</h2></div>
+    <div className="a-gmail-actions">{state?.connected ? <><button disabled={busy || state.syncing} aria-label="Проверить письма Gmail" onClick={() => void run('sync')}><RefreshCw size={17} />{busy || state.syncing ? 'Проверяем' : 'Обновить'}</button><button className="a-gmail-expand" aria-label="Настройки Gmail" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}><ChevronDown size={19} /></button></> : state?.configured ? <a href="/api/gmail/connect">Подключить <ArrowUpRight size={17} /></a> : <button onClick={() => setSetup(!setup)}>Настроить <ArrowUpRight size={17} /></button>}</div>
+    {expanded && state?.connected && <div className="a-gmail-details"><p>{state.lastChecked ? `Проверено ${new Date(state.lastChecked).toLocaleString('ru-RU')}` : 'Первая проверка писем…'}. Проверяем каждые 5 минут, пока работает локальный сервер.</p><div className="a-provider-list" aria-label="Источники автотрекинга">{trackingProviders.map(provider => { const count = state.providers?.find(p => p.id === provider.id)?.confirmations || 0; return <span key={provider.id}>{provider.name}<small>{count ? 'Найдены письма' : 'Проверка включена'}</small></span> })}</div><button className="a-disconnect" disabled={busy} onClick={() => void run('disconnect')}><Unplug size={16} />Отключить Gmail</button></div>}
     {(sync.error || state?.error) && <p className="a-gmail-error" role="status">{sync.error || state?.error}</p>}
-    {setup && <div className="a-gmail-setup"><strong>Нужна настройка подключения Google</strong><p>Подключение Google ещё не подготовлено. После настройки владельцем сервиса здесь появится безопасный вход в Gmail.</p><p>Google запрашивает доступ на чтение Gmail. Сайт ищет письма пяти олимпиад от доменов их организаторов. Пароль в «Поступишь» не вводится.</p></div>}
+    {setup && <div className="a-gmail-setup"><strong>Нужна настройка подключения Google</strong><p>После настройки владельцем сервиса здесь появится безопасный вход в Gmail.</p><p>Разрешение Google даёт чтение Gmail. Сайт ищет письма пяти олимпиад от доменов организаторов. Пароль в «Поступишь» не вводится.</p></div>}
   </section>
 }
