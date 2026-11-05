@@ -66,29 +66,38 @@ export default function Calendar({ trackedIds, onOpen }: { trackedIds: string[];
               const start = firstWeek + index * 7 * day
               const end = start + 6 * day
               const laneEnds: number[] = []
+              const weekEvents = visible.filter(event => event.start <= end && event.end >= start).map(event => {
+                const from = Math.max(event.start, start)
+                const free = laneEnds.findIndex(last => last < from)
+                const lane = free < 0 ? laneEnds.length : free
+                laneEnds[lane] = event.end
+                return { ...event, lane }
+              })
               return (
                 <div className="cal-week" key={start}>
                   {weekdays.map((name, column) => {
                     const value = start + column * day
-                    return <div key={name} className="cal-cell" data-outside={value < month || value >= nextMonth} style={{ gridColumn: column + 1 }}>
-                      <time aria-label={fullDate.format(value)} aria-current={value === today ? 'date' : undefined}>{new Date(value).getUTCDate()}</time>
-                    </div>
-                  })}
-                  {visible.filter(event => event.start <= end && event.end >= start).map(event => {
-                    const from = Math.max(event.start, start)
-                    const to = Math.min(event.end, end)
-                    const free = laneEnds.findIndex(last => last < from)
-                    const lane = free < 0 ? laneEnds.length : free
-                    laneEnds[lane] = to
-                    const closes = event.deadline && to === event.end
-                    const description = event.title + ' · ' + event.stage + ' · ' + fullDate.format(event.start)
-                      + (event.end !== event.start ? ' — ' + fullDate.format(event.end) : '') + (closes ? ' · дедлайн в последний день' : '')
-                    return <button key={event.key} className={'cal-event cal-' + event.kind}
-                      data-continues-before={event.start < start} data-continues-after={event.end > end}
-                      style={{ gridColumn: ((from - start) / day + 1) + ' / ' + ((to - start) / day + 2), gridRow: lane + 2 }}
-                      title={description} aria-label={description} onClick={() => onOpen(event.id)}>
-                      <span>{event.title} · {event.stage}</span>{closes && <i className="cal-deadline" />}
-                    </button>
+                    const outside = value < month || value >= nextMonth
+                    return (
+                      <div key={name} className="cal-cell" data-outside={outside} data-today={value === today}>
+                        <time aria-label={fullDate.format(value)} aria-current={value === today ? 'date' : undefined}>{new Date(value).getUTCDate()}</time>
+                        {!outside && weekEvents.filter(event => event.start <= value && event.end >= value).map(event => {
+                          const starts = value === event.start && event.start !== event.end
+                          const closes = event.deadline && value === event.end
+                          const marker = closes ? 'Дедлайн' : starts ? 'Начало' : ''
+                          const description = [fullDate.format(value), event.title, event.stage, marker].filter(Boolean).join(' · ')
+                          return (
+                            <button key={event.key} className={'cal-event cal-' + event.kind}
+                              style={{ gridRow: event.lane + 2 }}
+                              data-start={starts} data-deadline={closes}
+                              title={description} aria-label={description} onClick={() => onOpen(event.id)}>
+                              <span>{event.title}</span>
+                              {marker && <i className={closes ? 'cal-deadline' : 'cal-start'} aria-hidden="true" />}
+                            </button>
+                          )
+                        })}
+                      </div>
+                    )
                   })}
                 </div>
               )
@@ -97,6 +106,7 @@ export default function Calendar({ trackedIds, onOpen }: { trackedIds: string[];
         </div>
         <div className="cal-legend">
           {Object.entries(labels).map(([kind, label]) => <span key={kind} className={'cal-' + kind}><i />{label}</span>)}
+          <span><i className="cal-start" />Начало периода</span>
           <span><i className="cal-deadline" />Дедлайн</span>
         </div>
       </div>
