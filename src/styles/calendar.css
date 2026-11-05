@@ -80,3 +80,14 @@
 }
 .cal-weekdays, .cal-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
 .cal-weekdays span { padding: 10px 8px; color: #62645e; font-size: 12px; }
+
+.cal-page .cal-event[data-quiet=true] {
+  align-self: center;
+  height: 5px;
+  border: 0;
+  background: color-mix(in srgb, var(--event-ink) 36%, var(--event-bg));
+}
+.cal-page .cal-event[data-quiet=true]:hover,
+.cal-page .cal-event[data-quiet=true]:focus-visible {
+  background: var(--event-ink);
+}

@@ -84,14 +84,15 @@ export default function Calendar({ trackedIds, onOpen }: { trackedIds: string[];
                         {!outside && weekEvents.filter(event => event.start <= value && event.end >= value).map(event => {
                           const starts = value === event.start && event.start !== event.end
                           const closes = event.deadline && value === event.end
+                          const showLabel = starts || closes || event.start === event.end
                           const marker = closes ? 'Дедлайн' : starts ? 'Начало' : ''
                           const description = [fullDate.format(value), event.title, event.stage, marker].filter(Boolean).join(' · ')
                           return (
                             <button key={event.key} className={'cal-event cal-' + event.kind}
                               style={{ gridRow: event.lane + 2 }}
-                              data-start={starts} data-deadline={closes}
+                              data-start={starts} data-deadline={closes} data-quiet={!showLabel}
                               title={description} aria-label={description} onClick={() => onOpen(event.id)}>
-                              <span>{event.title}</span>
+                              {showLabel && <span>{event.id === 'spbu' ? 'СПбГУ' : event.title}</span>}
                               {marker && <i className={closes ? 'cal-deadline' : 'cal-start'} aria-hidden="true" />}
                             </button>
                           )
