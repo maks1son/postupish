@@ -86,3 +86,7 @@
 .cal-agenda-event small, .cal-agenda-event span { font-size: 12px; color: #62645e; }
 .cal-open-event { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid #e7e7df; border-radius: 50%; }
 @media(max-width: 850px) { .cal-layout { grid-template-columns: minmax(0, 1fr); } }
+.cal-toolbar { padding: 14px 12px; gap: 8px; }
+.cal-toolbar h2 { font-size: clamp(16px, 2vw, 22px); white-space: nowrap; }
+.cal-controls { flex-wrap: nowrap; }
+.cal-controls button { padding: 6px 9px; font-size: 12px; }
