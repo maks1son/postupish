@@ -70,13 +70,10 @@
 
 
 
-.cal-layout { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(240px, 1fr); gap: 20px; align-items: start; }
 .cal-grid { background: #fff; }
 .cal-cell { min-height: 53px; border-color: #eeeee8; background: #fafaf7; }
 .cal-cell[data-outside=true] { background: transparent; opacity: .55; }
-.cal-cell[data-period=true] { background: #e0e9fa; border-color: #7291c5; }
 .cal-cell[data-deadline=true] { border: 2px solid #b73529; color: #9d291f; font-weight: 700; }
-.cal-cell[data-period=true][aria-pressed=false]:hover { background: #d1dff5; }
 .cal-agenda { margin: 0; padding: 17px; border: 1px solid #e1e1d9; border-radius: 22px; background: white; }
 .cal-agenda-heading { margin-bottom: 8px; }
 .cal-agenda h2 { font-size: 18px; }
@@ -85,8 +82,34 @@
 .cal-agenda-event[aria-pressed=true] { background: #e0e9fa; }
 .cal-agenda-event small, .cal-agenda-event span { font-size: 12px; color: #62645e; }
 .cal-open-event { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid #e7e7df; border-radius: 50%; }
-@media(max-width: 850px) { .cal-layout { grid-template-columns: minmax(0, 1fr); } }
 .cal-toolbar { padding: 14px 12px; gap: 8px; }
 .cal-toolbar h2 { font-size: clamp(16px, 2vw, 22px); white-space: nowrap; }
 .cal-controls { flex-wrap: nowrap; }
 .cal-controls button { padding: 6px 9px; font-size: 12px; }
+
+.cal-cell { min-height: 65px; align-content: start; padding-top: 7px; }
+.cal-cell[data-deadline=true] { border: 1px solid #eeeee8; color: inherit; }
+.cal-cell[data-today=true] { border-color: #c34c3f; }
+.cal-day-tags { display: flex; align-items: center; justify-content: center; gap: 4px; margin-top: 5px; }
+.cal-tag {
+  display: inline-block;
+  flex: none;
+  width: 11px;
+  height: 9px;
+  border-radius: 2px 4px 2px 2px;
+  color: var(--tag-color, #62665c);
+  border: 1px solid currentColor;
+  background: color-mix(in srgb, currentColor 15%, white);
+}
+.cal-tag[data-end=true] { background: currentColor; height: 12px; }
+.cal-day-tags small { font-size: 9px; }
+.cal-agenda { margin-top: 20px; }
+.cal-agenda-event { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.cal-agenda-event small { display: flex; align-items: center; gap: 7px; grid-column: 1 / -1; }
+.cal-agenda-event[aria-pressed=true] { background: color-mix(in srgb, var(--tag-color) 10%, white); }
+@media (max-width: 760px) {
+  .cal-cell { min-height: 55px; padding: 4px 0; }
+  .cal-day-tags { gap: 2px; }
+  .cal-day-tags .cal-tag { width: 7px; }
+  .cal-agenda-event { grid-template-columns: 1fr; }
+}
