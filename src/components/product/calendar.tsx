@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-react'
 import { opportunities } from './opportunities-data'
 import { calendarDay, registrationWindows, schedules, type Stage } from './season-data'
@@ -77,9 +77,16 @@ export default function Calendar({ trackedIds, onOpen }: { trackedIds: string[];
                       return <div key={name} className="cal-cell" data-outside="true"><time>{number}</time></div>
                     }
                     const dayEvents = visible.filter(event => event.start <= value && event.end >= value)
-                    const hasDeadline = dayEvents.some(event => event.deadline && event.end === value)
+                    const deadline = dayEvents.find(event => event.deadline && event.end === value)
+                    const hasDeadline = Boolean(deadline)
+                    const kinds = [...new Set(dayEvents.map(event => event.kind))]
+                    const bands = kinds.map((kind, index) =>
+                      `var(--cal-fill-${kind}) ${index / kinds.length * 100}% ${(index + 1) / kinds.length * 100}%`
+                    )
+                    const fill = bands.length > 1 ? `linear-gradient(135deg, ${bands.join(', ')})` : kinds.length ? `var(--cal-fill-${kinds[0]})` : undefined
                     return (
-                      <button key={name} className="cal-cell" data-today={value === today}
+                      <button key={name} className={'cal-cell ' + (kinds.length ? 'cal-' + (deadline?.kind ?? kinds[0]) : '')} data-today={value === today}
+                        style={{ '--cal-day-fill': fill } as CSSProperties}
                         data-event={dayEvents.length > 0} data-deadline={hasDeadline}
                         aria-pressed={activeDay === value}
                         aria-label={fullDate.format(value) + (hasDeadline ? ', есть дедлайн' : dayEvents.length ? ', есть события' : '')}
@@ -94,7 +101,7 @@ export default function Calendar({ trackedIds, onOpen }: { trackedIds: string[];
           </div>
         </div>
         <div className="cal-legend">
-          <span><i className="cal-day-mark" />Есть события</span>
+          {Object.entries(labels).map(([kind, label]) => <span key={kind} className={'cal-' + kind}><i className="cal-day-mark" />{label}</span>)}
           <span><i className="cal-day-mark" data-deadline="true" />Дедлайн</span>
         </div>
       </div>
