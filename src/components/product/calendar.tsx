@@ -24,7 +24,7 @@ const events = opportunities.flatMap(item => {
     if (!first || !last) return []
     return [{
       key: item.id + ':' + stage.id,
-      id: item.id, mark: item.mark, title: item.title, stage: stage.title, kind: stage.kind,
+      id: item.id, title: item.title, stage: stage.title, kind: stage.kind,
       start: parseDate(first), end: parseDate(last),
       deadline: Boolean(stage.end && stage.kind !== 'results'),
     }]
@@ -39,6 +39,7 @@ export default function Calendar({ trackedIds, onOpen }: { trackedIds: string[];
   const current = new Date(today)
   const [month, setMonth] = useState(() => Date.UTC(current.getUTCFullYear(), current.getUTCMonth(), 1))
   const [selectedDay, setSelectedDay] = useState<number | null>(null)
+  const [previewEvent, setPreviewEvent] = useState<string | null>(null)
   const [selectedEvent, setSelectedEvent] = useState<string | null>(null)
   const [trackedOnly, setTrackedOnly] = useState(false)
   const date = new Date(month)
@@ -49,6 +50,7 @@ export default function Calendar({ trackedIds, onOpen }: { trackedIds: string[];
   const activeDay = selectedDay !== null && selectedDay >= month && selectedDay < nextMonth ? selectedDay : null
   const agenda = activeDay === null ? visible : visible.filter(event => event.start <= activeDay && event.end >= activeDay)
   const highlighted = agenda.find(event => event.key === selectedEvent)
+  const focusedPeriod = agenda.find(event => event.key === previewEvent) ?? highlighted
   const agendaTitle = activeDay === null ? 'События месяца' : fullDate.format(activeDay)
   const moveMonth = (step: number) => { setSelectedDay(null); setMonth(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + step, 1)) }
   return (
@@ -84,25 +86,17 @@ export default function Calendar({ trackedIds, onOpen }: { trackedIds: string[];
                     }
                     const dayEvents = visible.filter(event => event.start <= value && event.end >= value)
                     const hasDeadline = dayEvents.some(event => event.deadline && event.end === value)
-                    const shownEvents = highlighted ? dayEvents.filter(event => event.key === highlighted.key) : dayEvents
+                    const deadline = dayEvents.find(event => event.deadline && event.end === value)
+                    const inPeriod = focusedPeriod && focusedPeriod.start <= value && focusedPeriod.end >= value
+                    const color = inPeriod ? eventColor(focusedPeriod.key) : deadline ? eventColor(deadline.key) : undefined
                     return (
                       <button key={name} className="cal-cell" data-today={value === today}
-                        data-deadline={hasDeadline}
+                        data-deadline={hasDeadline} data-period={Boolean(inPeriod)}
+                        style={{ '--tag-color': color } as CSSProperties}
                         aria-pressed={activeDay === value}
                         aria-label={fullDate.format(value) + (hasDeadline ? ', есть дедлайн' : dayEvents.length ? ', есть события' : '')}
                         onClick={() => { setSelectedEvent(null); setSelectedDay(activeDay === value ? null : value) }}>
                         <time aria-current={value === today ? 'date' : undefined}>{number}</time>
-                        {shownEvents.length > 0 && (
-                          <span className="cal-day-tags" aria-hidden="true">
-                            {shownEvents.slice(0, 3).map(event => (
-                              <i key={event.key} className="cal-tag" data-end={event.deadline && event.end === value}
-                                style={{ '--tag-color': eventColor(event.key) } as CSSProperties}>
-                                {event.deadline && event.end === value ? event.mark : ''}
-                              </i>
-                            ))}
-                            {shownEvents.length > 3 && <small>+{shownEvents.length - 3}</small>}
-                          </span>
-                        )}
                       </button>
                     )
                   })}
@@ -112,8 +106,8 @@ export default function Calendar({ trackedIds, onOpen }: { trackedIds: string[];
           </div>
         </div>
         <div className="cal-legend">
-          <span><i className="cal-tag" />День периода</span>
-          <span><i className="cal-tag" data-end="true" />Дедлайн</span>
+          <span><b className="cal-deadline-example">24</b>Дедлайн</span>
+          <span>Выбери событие ниже, чтобы увидеть весь период</span>
         </div>
       </div>
       <section className="cal-agenda" aria-label={agendaTitle}>
@@ -124,8 +118,10 @@ export default function Calendar({ trackedIds, onOpen }: { trackedIds: string[];
         {agenda.map(event => (
           <div className="cal-agenda-row" key={event.key} style={{ '--tag-color': eventColor(event.key) } as CSSProperties}>
             <button className="cal-agenda-event" aria-pressed={highlighted?.key === event.key}
-              onClick={() => setSelectedEvent(highlighted?.key === event.key ? null : event.key)}>
-              <small><i className="cal-tag" aria-hidden="true" />{event.stage || labels[event.kind]}</small>
+              onPointerEnter={eventPointer => { if (eventPointer.pointerType === 'mouse') setPreviewEvent(event.key) }}
+              onPointerLeave={() => setPreviewEvent(null)}
+              onClick={() => { setPreviewEvent(null); setSelectedEvent(highlighted?.key === event.key ? null : event.key) }}>
+              <small>{event.stage || labels[event.kind]}</small>
               <strong>{event.title}</strong>
               <span>{shortDate.format(event.start)}{event.end !== event.start && ' — ' + shortDate.format(event.end)}</span>
             </button>
