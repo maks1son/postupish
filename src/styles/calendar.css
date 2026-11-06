@@ -113,3 +113,29 @@
   .cal-day-tags .cal-tag { width: 7px; }
   .cal-agenda-event { grid-template-columns: 1fr; }
 }
+
+/* Give periods a distinct area beneath the date. */
+.cal-cell { min-height: 74px; grid-template-columns: minmax(0, 1fr); justify-items: stretch; }
+.cal-cell time { justify-self: center; }
+.cal-day-tags { width: 100%; gap: 3px; margin-top: 6px; }
+.cal-day-tags .cal-tag {
+  flex: 1 1 0;
+  min-width: 0;
+  width: auto;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--tag-color) 65%, white);
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--tag-color) 24%, white);
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 700;
+}
+.cal-day-tags .cal-tag[data-end=true] { background: var(--tag-color); color: white; }
+@media (max-width: 760px) {
+  .cal-cell { min-height: 58px; padding-inline: 3px; }
+  .cal-day-tags { margin-top: 3px; gap: 2px; }
+  .cal-day-tags .cal-tag { height: 18px; font-size: 8px; }
+}

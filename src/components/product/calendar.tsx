@@ -24,7 +24,7 @@ const events = opportunities.flatMap(item => {
     if (!first || !last) return []
     return [{
       key: item.id + ':' + stage.id,
-      id: item.id, title: item.title, stage: stage.title, kind: stage.kind,
+      id: item.id, mark: item.mark, title: item.title, stage: stage.title, kind: stage.kind,
       start: parseDate(first), end: parseDate(last),
       deadline: Boolean(stage.end && stage.kind !== 'results'),
     }]
@@ -96,7 +96,9 @@ export default function Calendar({ trackedIds, onOpen }: { trackedIds: string[];
                           <span className="cal-day-tags" aria-hidden="true">
                             {shownEvents.slice(0, 3).map(event => (
                               <i key={event.key} className="cal-tag" data-end={event.deadline && event.end === value}
-                                style={{ '--tag-color': eventColor(event.key) } as CSSProperties} />
+                                style={{ '--tag-color': eventColor(event.key) } as CSSProperties}>
+                                {event.deadline && event.end === value ? event.mark : ''}
+                              </i>
                             ))}
                             {shownEvents.length > 3 && <small>+{shownEvents.length - 3}</small>}
                           </span>
