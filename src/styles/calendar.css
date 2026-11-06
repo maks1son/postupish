@@ -113,9 +113,7 @@
   box-shadow: inset 0 0 0 1px #b73529;
 }
 .cal-cell { align-content: center; gap: 4px; }
-.cal-period-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; }
-.cal-period-tags:empty { display: none; }
-.cal-period-tags > span, .cal-period-key {
+.cal-period-key {
   border-radius: 5px;
   padding: 1px 4px;
   color: var(--tag-color, #555);
@@ -123,7 +121,5 @@
   font-size: 10px;
   font-weight: 700;
 }
-.cal-period-tags > span[data-highlighted=true] { background: var(--tag-color); color: white; }
-@media (max-width: 760px) {
-  .cal-period-tags > span { font-size: 9px; padding-inline: 2px; }
-}
+.cal-cell time:not([aria-current]) { color: var(--period-ink, inherit); }
+.cal-cell[style] time:not([aria-current]) { font-weight: 750; }

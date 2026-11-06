@@ -89,17 +89,13 @@ export default function Calendar({ trackedIds, onOpen }: { trackedIds: string[];
                     return (
                       <button key={name} className="cal-cell" data-today={value === today}
                         data-deadline={hasDeadline}
+                        style={focusedPeriod && dayEvents.includes(focusedPeriod)
+                          ? { '--period-ink': eventColor(focusedPeriod.key) } as CSSProperties
+                          : undefined}
                         aria-pressed={activeDay === value}
                         aria-label={fullDate.format(value) + (hasDeadline ? ', есть дедлайн' : dayEvents.length ? ', есть события' : '')}
                         onClick={() => { setSelectedEvent(null); setSelectedDay(activeDay === value ? null : value) }}>
                         <time aria-current={value === today ? 'date' : undefined}>{number}</time>
-                        <span className="cal-period-tags" aria-hidden="true">
-                          {dayEvents.slice(0, 3).map(event => (
-                            <span key={event.key} data-highlighted={focusedPeriod?.key === event.key}
-                              style={{ '--tag-color': eventColor(event.key) } as CSSProperties}>{event.mark}</span>
-                          ))}
-                          {dayEvents.length > 3 && <span>+{dayEvents.length - 3}</span>}
-                        </span>
                       </button>
                     )
                   })}
@@ -110,7 +106,7 @@ export default function Calendar({ trackedIds, onOpen }: { trackedIds: string[];
         </div>
         <div className="cal-legend">
           <span><b className="cal-deadline-example" aria-hidden="true">24</b>Дедлайн</span>
-          <span>Цветные ярлыки показывают периоды</span>
+          <span>Выбери событие ниже, чтобы увидеть его период</span>
         </div>
       </div>
       <section className="cal-agenda" aria-label={agendaTitle}>
