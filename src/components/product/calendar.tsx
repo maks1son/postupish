@@ -24,7 +24,7 @@ const events = opportunities.flatMap(item => {
     if (!first || !last) return []
     return [{
       key: item.id + ':' + stage.id,
-      id: item.id, title: item.title, stage: stage.title, kind: stage.kind,
+      id: item.id, mark: item.mark, title: item.title, stage: stage.title, kind: stage.kind,
       start: parseDate(first), end: parseDate(last),
       deadline: Boolean(stage.end && stage.kind !== 'results'),
     }]
@@ -86,18 +86,20 @@ export default function Calendar({ trackedIds, onOpen }: { trackedIds: string[];
                     }
                     const dayEvents = visible.filter(event => event.start <= value && event.end >= value)
                     const hasDeadline = dayEvents.some(event => event.deadline && event.end === value)
-                    const deadline = dayEvents.find(event => event.deadline && event.end === value)
-                    const inPeriod = focusedPeriod && focusedPeriod.start <= value && focusedPeriod.end >= value
-                    const color = inPeriod ? eventColor(focusedPeriod.key) : dayEvents.length ? eventColor((deadline ?? dayEvents[0]).key) : undefined
                     return (
                       <button key={name} className="cal-cell" data-today={value === today}
-                        data-deadline={hasDeadline} data-period={Boolean(inPeriod)}
-                        style={{ '--tag-color': color } as CSSProperties}
+                        data-deadline={hasDeadline}
                         aria-pressed={activeDay === value}
                         aria-label={fullDate.format(value) + (hasDeadline ? ', есть дедлайн' : dayEvents.length ? ', есть события' : '')}
                         onClick={() => { setSelectedEvent(null); setSelectedDay(activeDay === value ? null : value) }}>
                         <time aria-current={value === today ? 'date' : undefined}>{number}</time>
-                        {dayEvents.length > 1 && <span className="cal-overlap" aria-hidden="true">+{dayEvents.length - 1}</span>}
+                        <span className="cal-period-tags" aria-hidden="true">
+                          {dayEvents.slice(0, 3).map(event => (
+                            <span key={event.key} data-highlighted={focusedPeriod?.key === event.key}
+                              style={{ '--tag-color': eventColor(event.key) } as CSSProperties}>{event.mark}</span>
+                          ))}
+                          {dayEvents.length > 3 && <span>+{dayEvents.length - 3}</span>}
+                        </span>
                       </button>
                     )
                   })}
@@ -108,7 +110,7 @@ export default function Calendar({ trackedIds, onOpen }: { trackedIds: string[];
         </div>
         <div className="cal-legend">
           <span><b className="cal-deadline-example" aria-hidden="true">24</b>Дедлайн</span>
-          <span>Выбери событие ниже, чтобы увидеть весь период</span>
+          <span>Цветные ярлыки показывают периоды</span>
         </div>
       </div>
       <section className="cal-agenda" aria-label={agendaTitle}>
@@ -122,7 +124,7 @@ export default function Calendar({ trackedIds, onOpen }: { trackedIds: string[];
               onPointerEnter={eventPointer => { if (eventPointer.pointerType === 'mouse') setPreviewEvent(event.key) }}
               onPointerLeave={() => setPreviewEvent(null)}
               onClick={() => { setPreviewEvent(null); setSelectedEvent(highlighted?.key === event.key ? null : event.key) }}>
-              <small>{event.stage || labels[event.kind]}</small>
+              <small><b className="cal-period-key">{event.mark}</b> {event.stage || labels[event.kind]}</small>
               <strong>{event.title}</strong>
               <span>{shortDate.format(event.start)}{event.end !== event.start && ' — ' + shortDate.format(event.end)}</span>
             </button>
