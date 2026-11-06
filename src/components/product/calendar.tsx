@@ -88,7 +88,7 @@ export default function Calendar({ trackedIds, onOpen }: { trackedIds: string[];
                     const hasDeadline = dayEvents.some(event => event.deadline && event.end === value)
                     const deadline = dayEvents.find(event => event.deadline && event.end === value)
                     const inPeriod = focusedPeriod && focusedPeriod.start <= value && focusedPeriod.end >= value
-                    const color = inPeriod ? eventColor(focusedPeriod.key) : deadline ? eventColor(deadline.key) : undefined
+                    const color = inPeriod ? eventColor(focusedPeriod.key) : dayEvents.length ? eventColor((deadline ?? dayEvents[0]).key) : undefined
                     return (
                       <button key={name} className="cal-cell" data-today={value === today}
                         data-deadline={hasDeadline} data-period={Boolean(inPeriod)}
@@ -97,6 +97,7 @@ export default function Calendar({ trackedIds, onOpen }: { trackedIds: string[];
                         aria-label={fullDate.format(value) + (hasDeadline ? ', есть дедлайн' : dayEvents.length ? ', есть события' : '')}
                         onClick={() => { setSelectedEvent(null); setSelectedDay(activeDay === value ? null : value) }}>
                         <time aria-current={value === today ? 'date' : undefined}>{number}</time>
+                        {dayEvents.length > 1 && <span className="cal-overlap" aria-hidden="true">+{dayEvents.length - 1}</span>}
                       </button>
                     )
                   })}
@@ -106,7 +107,7 @@ export default function Calendar({ trackedIds, onOpen }: { trackedIds: string[];
           </div>
         </div>
         <div className="cal-legend">
-          <span><b className="cal-deadline-example">24</b>Дедлайн</span>
+          <span><b className="cal-deadline-example" aria-hidden="true">24</b>Дедлайн</span>
           <span>Выбери событие ниже, чтобы увидеть весь период</span>
         </div>
       </div>
