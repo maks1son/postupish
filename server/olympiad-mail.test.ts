@@ -14,3 +14,20 @@ test('explicit round submission and admission are personal facts',()=>{assert.eq
 test('mass results announcement and upcoming date do not assert personal results',()=>{assert.equal(parse(fixture('spbu.ru','Результаты опубликованы, всем участникам удачи.','Олимпиада школьников СПбГУ')),null);assert.equal(parse(fixture('spbstu.ru','Вы успешно зарегистрируетесь, если заполните анкету.','Политехническая олимпиада')),null)})
 test('negative, forged sender, failed DMARC and wrong season ignored',()=>{assert.equal(parse(fixture('spbu.ru','Ваша заявка отклонена.','Олимпиада школьников СПбГУ')),null);assert.equal(parse(fixture('spbu.ru.evil.example','Вы зарегистрированы на олимпиаду.','Олимпиада школьников СПбГУ')),null);const message=fixture('ntcontest.ru','Вы зарегистрированы на Национальную технологическую олимпиаду.','НТО');message.payload!.headers![1].value='mx.google.com; dmarc=fail header.from=ntcontest.ru';assert.equal(parse(message),null);assert.equal(parse(fixture('spbu.ru','Вы зарегистрированы на олимпиаду. Сезон 2019/2020.','Олимпиада школьников СПбГУ')),null)})
 test('university signature and Talent NTO contest cannot masquerade as olympiad results',()=>{assert.equal(parse(fixture('msu.ru','Ваши результаты доступны. МГУ имени М. В. Ломоносова.','Результаты работы')),null);assert.equal(parse(fixture('kruzhok.org','Ваши результаты доступны.','Талант НТО')),null)})
+test('conditional results and quoted earlier confirmations are not new facts',()=>{
+  for (const text of ['Если ваши результаты доступны, скачайте их.', 'Когда ваши результаты будут опубликованы, мы сообщим.', '> Ваши результаты доступны.', '<blockquote>Ваши результаты доступны.</blockquote>Пока ждём.']) {
+    assert.equal(parse(fixture('spbu.ru',text,'Олимпиада школьников СПбГУ', text.includes('<'))),null)
+  }
+})
+test('a later academic year cannot update an earlier season even without a year in the letter',()=>{
+  const message=fixture('spbu.ru','Вы зарегистрированы на олимпиаду.','Олимпиада школьников СПбГУ')
+  message.internalDate=String(Date.parse('2021-08-01T00:00:00Z'))
+  assert.equal(parse(message),null)
+})
+test('conditional work receipt is not a submitted work',()=>assert.equal(parse(fixture('spbu.ru','Если ваша работа принята, ожидайте результатов.','Олимпиада школьников СПбГУ')),null))
+test('calendar timestamps in a letter are not mistaken for a previous academic season',()=>{
+  assert.equal(parse(fixture('spbu.ru','Вы зарегистрировались в личном кабинете участника Олимпиады школьников СПбГУ. Дата: 2020-10-25.','СПбГУ'))?.phase,'account-created')
+  assert.equal(parse(fixture('spbu.ru','Вы зарегистрированы на олимпиаду. Сезон 2019–20.','Олимпиада школьников СПбГУ')),null)
+})
+test('a help footer with if does not erase an unconditional account confirmation',()=>assert.equal(parse(fixture('spbu.ru','Вы зарегистрировались в личном кабинете участника Олимпиады школьников СПбГУ.\nЕсли вы не создавали кабинет, обратитесь в поддержку.','СПбГУ'))?.phase,'account-created'))
+test('a conditional assertion split across lines still cannot become a fact',()=>assert.equal(parse(fixture('spbu.ru','Если\nваша работа принята, ждите результатов.','Олимпиада школьников СПбГУ')),null))

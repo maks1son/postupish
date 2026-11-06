@@ -40,3 +40,12 @@
   .records-file { grid-template-columns: auto minmax(0, 1fr); }
   .records-file .records-actions { grid-column: 2; }
 }
+
+.profile-form { margin-top: 24px; }
+.profile-interests, .profile-custom { grid-column: 1 / -1; }
+.profile-interests legend { font-size: 22px; font-weight: 650; }
+.profile-interests p { color: #62655d; margin: 6px 0 18px; }
+.profile-interests > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.profile-interests button { display: inline-flex; align-items: center; gap: 6px; padding: 9px 13px; border: 1px solid #d6d9d1; border-radius: 24px; font-size: 15px; }
+.profile-interests button[aria-pressed=true] { color: #a72f23; border-color: #b63f32; background: #fff; }
+.profile-form .records-actions { align-items: center; }

@@ -1,10 +1,10 @@
 import type { Participation } from './season-data'
-import { evidenceLabels, providerForEvidence } from './tracking-providers.ts'
+import { evidenceLabels, isTrackingEvidence, providerForEvidence } from './tracking-providers.ts'
 // Dates and legacy manual marks are not personal evidence.
 export function verifiedTracking(entry: Participation) {
   const candidate = entry.syncEvidence
   const provider = candidate ? providerForEvidence(candidate) : undefined
-  const evidence = candidate?.season === '2026/2027' && provider?.id === entry.id && Object.hasOwn(evidenceLabels, candidate.phase) ? candidate : undefined
+  const evidence = isTrackingEvidence(candidate) && provider?.id === entry.id && Object.hasOwn(evidenceLabels, candidate.phase) ? candidate : undefined
   const result = evidence?.phase === 'results' || evidence?.phase === 'round-submitted'
   const registered = evidence && !['account-created','submitted'].includes(evidence.phase)
   return {

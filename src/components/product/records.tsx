@@ -10,9 +10,11 @@ const empty: Records = { achievements: [], documents: [] }
 function openRecords(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     const request = indexedDB.open('postupish.records', 1)
+    let blocked = false
     request.onupgradeneeded = () => request.result.createObjectStore('workspace')
-    request.onsuccess = () => resolve(request.result)
+    request.onsuccess = () => { if (blocked) request.result.close(); else resolve(request.result) }
     request.onerror = () => reject(request.error)
+    request.onblocked = () => { blocked = true; reject(new Error('Хранилище занято другой вкладкой.')) }
   })
 }
 
@@ -25,11 +27,15 @@ async function accessRecords(change?: (records: Records) => Records): Promise<Re
       const request = store.get('records')
       let result = empty
       request.onsuccess = () => {
-        result = request.result ?? empty
-        if (change) {
-          result = change(result)
-          store.put(result, 'records')
-        }
+        try {
+          const stored = request.result ?? empty
+          // Fail without overwriting damaged records or silently dropping uploaded files.
+          if (!Array.isArray(stored.achievements) || !Array.isArray(stored.documents)
+            || !stored.achievements.every((item: Achievement) => item && ['id', 'title', 'organizer', 'date', 'result'].every(field => typeof item[field as keyof Achievement] === 'string') && (!item.date || Number.isFinite(Date.parse(item.date))))
+            || !stored.documents.every((item: StoredDocument) => item && typeof item.id === 'string' && typeof item.name === 'string' && typeof item.achievementId === 'string' && item.file instanceof File)) throw new Error('Invalid stored records')
+          result = change ? change(stored) : stored
+          if (change) store.put(result, 'records')
+        } catch (error) { transaction.abort(); reject(error) }
       }
       transaction.oncomplete = () => resolve(result)
       transaction.onabort = () => reject(transaction.error)

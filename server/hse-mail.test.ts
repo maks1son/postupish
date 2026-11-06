@@ -13,3 +13,11 @@ test('previous season ignored', () => { const message = fixture('Вы успеш
 test('multipart plain text recognized, html-only remains unknown', () => { const message = fixture('Вы успешно зарегистрированы. Регистрационный номер: 123456'); message.payload = { mimeType: 'multipart/alternative', headers: message.payload!.headers, parts: [{ ...message.payload!, headers: undefined }] }; assert.equal(recognize(message)?.phase, 'waiting-round'); message.payload.parts![0]!.mimeType = 'text/html'; assert.equal(recognize(message), null) })
 test('direct HSE olympiad registration confirmation does not need an inline number', () => assert.equal(recognize(fixture('Вы зарегистрированы на Всероссийскую олимпиаду школьников «Высшая проба».'))?.phase, 'waiting-round'))
 test('conditional invitation and account signup are not direct olympiad registration', () => { assert.equal(recognize(fixture('Если вы зарегистрированы на Всероссийскую олимпиаду школьников «Высшая проба», проверьте кабинет.')), null); assert.equal(recognize(fixture('Вы зарегистрированы в личном кабинете. Выберите олимпиаду.')), null) })
+test('conditional results and quoted confirmations are rejected', () => {
+  for (const text of ['Когда ваши результаты будут опубликованы, мы сообщим.', 'Если ваши результаты доступны, скачайте их.', '> Вы успешно зарегистрированы. Регистрационный номер: 123456']) assert.equal(recognize(fixture(text)), null)
+})
+test('HSE rejects another season named in a current letter',()=>assert.equal(recognize(fixture('Вы успешно зарегистрированы. Регистрационный номер: 123456. Сезон 2019/2020.')),null))
+test('wrapped conditional HSE registration is not a fact, but a separate help footer does not negate one',()=>{
+  assert.equal(recognize(fixture('Если\nВы зарегистрированы на Всероссийскую олимпиаду школьников «Высшая проба».\nОжидайте следующего тура.')),null)
+  assert.equal(recognize(fixture('Вы зарегистрированы на Всероссийскую олимпиаду школьников «Высшая проба».\nЕсли вы не зарегистрированы, обратитесь в поддержку.'))?.phase,'waiting-round')
+})

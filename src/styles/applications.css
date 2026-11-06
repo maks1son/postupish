@@ -101,3 +101,5 @@
 @media (max-width: 760px) {
   .product-app .a-cover-campus { min-height: 265px; }
 }
+
+.a-card-top .a-untrack { width: 30px; height: 30px; margin-left: 0; background: transparent; color: inherit; }

@@ -1,13 +1,13 @@
 import type { Participation } from './season-data'
-import { providerForEvidence, type TrackingEvidence } from './tracking-providers.ts'
+import { isTrackingEvidence, providerForEvidence, type TrackingEvidence } from './tracking-providers.ts'
 export function applyMailEvidence(entries: Participation[], events: TrackingEvidence[]): Participation[] {
   let result = entries
-  for (const event of [...events].sort((a,b) => a.receivedAt.localeCompare(b.receivedAt))) {
+  for (const event of events.filter(isTrackingEvidence).sort((a,b) => Date.parse(a.receivedAt) - Date.parse(b.receivedAt))) {
     const provider = providerForEvidence(event)
     if (!provider || event.season !== '2026/2027') continue
     const entry = result.find(p => p.id === provider.id)
     if (!entry && ['results','round-submitted','admitted'].includes(event.phase)) continue
-    if (entry?.syncEvidence && event.receivedAt <= entry.syncEvidence.receivedAt) continue
+    if (entry?.syncEvidence && isTrackingEvidence(entry.syncEvidence) && Date.parse(event.receivedAt) <= Date.parse(entry.syncEvidence.receivedAt)) continue
     if (entry?.syncEvidence && event.phase === 'account-created' && entry.syncEvidence.phase !== 'account-created') continue
     if (entry?.syncEvidence && ['submitted','waiting-round'].includes(event.phase) && ['admitted','results','round-submitted'].includes(entry.syncEvidence.phase)) continue
     const syncEvidence: TrackingEvidence = { messageId: event.messageId, receivedAt: event.receivedAt, phase: event.phase, season: event.season, opportunityId: provider.id, source: `gmail-${provider.id}` }

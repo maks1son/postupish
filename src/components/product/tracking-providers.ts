@@ -1,3 +1,4 @@
+export const TRACKING_SEASON = '2026/2027'
 export const trackingProviders = [
   { id: 'hse', name: 'Высшая проба', domains: ['hse.ru'], query: 'from:(hse.ru) "Высшая проба"', identity: /высш(?:ая|ей|ую)\s+проб[аыуе]/, source: 'https://olymp.hse.ru/mmo/instr-reg' },
   { id: 'spbu', name: 'Олимпиада СПбГУ', domains: ['spbu.ru'], query: 'from:(spbu.ru) олимпиада', identity: /олимпиад[а-я\s«»"-]{0,50}спбгу|олимпиад[а-я\s«»"-]{0,50}санкт-петербургского\s+государственного/, source: 'https://sch-olymp.spbu.ru/' },
@@ -13,3 +14,12 @@ export function providerForEvidence(evidence: TrackingEvidence) {
   return trackingProviders.find(p => p.id === id && (!evidence.source || evidence.source === `gmail-${p.id}`))
 }
 export const evidenceLabels: Record<EvidencePhase, string> = { 'account-created': 'Личный кабинет создан', submitted: 'Заявка подана', 'waiting-round': 'Регистрация подтверждена', 'round-submitted': 'Работа отправлена', admitted: 'Допуск к туру подтверждён', results: 'Результаты опубликованы' }
+
+export function isTrackingEvidence(value: unknown): value is TrackingEvidence {
+  if (!value || typeof value !== 'object') return false
+  const event = value as TrackingEvidence
+  if (typeof event.messageId !== 'string' || !event.messageId || event.messageId.length > 200 || typeof event.receivedAt !== 'string' || event.season !== TRACKING_SEASON || !Object.hasOwn(evidenceLabels, event.phase)) return false
+  const time = Date.parse(event.receivedAt)
+  const [start, end] = TRACKING_SEASON.split('/')
+  return Number.isFinite(time) && time >= Date.parse(`${start}-08-01T00:00:00Z`) && time < Date.parse(`${end}-08-01T00:00:00Z`) && time <= Date.now() && !!providerForEvidence(event)
+}
