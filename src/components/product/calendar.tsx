@@ -80,11 +80,11 @@ export default function Calendar({ trackedIds, onOpen }: { trackedIds: string[];
                     const hasDeadline = dayEvents.some(event => event.deadline && event.end === value)
                     return (
                       <button key={name} className="cal-cell" data-today={value === today}
+                        data-event={dayEvents.length > 0} data-deadline={hasDeadline}
                         aria-pressed={activeDay === value}
                         aria-label={fullDate.format(value) + (hasDeadline ? ', есть дедлайн' : dayEvents.length ? ', есть события' : '')}
                         onClick={() => setSelectedDay(activeDay === value ? null : value)}>
                         <time aria-current={value === today ? 'date' : undefined}>{number}</time>
-                        {dayEvents.length > 0 && <i className="cal-day-mark" data-deadline={hasDeadline} aria-hidden="true" />}
                       </button>
                     )
                   })}
