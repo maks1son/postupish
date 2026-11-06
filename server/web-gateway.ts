@@ -60,6 +60,9 @@ export function createWebGateway(config: Configuration) {
     stop() { if(cleanup)clearInterval(cleanup); for(const session of sessions.values())session.service.stop() },
     async handle(req: IncomingMessage, res: ServerResponse) {
       res.setHeader('Cache-Control','no-store'); res.setHeader('X-Content-Type-Options','nosniff'); res.setHeader('Referrer-Policy','no-referrer')
+      // Railway probes a dedicated host. Exempt only this non-personal readiness response,
+      // never Gmail routes, OAuth callbacks, or browser-origin requests.
+      if (req.method === 'GET' && req.url === '/healthz' && req.headers.host === 'healthcheck.railway.app' && !req.headers.origin) return send(res,200,{ok:true})
       if (req.headers.host !== new URL(config.origin).host) return send(res,403,{error:'Недопустимый адрес.'})
       const origin = req.headers.origin
       if (origin && origin !== config.appOrigin && origin !== config.origin) return send(res,403,{error:'Недопустимый источник запроса.'})

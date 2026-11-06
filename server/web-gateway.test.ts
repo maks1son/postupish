@@ -52,6 +52,17 @@ test('abandoned OAuth attempts have a bounded connection rate',async t=>{
  for(let i=0;i<5;i++)assert.equal((await call('/api/gmail/connect?nonce='+'a'.repeat(64))).status,302)
  assert.equal((await call('/api/gmail/connect?nonce='+'a'.repeat(64))).status,429)
 })
+test('Railway health probe can check readiness but cannot bypass Gmail host validation',async t=>{
+ const {call}=await fixture(t)
+ const probe={Host:'healthcheck.railway.app'}
+ const response=await call('/healthz','GET',probe)
+ assert.equal(response.status,200);assert.deepEqual(JSON.parse(response.text),{ok:true})
+ assert.equal((await call('/api/gmail/status','GET',probe)).status,403)
+ assert.equal((await call('/api/gmail/connect?nonce='+'a'.repeat(64),'GET',probe)).status,403)
+ assert.equal((await call('/healthz','GET',{...probe,Origin:'https://evil.example'})).status,403)
+ assert.equal((await call('/healthz','POST',probe)).status,403)
+ assert.equal((await call('/healthz','GET',{Host:'evil.example'})).status,403)
+})
 test('cancelled OAuth stays disconnected and does not redirect to an absent API-domain app',async t=>{
  const {call}=await fixture(t)
  const start=await call('/api/gmail/connect?nonce='+'c'.repeat(64))
