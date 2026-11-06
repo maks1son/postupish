@@ -34,13 +34,17 @@ export default function Calendar({ trackedIds, onOpen }: { trackedIds: string[];
   const today = calendarDay(new Date())
   const current = new Date(today)
   const [month, setMonth] = useState(() => Date.UTC(current.getUTCFullYear(), current.getUTCMonth(), 1))
+  const [selectedDay, setSelectedDay] = useState<number | null>(null)
   const [trackedOnly, setTrackedOnly] = useState(false)
   const date = new Date(month)
   const nextMonth = Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 1)
   const firstWeek = month - ((date.getUTCDay() + 6) % 7) * day
   const weeks = Math.ceil((nextMonth - firstWeek) / (7 * day))
   const visible = events.filter(event => event.end >= month && event.start < nextMonth && (!trackedOnly || trackedIds.includes(event.id)))
-  const moveMonth = (step: number) => setMonth(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + step, 1))
+  const activeDay = selectedDay !== null && selectedDay >= month && selectedDay < nextMonth ? selectedDay : null
+  const agenda = activeDay === null ? visible : visible.filter(event => event.start <= activeDay && event.end >= activeDay)
+  const agendaTitle = activeDay === null ? 'События месяца' : fullDate.format(activeDay)
+  const moveMonth = (step: number) => { setSelectedDay(null); setMonth(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + step, 1)) }
   return (
     <section className="cal-page">
       <header className="cal-heading">
@@ -64,40 +68,24 @@ export default function Calendar({ trackedIds, onOpen }: { trackedIds: string[];
             <div className="cal-weekdays">{weekdays.map(name => <span key={name}>{name}</span>)}</div>
             {Array.from({ length: weeks }, (_, index) => {
               const start = firstWeek + index * 7 * day
-              const end = start + 6 * day
-              const laneEnds: number[] = []
-              const weekEvents = visible.filter(event => event.start <= end && event.end >= start).map(event => {
-                const from = Math.max(event.start, start)
-                const free = laneEnds.findIndex(last => last < from)
-                const lane = free < 0 ? laneEnds.length : free
-                laneEnds[lane] = event.end
-                return { ...event, lane }
-              })
               return (
                 <div className="cal-week" key={start}>
                   {weekdays.map((name, column) => {
                     const value = start + column * day
-                    const outside = value < month || value >= nextMonth
+                    const number = new Date(value).getUTCDate()
+                    if (value < month || value >= nextMonth) {
+                      return <div key={name} className="cal-cell" data-outside="true"><time>{number}</time></div>
+                    }
+                    const dayEvents = visible.filter(event => event.start <= value && event.end >= value)
+                    const hasDeadline = dayEvents.some(event => event.deadline && event.end === value)
                     return (
-                      <div key={name} className="cal-cell" data-outside={outside} data-today={value === today}>
-                        <time aria-label={fullDate.format(value)} aria-current={value === today ? 'date' : undefined}>{new Date(value).getUTCDate()}</time>
-                        {!outside && weekEvents.filter(event => event.start <= value && event.end >= value).map(event => {
-                          const starts = value === event.start && event.start !== event.end
-                          const closes = event.deadline && value === event.end
-                          const showLabel = starts || closes || event.start === event.end
-                          const marker = closes ? 'Дедлайн' : starts ? 'Начало' : ''
-                          const description = [fullDate.format(value), event.title, event.stage, marker].filter(Boolean).join(' · ')
-                          return (
-                            <button key={event.key} className={'cal-event cal-' + event.kind}
-                              style={{ gridRow: event.lane + 2 }}
-                              data-start={starts} data-deadline={closes} data-quiet={!showLabel}
-                              title={description} aria-label={description} onClick={() => onOpen(event.id)}>
-                              {showLabel && <span>{event.id === 'spbu' ? 'СПбГУ' : event.title}</span>}
-                              {marker && <i className={closes ? 'cal-deadline' : 'cal-start'} aria-hidden="true" />}
-                            </button>
-                          )
-                        })}
-                      </div>
+                      <button key={name} className="cal-cell" data-today={value === today}
+                        aria-pressed={activeDay === value}
+                        aria-label={fullDate.format(value) + (hasDeadline ? ', есть дедлайн' : dayEvents.length ? ', есть события' : '')}
+                        onClick={() => setSelectedDay(activeDay === value ? null : value)}>
+                        <time aria-current={value === today ? 'date' : undefined}>{number}</time>
+                        {dayEvents.length > 0 && <i className="cal-day-mark" data-deadline={hasDeadline} aria-hidden="true" />}
+                      </button>
                     )
                   })}
                 </div>
@@ -106,19 +94,22 @@ export default function Calendar({ trackedIds, onOpen }: { trackedIds: string[];
           </div>
         </div>
         <div className="cal-legend">
-          {Object.entries(labels).map(([kind, label]) => <span key={kind} className={'cal-' + kind}><i />{label}</span>)}
-          <span><i className="cal-start" />Начало периода</span>
-          <span><i className="cal-deadline" />Дедлайн</span>
+          <span><i className="cal-day-mark" />Есть события</span>
+          <span><i className="cal-day-mark" data-deadline="true" />Дедлайн</span>
         </div>
       </div>
-      {visible.length ? <section className="cal-agenda" aria-label="События месяца">
-        <h2>События месяца</h2>
-        {visible.map(event => <button key={event.key} onClick={() => onOpen(event.id)}>
+      <section className="cal-agenda" aria-label={agendaTitle}>
+        <div className="cal-agenda-heading">
+          <h2 aria-live="polite">{agendaTitle}</h2>
+          {activeDay !== null && <button className="cal-clear-day" onClick={() => setSelectedDay(null)}>Весь месяц</button>}
+        </div>
+        {agenda.map(event => <button className="cal-agenda-event" key={event.key} onClick={() => onOpen(event.id)}>
           <span className={'cal-agenda-dot cal-' + event.kind} />
-          <span><strong>{event.title}</strong><small>{event.stage}{event.deadline ? ' · дедлайн ' + new Date(event.end).toLocaleDateString('ru', { day: 'numeric', month: 'long', timeZone: 'UTC' }) : ' · ' + new Date(event.start).toLocaleDateString('ru', { day: 'numeric', month: 'long', timeZone: 'UTC' })}</small></span>
+          <span><strong>{event.title}</strong><small>{event.stage || labels[event.kind]} · {fullDate.format(event.start)}{event.end !== event.start && ' — ' + fullDate.format(event.end)}{event.deadline && ' · последний день — дедлайн'}</small></span>
           <ArrowUpRight size={17} />
         </button>)}
-      </section> : <p className="cal-empty">{trackedOnly ? 'В этом месяце нет дат по отслеживаемым событиям.' : 'На этот месяц пока нет подтверждённых дат в каталоге.'}</p>}
+        {!agenda.length && <p className="cal-empty">На выбранные даты событий нет.</p>}
+      </section>
     </section>
   )
 }
