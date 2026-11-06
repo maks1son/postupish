@@ -10,6 +10,7 @@ import Opportunities from './opportunities'
 import Overview from './overview'
 import Applications from './applications'
 import CalendarView from './calendar'
+import RecordsPage from './records'
 import { useGmailSync } from './gmail-sync'
 import { readParticipation, type Participation } from './season-data'
 import { interestOptions, opportunities } from './opportunities-data'
@@ -110,7 +111,7 @@ export default function ProductApp() {
 
           </>}
           <div className="p-welcome-actions">{step > 1 && <button className="p-back" onClick={() => setStep(step - 1)} aria-label="Предыдущий шаг"><ArrowLeft size={22} /></button>}<Action onClick={advance}>{step === 4 ? 'К моему обзору' : 'Продолжить'}</Action><button className="p-text-button" onClick={() => step === 4 ? finish() : setStep(step + 1)}>Пропустить</button></div>
-        </section> : section === 'Обзор' ? <Overview universityIds={profile.universityIds} onUniversitiesChange={universityIds => update({ universityIds })} name={profile.name} interests={profile.interests} savedIds={savedIds} participation={participation} onTrack={startTracking} onUpdate={updateParticipation} onRemove={id => setParticipation(entries => entries.filter(p => p.id !== id))} onOpen={openOpportunity} onExplore={() => switchSection('Возможности')} onEditInterests={() => { update({ complete: false }); setStep(2) }} /> : section === 'Календарь' ? <CalendarView trackedIds={participation.map(entry => entry.id)} onOpen={openOpportunity} /> : section === 'Мои заявки' ? <Applications gmailSync={gmailSync} participation={participation} onUpdate={updateParticipation} onExplore={() => switchSection('Возможности')} onOpen={openOpportunity} /> : section === 'Возможности' ? <Opportunities key={requestedOpportunity || 'feed'} initialItemId={requestedOpportunity || undefined} savedIds={savedIds} onSave={toggleSave} trackedIds={participation.map(p => p.id)} onTrack={startTracking} onViewOverview={() => switchSection('Обзор')} /> : null}
+        </section> : section === 'Обзор' ? <Overview universityIds={profile.universityIds} onUniversitiesChange={universityIds => update({ universityIds })} name={profile.name} interests={profile.interests} savedIds={savedIds} participation={participation} onTrack={startTracking} onUpdate={updateParticipation} onRemove={id => setParticipation(entries => entries.filter(p => p.id !== id))} onOpen={openOpportunity} onExplore={() => switchSection('Возможности')} onEditInterests={() => { update({ complete: false }); setStep(2) }} /> : section === 'Портфолио' || section === 'Документы' ? <RecordsPage key={section} portfolio={section === 'Портфолио'} onSwitch={() => switchSection(section === 'Портфолио' ? 'Документы' : 'Портфолио')} /> : section === 'Календарь' ? <CalendarView trackedIds={participation.map(entry => entry.id)} onOpen={openOpportunity} /> : section === 'Мои заявки' ? <Applications gmailSync={gmailSync} participation={participation} onUpdate={updateParticipation} onExplore={() => switchSection('Возможности')} onOpen={openOpportunity} /> : section === 'Возможности' ? <Opportunities key={requestedOpportunity || 'feed'} initialItemId={requestedOpportunity || undefined} savedIds={savedIds} onSave={toggleSave} trackedIds={participation.map(p => p.id)} onTrack={startTracking} onViewOverview={() => switchSection('Обзор')} /> : null}
       </main>
     </div>
 
