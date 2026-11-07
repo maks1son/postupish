@@ -64,13 +64,10 @@
 }
 
 /* The month view follows the approved grid and day-panel composition. */
-.product-app:has(.season-cal-page) .p-main:not(.p-onboarding) { background: #fff; }
-.product-app:has(.season-cal-page) .p-sidebar { background: #f7f7f8; }
-.product-app:has(.season-cal-page) .p-sidebar button.is-active { background: #e9e9ec; }
-.season-cal-page { max-width: none; padding: 16px clamp(16px, 1.8vw, 30px) 36px; }
+.season-cal-page { max-width: 1280px; padding: 42px clamp(16px, 3.5vw, 42px); color: #242722; }
 .season-cal-heading { align-items: start; }
-.product-app .season-cal-heading h1 { color: #111217; font-size: clamp(36px, 4.1vw, 64px); font-weight: 800; line-height: 1.02; }
-.season-cal-heading p { margin-top: 7px; color: #626774; font-size: clamp(14px, 1.4vw, 21px); }
+.product-app .season-cal-heading h1 { font-size: clamp(33px, 4vw, 48px); font-weight: 700; letter-spacing: -.06em; line-height: 1.1; }
+.season-cal-heading p { margin-top: 8px; color: #62655d; font-size: 14px; }
 .season-cal-heading .season-cal-filter { margin-top: 4px; border: 1px solid #e2e3e8; border-radius: 18px; background: #f5f5f6; }
 .season-cal-heading .season-cal-filter button { min-width: 100px; border-radius: 14px; font-size: 15px; }
 .season-cal-heading .season-cal-filter button[aria-pressed=true] { background: #e6e6eb; border-color: #dddfe6; }
@@ -109,11 +106,6 @@
 .season-cal-options { margin-top: 18px; font-size: 13px; color: #565b62; }
 .season-cal-options summary { cursor: pointer; width: fit-content; }
 .season-cal-today { border: 1px solid #dce0e5; border-radius: 10px; background: #fff; padding: 9px 12px; }
-@media (min-width: 1151px) {
-  .product-app:has(.season-cal-page) .p-sidebar { width: clamp(218px, 15.55vw, 272px); }
-  .product-app:has(.season-cal-page) .p-workspace { margin-left: clamp(218px, 15.55vw, 272px); }
-  .product-app:has(.season-cal-page) .p-logo .brand-logo { max-width: 100%; }
-}
 @media (max-width: 960px) {
   .season-cal-layout[data-range="1"] { grid-template-columns: minmax(0, 1fr); }
 }
@@ -127,10 +119,6 @@
 .season-cal-heading .season-cal-filter button[aria-pressed=false]:hover { background: #ededf0; }
 @media (min-width: 961px) {
   .season-cal-layout[data-range="1"] .season-cal-agenda { height: 0; min-height: 100%; overflow-y: auto; }
-}
-@media (min-width: 1151px) {
-  .product-app:has(.season-cal-page) .p-sidebar nav button,
-  .product-app:has(.season-cal-page) .p-sidebar-bottom button { font-size: clamp(16px, 1.32vw, 21px); gap: 12px; }
 }
 
 .season-cal-chip[data-short=true] {
