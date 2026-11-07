@@ -113,3 +113,9 @@
 @media (max-width: 1250px) { .product-app .records-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 1040px) { .product-app .records-grid:not(:has(> :only-child)) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .product-app .records-grid:not(:has(> :only-child)) { grid-template-columns: minmax(0, 1fr); } }
+
+.product-app .records-preview { overflow: hidden; flex-shrink: 0; }
+.product-app .records-preview > a { position: absolute; inset: 0; z-index: 1; }
+.product-app .records-preview > a > img { position: absolute; inset: 0; max-height: 100%; object-fit: contain; }
+.product-app .records-preview:has(object) > a { inset: auto 0 0; height: 26px; font-size: 12px; background: #fff; }
+.product-app .records-preview > object { position: absolute; inset: 0 0 auto; height: 120px; }
