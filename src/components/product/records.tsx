@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { Award, Download, FileText, Plus, Trash2 } from 'lucide-react'
+import { Award, Download, FileText, GripVertical, Plus, Trash2 } from 'lucide-react'
 import { diplomaFields, type DiplomaFields } from './diploma-fields'
 import { DiplomaBenefits } from './diploma-benefits'
 import '@/styles/records.css'
 
-type Achievement = { id: string; title: string; organizer: string; date: string; result: string; diploma?: DiplomaFields }
+type Achievement = { id: string; title: string; organizer: string; date: string; result: string; diploma?: DiplomaFields; scanHidden?: boolean }
 type StoredDocument = { id: string; name: string; file: File; achievementId: string }
 type Records = { achievements: Achievement[]; documents: StoredDocument[] }
 const empty: Records = { achievements: [], documents: [] }
@@ -58,8 +58,64 @@ function validScan(file: File) {
   return file.size > 0 && file.size <= maxFileSize && /\.(pdf|png|jpe?g|webp)$/i.test(file.name)
 }
 
+function ScanPreview({ file }: { file: StoredDocument }) {
+  const host = useRef<HTMLDivElement>(null)
+  const [url, setUrl] = useState('')
+  useEffect(() => {
+    let active = true
+    let objectUrl = ''
+    let cancel = () => {}
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return
+      observer.disconnect()
+      void (async () => {
+        let preview: Blob = file.file
+        if (/\.pdf$/i.test(file.name)) {
+          const [pdf, worker] = await Promise.all([
+            import('pdfjs-dist'),
+            import('pdfjs-dist/build/pdf.worker.min.mjs?url'),
+          ])
+          if (!active) return
+          pdf.GlobalWorkerOptions.workerSrc = worker.default
+          const loading = pdf.getDocument({ data: new Uint8Array(await file.file.arrayBuffer()), isEvalSupported: false })
+          cancel = () => { void loading.destroy().catch(() => {}) }
+          try {
+            const document = await loading.promise
+            const page = await document.getPage(1)
+            const base = page.getViewport({ scale: 1 })
+            const viewport = page.getViewport({ scale: 750 / Math.max(base.width, base.height) })
+            const canvas = window.document.createElement('canvas')
+            canvas.width = Math.ceil(viewport.width)
+            canvas.height = Math.ceil(viewport.height)
+            await page.render({ canvas, viewport }).promise
+            preview = await new Promise<Blob>(resolve => canvas.toBlob(blob => resolve(blob ?? file.file), 'image/png'))
+          } finally {
+            if (active) await loading.destroy()
+          }
+        }
+        if (!active) return
+        objectUrl = URL.createObjectURL(preview)
+        setUrl(objectUrl)
+      })().catch(() => {})
+    }, { rootMargin: '160px' })
+    if (host.current) observer.observe(host.current)
+    return () => {
+      active = false
+      observer.disconnect()
+      cancel()
+      if (objectUrl) URL.revokeObjectURL(objectUrl)
+    }
+  }, [file])
+  return <div ref={host} className="records-preview">
+    {url && <img src={url} alt="Скан документа" draggable={false} />}
+  </div>
+}
+
 export default function RecordsPage({ portfolio }: { portfolio: boolean }) {
   const [records, setRecords] = useState<Records | null>(null)
+  const [drag, setDrag] = useState<{ from: string; to: string } | null>(null)
+  const pointer = useRef({ x: 0, y: 0 })
+  const dragRef = useRef<{ from: string; to: string } | null>(null)
   const [editing, setEditing] = useState<Achievement | null>(null)
   const [formOpen, setFormOpen] = useState(false)
   const [portfolioSource, setPortfolioSource] = useState<StoredDocument | null>(null)
@@ -178,6 +234,44 @@ export default function RecordsPage({ portfolio }: { portfolio: boolean }) {
     }
   }
 
+  function updateDropTarget() {
+    const current = dragRef.current
+    if (!current) return
+    const { x, y } = pointer.current
+    const target = document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-achievement]')?.dataset.achievement
+    if (target && target !== current.to) {
+      dragRef.current = { ...current, to: target }
+      setDrag(dragRef.current)
+    }
+  }
+
+  const dragging = !!drag
+  useEffect(() => {
+    if (!dragging) return
+    const timer = window.setInterval(() => {
+      const { y } = pointer.current
+      const edge = 75
+      if (y < edge) window.scrollBy(0, -15)
+      else if (y > window.innerHeight - edge) window.scrollBy(0, 15)
+      else return
+      updateDropTarget()
+    }, 20)
+    return () => window.clearInterval(timer)
+  }, [dragging])
+
+  function moveAchievement(from: string, to: string) {
+    if (from === to) return
+    void save(current => {
+      const achievements = [...current.achievements]
+      const start = achievements.findIndex(item => item.id === from)
+      const end = achievements.findIndex(item => item.id === to)
+      if (start < 0 || end < 0) return current
+      const [item] = achievements.splice(start, 1)
+      achievements.splice(end, 0, item)
+      return { ...current, achievements }
+    }, 'Порядок сохранён.')
+  }
+
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (busy || reading) return
@@ -196,6 +290,7 @@ export default function RecordsPage({ portfolio }: { portfolio: boolean }) {
       for (const { key } of diplomaFields) diploma[key] = diploma[key].trim()
       const achievement = {
         id: editing?.id ?? crypto.randomUUID(),
+        scanHidden: editing?.scanHidden,
         title: field('title'),
         organizer: field('organizer'),
         date: field('date'),
@@ -307,11 +402,41 @@ export default function RecordsPage({ portfolio }: { portfolio: boolean }) {
       <div className={portfolio ? 'records-grid' : 'records-list'}>
         {portfolio ? records?.achievements.map(item => {
           const files = records.documents.filter(file => file.achievementId === item.id)
-          return <article className="records-card" key={item.id}>
+          return <article className="records-card" key={item.id} data-achievement={item.id}
+            data-dragging={drag?.from === item.id || undefined} data-drop-target={drag?.to === item.id && drag.from !== item.id || undefined}>
+            <button type="button" className="records-grip" disabled={busy}
+              aria-label={`Переместить «${item.title}». Используй стрелки вверх и вниз`}
+              onKeyDown={event => {
+                if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return
+                event.preventDefault()
+                const index = records.achievements.indexOf(item)
+                const target = records.achievements[index + (event.key === 'ArrowUp' ? -1 : 1)]
+                if (target) moveAchievement(item.id, target.id)
+              }}
+              onPointerDown={event => {
+                if (event.button !== 0) return
+                event.currentTarget.setPointerCapture(event.pointerId)
+                pointer.current = { x: event.clientX, y: event.clientY }
+                dragRef.current = { from: item.id, to: item.id }
+                setDrag(dragRef.current)
+              }}
+              onPointerMove={event => {
+                pointer.current = { x: event.clientX, y: event.clientY }
+                updateDropTarget()
+              }}
+              onPointerUp={() => {
+                const current = dragRef.current
+                dragRef.current = null
+                setDrag(null)
+                if (current) moveAchievement(current.from, current.to)
+              }}
+              onLostPointerCapture={() => { dragRef.current = null; setDrag(null) }}
+            ><GripVertical size={20} /></button>
+            {!item.scanHidden && files[0] && <ScanPreview file={files[0]} />}
             <span className="records-result">{item.result}</span>
             <h2>{item.title}</h2>
             <p>{[item.organizer, item.date && dateFormat.format(new Date(item.date))].filter(Boolean).join(' · ')}</p>
-            {files.map(file => <button className="records-download" key={file.id} onClick={() => download(file)}><Download size={16} /> {file.name}</button>)}
+            {files.map(file => <button className="records-download" key={file.id} onClick={() => download(file)}><Download size={16} /> {files.length > 1 ? `Скачать скан ${files.indexOf(file) + 1}` : 'Скачать скан'}</button>)}
             {item.diploma && <>
               <dl className="records-diploma-meta">
                 {diplomaFields.filter(({ key }) => key !== 'title' && key !== 'result' && item.diploma?.[key]).map(({ key, label }) =>
@@ -320,6 +445,9 @@ export default function RecordsPage({ portfolio }: { portfolio: boolean }) {
             </>}
             <DiplomaBenefits diploma={item.diploma ?? { ...blankDiploma, title: item.title, result: item.result }} />
             <div className="records-actions">
+              {files.length > 0 && <button disabled={busy} aria-pressed={!!item.scanHidden} onClick={() => void save(current => ({
+                ...current, achievements: current.achievements.map(record => record.id === item.id ? { ...record, scanHidden: !record.scanHidden } : record),
+              }), item.scanHidden ? 'Скан показан.' : 'Скан скрыт.')}>{item.scanHidden ? 'Показать скан' : 'Скрыть скан'}</button>}
               <button disabled={busy} onClick={() => openForm(item)}>Изменить</button>
               <button disabled={busy} aria-label={'Удалить ' + item.title} onClick={() => {
                 if (window.confirm('Удалить достижение? Прикреплённые файлы останутся в документах.')) void save(current => ({

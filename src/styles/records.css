@@ -65,3 +65,21 @@
 .records-benefits a { display: inline-block; color: #234e84; text-decoration: underline; font-size: 13px; }
 .records-source-links { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 8px; }
 .records-scan-status button { text-decoration: underline; margin-top: 4px; }
+
+.product-app .records-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 365px), 1fr)); gap: 24px; align-items: start; }
+.product-app .records-card { position: relative; padding: 24px; transition: opacity .18s, box-shadow .18s, transform .18s; }
+.product-app .records-card h2 { font-size: clamp(23px, 2.5vw, 30px); line-height: 1.15; padding-right: 22px; }
+.product-app .records-grip { position: absolute; top: 15px; right: 15px; display: grid; place-items: center; width: 36px; height: 36px; background: #fff; border: 1px solid #e0e1da; border-radius: 10px; cursor: grab; touch-action: none; }
+.product-app .records-grip:active { cursor: grabbing; }
+.product-app .records-card[data-dragging] { opacity: .62; transform: scale(.985); }
+.product-app .records-card[data-drop-target] { box-shadow: 0 0 0 2px var(--p-red); transform: translateY(-3px); }
+.product-app .records-preview { height: clamp(210px, 27vw, 340px); margin-bottom: 20px; }
+.product-app .records-preview img { width: 100%; height: 100%; object-fit: contain; }
+.product-app .records-card .records-download { font-size: 14px; width: fit-content; }
+.product-app .records-diploma-meta { grid-template-columns: repeat(auto-fit, minmax(min(145px, 100%), 1fr)); gap: 10px; margin: 15px 0; }
+.product-app .records-diploma-meta div { padding: 11px 12px; }
+.product-app .records-diploma-meta dt { font-size: 13px; }
+.product-app .records-diploma-meta dd { font-size: 16px; }
+.product-app .records-file { padding-block: 12px; }
+.product-app .records-file h2 { font-size: 15px; }
+@media (prefers-reduced-motion: reduce) { .product-app .records-card { transition: none; } }
