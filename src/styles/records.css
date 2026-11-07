@@ -83,3 +83,33 @@
 .product-app .records-file { padding-block: 12px; }
 .product-app .records-file h2 { font-size: 15px; }
 @media (prefers-reduced-motion: reduce) { .product-app .records-card { transition: none; } }
+
+.product-app .records-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.product-app .records-grid:has(> :last-child:nth-child(3)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.product-app .records-grid:has(> :last-child:nth-child(2)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.product-app .records-grid:has(> :only-child) { grid-template-columns: minmax(0, 1fr); }
+.product-app .records-card { height: 352px; padding: 14px; gap: 6px; overflow: auto; }
+.product-app .records-grip { top: 8px; right: 8px; width: 25px; height: 25px; border: 0; background: transparent; z-index: 1; }
+.product-app .records-grip svg { width: 14px; height: 14px; }
+.product-app .records-preview { flex: 0 0 146px; width: 100%; height: 146px; margin: 0; position: relative; display: grid; place-items: center; }
+.records-preview a { display: grid; place-items: center; width: 100%; height: 100%; }
+.records-preview object { width: 100%; height: 115px; }
+.records-card-title { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; padding-right: 20px; }
+.product-app .records-card-title h2 { font-size: 18px; line-height: 1.18; padding: 0; }
+.product-app .records-card-title .records-result { font-size: 12px; padding: 2px 6px; }
+.product-app .records-diploma-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0; }
+.product-app .records-diploma-meta div { display: flex; gap: 4px; padding: 0; background: none; }
+.product-app .records-diploma-meta [data-field=profile] { flex-basis: 100%; display: block; }
+.product-app .records-diploma-meta [data-field=profile] dd { display: inline; margin-left: 5px; }
+.product-app .records-diploma-meta [data-field=profile] dt { display: inline; }
+.product-app .records-diploma-meta :is(dt, dd) { font-size: 12px; }
+.product-app .records-card .records-benefits { margin: 0; padding: 6px 8px; font-size: 13px; }
+.product-app .records-card .records-actions { gap: 6px; }
+.product-app .records-card .records-actions button { font-size: 12px; padding: 5px 7px; }
+.records-delete-dialog { position: fixed; inset: 0; margin: auto; width: min(420px, calc(100% - 32px)); padding: 24px; border-radius: 18px; background: white; color: #242722; }
+.records-delete-dialog::backdrop { background: #15151570; }
+.records-delete-dialog h2 { font-size: 22px; font-weight: 700; }
+.records-delete-dialog p { margin: 10px 0 18px; }
+@media (max-width: 1250px) { .product-app .records-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 1040px) { .product-app .records-grid:not(:has(> :only-child)) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .product-app .records-grid:not(:has(> :only-child)) { grid-template-columns: minmax(0, 1fr); } }

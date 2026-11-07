@@ -61,13 +61,17 @@ function validScan(file: File) {
 function ScanPreview({ file }: { file: StoredDocument }) {
   const host = useRef<HTMLDivElement>(null)
   const [url, setUrl] = useState('')
+  const [original, setOriginal] = useState('')
   useEffect(() => {
     let active = true
     let objectUrl = ''
+    let originalUrl = ''
     let cancel = () => {}
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return
       observer.disconnect()
+      originalUrl = URL.createObjectURL(file.file)
+      setOriginal(originalUrl)
       void (async () => {
         let preview: Blob = file.file
         if (/\.pdf$/i.test(file.name)) {
@@ -94,7 +98,7 @@ function ScanPreview({ file }: { file: StoredDocument }) {
           }
         }
         if (!active) return
-        objectUrl = URL.createObjectURL(preview)
+        objectUrl = preview === file.file ? originalUrl : URL.createObjectURL(preview)
         setUrl(objectUrl)
       })().catch(() => {})
     }, { rootMargin: '160px' })
@@ -103,11 +107,17 @@ function ScanPreview({ file }: { file: StoredDocument }) {
       active = false
       observer.disconnect()
       cancel()
-      if (objectUrl) URL.revokeObjectURL(objectUrl)
+      if (objectUrl && objectUrl !== originalUrl) URL.revokeObjectURL(objectUrl)
+      if (originalUrl) URL.revokeObjectURL(originalUrl)
     }
   }, [file])
   return <div ref={host} className="records-preview">
-    {url && <img src={url} alt="Скан документа" draggable={false} />}
+    {original && <a href={original} target="_blank" rel="noreferrer" aria-label="Открыть оригинал скана">
+      {url && !/\.pdf$/i.test(file.name) || url && url !== original
+        ? <img src={url} alt="Скан документа" draggable={false} onError={() => setUrl('')} />
+        : <>Открыть оригинал</>}
+    </a>}
+    {original && !url && /\.pdf$/i.test(file.name) && <object data={original + '#page=1&toolbar=0&navpanes=0'} type="application/pdf" aria-label="Первая страница скана" />}
   </div>
 }
 
@@ -121,9 +131,13 @@ export default function RecordsPage({ portfolio }: { portfolio: boolean }) {
   const [portfolioSource, setPortfolioSource] = useState<StoredDocument | null>(null)
   const diplomaForm = portfolio || portfolioSource !== null
   const formHeading = useRef<HTMLHeadingElement>(null)
+  const deleteDialog = useRef<HTMLDialogElement>(null)
+  const [pendingDelete, setPendingDelete] = useState<Achievement | null>(null)
   useEffect(() => {
-    if (portfolioSource) formHeading.current?.focus()
-  }, [portfolioSource])
+    if (!formOpen || (!portfolioSource && !editing)) return
+    formHeading.current?.focus({ preventScroll: true })
+    formHeading.current?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'center' })
+  }, [formOpen, portfolioSource, editing])
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
@@ -309,7 +323,7 @@ export default function RecordsPage({ portfolio }: { portfolio: boolean }) {
             : [achievement, ...current.achievements],
           documents: portfolioSource
             ? current.documents.map(file => file.id === portfolioSource.id ? { ...file, achievementId: achievement.id } : file)
-            : attachment ? [attachment, ...current.documents] : current.documents,
+            : attachment ? [attachment, ...current.documents.map(file => editing && file.achievementId === editing.id ? { ...file, achievementId: '' } : file)] : current.documents,
         }
       }, 'Достижение сохранено.')
       return
@@ -399,6 +413,22 @@ export default function RecordsPage({ portfolio }: { portfolio: boolean }) {
         <button className="records-primary" onClick={() => openForm()}><Plus size={17} /> Добавить</button>
       </div>}
 
+      {portfolio && <dialog ref={deleteDialog} className="records-delete-dialog" onClose={() => setPendingDelete(null)}>
+        <h2>Удалить это достижение?</h2>
+        <p>«{pendingDelete?.title}» исчезнет из портфолио. Сканы останутся в документах.</p>
+        <div className="records-actions">
+          <button type="button" autoFocus onClick={() => deleteDialog.current?.close()}>Отмена</button>
+          <button type="button" className="records-primary" onClick={() => {
+            const id = pendingDelete?.id
+            deleteDialog.current?.close()
+            if (id) void save(current => ({
+              achievements: current.achievements.filter(record => record.id !== id),
+              documents: current.documents.map(file => file.achievementId === id ? { ...file, achievementId: '' } : file),
+            }), 'Достижение удалено.')
+          }}>Удалить достижение</button>
+        </div>
+      </dialog>}
+
       <div className={portfolio ? 'records-grid' : 'records-list'}>
         {portfolio ? records?.achievements.map(item => {
           const files = records.documents.filter(file => file.achievementId === item.id)
@@ -433,16 +463,15 @@ export default function RecordsPage({ portfolio }: { portfolio: boolean }) {
               onLostPointerCapture={() => { dragRef.current = null; setDrag(null) }}
             ><GripVertical size={20} /></button>
             {!item.scanHidden && files[0] && <ScanPreview file={files[0]} />}
-            <span className="records-result">{item.result}</span>
-            <h2>{item.title}</h2>
+            <div className="records-card-title">
+              <h2 title={item.title}>{item.title}</h2>
+              <span className="records-result">{[item.result, item.diploma?.degree && item.diploma.degree + ' степень'].filter(Boolean).join(' · ')}</span>
+            </div>
             <p>{[item.organizer, item.date && dateFormat.format(new Date(item.date))].filter(Boolean).join(' · ')}</p>
-            {files.map(file => <button className="records-download" key={file.id} onClick={() => download(file)}><Download size={16} /> {files.length > 1 ? `Скачать скан ${files.indexOf(file) + 1}` : 'Скачать скан'}</button>)}
-            {item.diploma && <>
-              <dl className="records-diploma-meta">
-                {diplomaFields.filter(({ key }) => key !== 'title' && key !== 'result' && item.diploma?.[key]).map(({ key, label }) =>
-                  <div key={key}><dt>{label}</dt><dd>{item.diploma?.[key]}</dd></div>)}
-              </dl>
-            </>}
+            {item.diploma && <dl className="records-diploma-meta">
+              {diplomaFields.filter(({ key }) => !['title', 'result', 'degree'].includes(key) && item.diploma?.[key]).map(({ key, label }) =>
+                <div key={key} data-field={key}><dt>{label}</dt><dd title={item.diploma?.[key]}>{item.diploma?.[key]}</dd></div>)}
+            </dl>}
             <DiplomaBenefits diploma={item.diploma ?? { ...blankDiploma, title: item.title, result: item.result }} />
             <div className="records-actions">
               {files.length > 0 && <button disabled={busy} aria-pressed={!!item.scanHidden} onClick={() => void save(current => ({
@@ -450,10 +479,8 @@ export default function RecordsPage({ portfolio }: { portfolio: boolean }) {
               }), item.scanHidden ? 'Скан показан.' : 'Скан скрыт.')}>{item.scanHidden ? 'Показать скан' : 'Скрыть скан'}</button>}
               <button disabled={busy} onClick={() => openForm(item)}>Изменить</button>
               <button disabled={busy} aria-label={'Удалить ' + item.title} onClick={() => {
-                if (window.confirm('Удалить достижение? Прикреплённые файлы останутся в документах.')) void save(current => ({
-                  achievements: current.achievements.filter(record => record.id !== item.id),
-                  documents: current.documents.map(file => file.achievementId === item.id ? { ...file, achievementId: '' } : file),
-                }), 'Достижение удалено.')
+                setPendingDelete(item)
+                deleteDialog.current?.showModal()
               }}><Trash2 size={17} /></button>
             </div>
           </article>

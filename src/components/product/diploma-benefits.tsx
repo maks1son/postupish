@@ -36,8 +36,35 @@ const titleKey = (title: string) => normalize(title)
   .replace(/^олимпиада школьников ломоносов$/, 'ломоносов')
   .replace(/^олимпиада школьников санкт-петербургского государственного университета$/, 'олимпиада школьников спбгу')
 
+const samaraRules = 'https://ssau.ru/files/priem_doc/bachelor/2026/id_bak_2026.pdf'
+const samgtuRules = 'https://priem.samgtu.ru/uploaded/admission_info/43bad9d0e799ae164c53be6b6ed280d7.pdf'
+
+function personalBenefit(diploma: DiplomaFields) {
+  const title = titleKey(diploma.title)
+  const result = normalize(diploma.result)
+  const ranked = /^(победитель|призер|лауреат)$/.test(result)
+  if (title === 'взлет') return {
+    message: ranked && normalize(diploma.kind) === 'диплом'
+      ? 'За областной диплом призёра: +5 баллов в Самарском университете и +5 баллов в СамГТУ по правилам 2026 года. Самарский университет учитывает документ в течение двух лет к концу приёма.'
+      : 'В правилах указано достижение областного конкурса. Для грамоты окружного этапа начисление не подтверждено.',
+    sources: [['Самарский университет', samaraRules], ['СамГТУ, п. 5.1', samgtuRules]],
+  }
+  if (title === 'шустрик') return {
+    message: ranked
+      ? 'Самарский университет учитывал победу и призовое место по правилам 2026 года: +10 баллов, срок действия документа — два года к концу приёма.'
+      : 'Правила Самарского университета за 2026 год дают +10 баллов за результат программы «Инношкольник». Сертификат обычного участника под это правило не подходит.',
+    sources: [['Самарский университет', samaraRules]],
+  }
+  if (title === 'старт в инновации' || title === 'экспериментаторы и эрудиты') return {
+    message: 'СамГТУ по правилам 2026 года начислял участникам конкурсов СамГТУ и ДНК СамГТУ +2 балла, призёрам +5. Проверь у приёмной комиссии, относится ли конкретный этап на твоём сертификате к этому пункту.',
+    sources: [['СамГТУ, п. 5.2', samgtuRules]],
+  }
+  return null
+}
+
 export function DiplomaBenefits({ diploma }: { diploma: DiplomaFields }) {
-  const [year, setYear] = useState(2027)
+  const personal = personalBenefit(diploma)
+  const [year, setYear] = useState(personal ? 2026 : 2027)
   const covered = rules.filter(rule => titleKey(rule.title) === titleKey(diploma.title))
   const matching = covered.filter(rule => normalize(rule.profile) === normalize(diploma.profile) && rule.grades.includes(Number(diploma.grade)))
   const result = normalize(diploma.result)
@@ -51,6 +78,11 @@ export function DiplomaBenefits({ diploma }: { diploma: DiplomaFields }) {
       <option value={2027}>2027</option><option value={2026}>2026 · архив</option>
     </select></label>
     {year === 2027 ? <p>В базе пока нет проверенных правил на приём 2027 года. Правила 2026 года можно посмотреть для ориентира.</p>
+      : personal ? <div className="records-benefit">
+        <p>{personal.message}</p>
+        <div className="records-source-links">{personal.sources.map(([label, url]) =>
+          <a href={url} key={url} target="_blank" rel="noreferrer">{label} ↗</a>)}</div>
+      </div>
       : !covered.length ? <p>Для этой олимпиады или конкурса в базе нет проверенных правил.</p>
       : !eligible ? <p>В найденных правилах нужен диплом победителя или призёра. Проверь вид документа и результат.</p>
       : !diploma.profile || !diploma.grade || !diploma.year ? <p>Укажи профиль, класс и учебный год с диплома для сопоставления.</p>
@@ -62,7 +94,7 @@ export function DiplomaBenefits({ diploma }: { diploma: DiplomaFields }) {
         <p>Победителям и призёрам за {rule.grades.join(' или ')} класс. Подтверждение: {rule.subject.toLocaleLowerCase('ru')} ≥ {rule.threshold} баллов.</p>
         <a href={rule.source} target="_blank" rel="noreferrer">Правила приёма 2026 ↗</a>
       </div>)}
-    <small>Проверено 7 ноября 2026. База покрывает отдельные программы ВШЭ и МГУ. Итоговое право подтверждает приёмная комиссия.</small>
+    <small>Проверено 7 ноября 2026. Правила зависят от года приёма и условий вуза. Итоговое право подтверждает приёмная комиссия.</small>
     <div className="records-source-links">
       <a href="https://spb.hse.ru/ba/pravaolimpyada" target="_blank" rel="noreferrer">Правила ВШЭ ↗</a>
       <a href="https://www.cpk.msu.ru/" target="_blank" rel="noreferrer">Приёмная комиссия МГУ ↗</a>
