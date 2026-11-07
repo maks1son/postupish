@@ -28,6 +28,8 @@ const events = opportunities.flatMap(item => {
       id: item.id, source: item.source, sourceKind: item.sourceKind, mark: item.mark, title: item.title, stage: stage.title, dateLabel: stage.dateLabel, kind: stage.kind,
       start: parseDate(first), end: parseDate(last),
       deadline: Boolean(stage.end && stage.kind !== 'results'),
+      hasStart: Boolean(stage.start),
+      hasEnd: Boolean(stage.end),
     }]
   })
 }).sort((a, b) => a.start - b.start || b.end - a.end)
@@ -58,12 +60,34 @@ function monthLabel(value: number) {
   return monthFormat.format(value).replace(/ г\.$/, '')
 }
 
-function stageLabel(event: (typeof events)[number], date: number) {
+type CalendarEvent = (typeof events)[number]
+
+function shortDuration(event: CalendarEvent) {
+  if (!event.hasStart || (event.kind !== 'round' && event.kind !== 'final')) return 0
+  const duration = (event.end - event.start) / day + 1
+  return duration >= 1 && duration <= 3 ? duration : 0
+}
+
+function eventPriority(event: CalendarEvent, date: number) {
+  if (event.deadline && date === event.end) return 0
+  const duration = shortDuration(event)
+  if (duration === 1) return 0
+  if (duration > 1) return 1
+  if (date === event.start) return 2
+  return 3
+}
+
+function stageLabel(event: CalendarEvent, date: number) {
+  if (shortDuration(event) === 1) return event.kind === 'final' ? 'Финал только в этот день' : 'Тур только в этот день'
   if (event.deadline && date === event.end) {
     if (event.kind === 'registration') return 'Последний день регистрации'
     return 'Последний день этапа'
   }
-  if (event.kind === 'registration' && date === event.start) return 'Начало регистрации'
+  if (event.kind === 'registration' && date === event.start && event.hasStart) return 'Начало регистрации'
+  if (event.hasStart && event.hasEnd && date > event.start && date < event.end && (event.kind === 'round' || event.kind === 'final')) {
+    const position = (date - event.start) / day + 1
+    return `День ${position} из ${(event.end - event.start) / day + 1} · ${event.kind === 'final' ? 'финал' : 'тур'}`
+  }
   return labels[event.kind]
 }
 
@@ -75,11 +99,9 @@ export default function Calendar({ trackedIds, onOpen }: { trackedIds: string[];
   const [trackedOnly, setTrackedOnly] = useState(false)
   const [query, setQuery] = useState('')
   const agendaHeading = useRef<HTMLHeadingElement>(null)
-  const lastDayButton = useRef<HTMLButtonElement>(null)
 
-  function openDay(value: number, button: HTMLButtonElement) {
+  function openDay(value: number) {
     setSelectedDay(value)
-    lastDayButton.current = button
     if (range !== 1 || window.matchMedia('(max-width: 960px)').matches) {
       requestAnimationFrame(() => agendaHeading.current?.focus())
     }
@@ -90,9 +112,13 @@ export default function Calendar({ trackedIds, onOpen }: { trackedIds: string[];
     (!trackedOnly || trackedIds.includes(event.id)) &&
     `${event.title} ${event.stage}`.toLocaleLowerCase('ru').includes(query.trim().toLocaleLowerCase('ru')))
   const agenda = visible.filter(event => event.start <= activeDay && event.end >= activeDay)
+    .sort((a, b) => eventPriority(a, activeDay) - eventPriority(b, activeDay))
   const markers = new Map<number, typeof events>()
   for (const event of visible) {
-    const dates = event.deadline && event.end !== event.start ? [event.start, event.end] : [event.start]
+    const duration = shortDuration(event)
+    const dates = duration
+      ? Array.from({ length: duration }, (_, offset) => event.start + offset * day)
+      : event.deadline && event.end !== event.start ? [event.start, event.end] : [event.start]
     for (const date of dates) {
       if (date >= month && date < end) markers.set(date, [...(markers.get(date) ?? []), event])
     }
@@ -137,18 +163,19 @@ export default function Calendar({ trackedIds, onOpen }: { trackedIds: string[];
                     const number = i - padding + 1
                     const value = start + (number - 1) * day
                     if (number < 1 || number > days) return <span key={i} className="season-cal-cell season-cal-outside" aria-hidden="true"><time>{new Date(value).getUTCDate()}</time></span>
-                    const entries = markers.get(value) ?? []
+                    const entries = (markers.get(value) ?? []).sort((a, b) => eventPriority(a, value) - eventPriority(b, value))
                     return (
                       <button key={i} className="season-cal-cell" aria-current={value === today ? 'date' : undefined}
                         aria-pressed={value === activeDay} aria-controls="calendar-day"
                         aria-label={fullDate.format(value) + entries.map(event => ', ' + event.title + ': ' + stageLabel(event, value)).join('')}
-                        onClick={event => openDay(value, event.currentTarget)}>
+                        onClick={() => openDay(value)}>
                         <time dateTime={new Date(value).toISOString().slice(0, 10)}>{number}</time>
                         {entries.slice(0, limit).map(event => {
                           const { code, ink } = identity(event)
                           const deadline = event.deadline && event.end === value
-                          return <span key={event.key} className="season-cal-chip" data-deadline={deadline} style={{ '--season-cal-ink': ink } as CSSProperties}>
-                            <b>{code}</b><span className="season-cal-chip-stage">{deadline ? ' · до ' + shortDate.format(value) : ' · ' + shortStage[event.kind]}</span>
+                          const duration = shortDuration(event)
+                          return <span key={event.key} className="season-cal-chip" data-deadline={deadline} data-short={duration > 0} style={{ '--season-cal-ink': ink } as CSSProperties}>
+                            <b>{code}</b>{duration > 0 ? <span className="season-cal-duration">{duration} д</span> : <span className="season-cal-chip-stage">{deadline ? ' · до ' + shortDate.format(value) : ' · ' + shortStage[event.kind]}</span>}
                           </span>
                         })}
                         {entries.length > limit && <span className="season-cal-more">+{entries.length - limit}</span>}
@@ -162,16 +189,22 @@ export default function Calendar({ trackedIds, onOpen }: { trackedIds: string[];
         </div>
         <section className="season-cal-agenda" id="calendar-day" aria-labelledby="calendar-day-heading">
           <h2 id="calendar-day-heading" ref={agendaHeading} tabIndex={-1} aria-live="polite">{dateHeading.format(activeDay)}</h2>
-          {lastDayButton.current?.isConnected && <button className="season-cal-return" onClick={() => lastDayButton.current?.focus()}>К выбранному дню в сетке ↑</button>}
-          {agenda.map(event => {
+          {agenda.map((event, index) => {
+            const priority = eventPriority(event, activeDay)
+            const duration = shortDuration(event)
+            const startsOngoing = priority === 3 && index > 0 && eventPriority(agenda[index - 1], activeDay) < 3
             const { code, ink } = identity(event)
             return (
-              <article className="season-cal-event" key={event.key} style={{ '--season-cal-ink': ink } as CSSProperties}>
+              <article className="season-cal-event" key={event.key} data-urgent={priority === 0} style={{ '--season-cal-ink': ink } as CSSProperties}>
+                {startsOngoing && <h3 className="season-cal-group-label">Продолжаются в этот день</h3>}
                 <div className="season-cal-event-title">
                   <b className="season-cal-emblem" aria-hidden="true">{code}</b>
                   <div><h3>{event.title}</h3><p>{event.stage}</p></div>
                 </div>
-                <span className="season-cal-event-stage">{stageLabel(event, activeDay)}</span>
+                <span className="season-cal-event-stage">
+                  {stageLabel(event, activeDay)}
+                  {duration > 0 && <b className="season-cal-duration">{duration === 1 ? '1 день' : `${duration} дня`}</b>}
+                </span>
                 <p>{event.dateLabel || (shortDate.format(event.start) + (event.end !== event.start ? ' — ' + shortDate.format(event.end) : ''))}</p>
                 <div className="season-cal-event-links">
                   <button onClick={() => onOpen(event.id)}>Подробнее</button>

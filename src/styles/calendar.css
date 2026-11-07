@@ -62,7 +62,6 @@
   .season-cal-cell { padding: 3px; }
   .season-cal-search { width: 100%; }
 }
-.season-cal-return { color: #234d93; text-decoration: underline; font-size: 13px; margin-block: 6px; }
 
 /* The month view follows the approved grid and day-panel composition. */
 .product-app:has(.season-cal-page) .p-main:not(.p-onboarding) { background: #fff; }
@@ -132,4 +131,32 @@
 @media (min-width: 1151px) {
   .product-app:has(.season-cal-page) .p-sidebar nav button,
   .product-app:has(.season-cal-page) .p-sidebar-bottom button { font-size: clamp(16px, 1.32vw, 21px); gap: 12px; }
+}
+
+.season-cal-chip[data-short=true] {
+  border: 1px solid var(--season-cal-ink);
+  background: color-mix(in srgb, var(--season-cal-ink) 15%, white);
+}
+.season-cal-duration {
+  display: inline-block;
+  margin-inline-start: 3px;
+  color: inherit;
+  font-size: .9em;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.season-cal-event-stage .season-cal-duration {
+  background: var(--season-cal-ink);
+  color: #fff;
+  border-radius: 5px;
+  padding: 1px 5px;
+  margin-inline-start: 7px;
+}
+.season-cal-event[data-urgent=true] .season-cal-event-stage {
+  border-inline-start: 3px solid var(--season-cal-ink);
+}
+.season-cal-event .season-cal-group-label {
+  color: #565b62;
+  font-size: 13px;
+  margin: 0 0 14px;
 }
