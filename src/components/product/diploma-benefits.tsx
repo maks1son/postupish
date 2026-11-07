@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { DiplomaFields } from './diploma-fields'
+import { findListedOlympiad, type DiplomaFields } from './diploma-fields'
 
 const hse = 'https://spb.hse.ru/mirror/pubs/share/1120663893'
 const msu = 'https://cpk.msu.ru/files/2026/olymp_benefits.pdf'
@@ -43,28 +43,42 @@ function personalBenefit(diploma: DiplomaFields) {
   const title = titleKey(diploma.title)
   const result = normalize(diploma.result)
   const ranked = /^(победитель|призер|лауреат)$/.test(result)
+  if (title === 'национальная технологическая олимпиада' &&
+      /^(инфохимия|программная инженерия в (сфере )?финансовых технологиях)$/.test(normalize(diploma.profile))) {
+    const confirmed = /^(победитель|призер)$/.test(result) && normalize(diploma.kind) === 'диплом'
+      && ['10', '11'].includes(diploma.grade.trim()) && /^(2025|2024[/–-]2025)$/.test(diploma.year.trim())
+    return {
+      confirmed,
+      message: confirmed
+        ? 'ИТМО, приём 2026 года: +7 баллов за диплом НТО по этому профилю.'
+        : 'ИТМО учитывал диплом победителя или призёра по этому профилю, полученный в 2025 году в 10 или 11 классе.',
+      sources: [['Правила приёма ИТМО', 'https://abit.itmo.ru/page/66']],
+    }
+  }
   if (title === 'взлет') return {
+    confirmed: ranked && normalize(diploma.kind) === 'диплом' && /202[456]/.test(diploma.year),
     message: ranked && normalize(diploma.kind) === 'диплом'
       ? 'За областной диплом призёра: +5 баллов в Самарском университете и +5 баллов в СамГТУ по правилам 2026 года. Самарский университет учитывает документ в течение двух лет к концу приёма.'
       : 'В правилах указано достижение областного конкурса. Для грамоты окружного этапа начисление не подтверждено.',
     sources: [['Самарский университет', samaraRules], ['СамГТУ, п. 5.1', samgtuRules]],
   }
   if (title === 'шустрик') return {
+    confirmed: /^(победитель|призер)$/.test(result) && /202[56]/.test(diploma.year),
     message: ranked
       ? 'Самарский университет учитывал победу и призовое место по правилам 2026 года: +10 баллов, срок действия документа — два года к концу приёма.'
       : 'Правила Самарского университета за 2026 год дают +10 баллов за результат программы «Инношкольник». Сертификат обычного участника под это правило не подходит.',
     sources: [['Самарский университет', samaraRules]],
   }
   if (title === 'старт в инновации' || title === 'экспериментаторы и эрудиты') return {
+    confirmed: false,
     message: 'СамГТУ по правилам 2026 года начислял участникам конкурсов СамГТУ и ДНК СамГТУ +2 балла, призёрам +5. Проверь у приёмной комиссии, относится ли конкретный этап на твоём сертификате к этому пункту.',
     sources: [['СамГТУ, п. 5.2', samgtuRules]],
   }
   return null
 }
 
-export function DiplomaBenefits({ diploma }: { diploma: DiplomaFields }) {
+function matchDiploma(diploma: DiplomaFields) {
   const personal = personalBenefit(diploma)
-  const [year, setYear] = useState(personal ? 2026 : 2027)
   const covered = rules.filter(rule => titleKey(rule.title) === titleKey(diploma.title))
   const matching = covered.filter(rule => normalize(rule.profile) === normalize(diploma.profile) && rule.grades.includes(Number(diploma.grade)))
   const result = normalize(diploma.result)
@@ -72,8 +86,22 @@ export function DiplomaBenefits({ diploma }: { diploma: DiplomaFields }) {
   const season = diploma.year.trim().replace(/\s+/g, '').replace(/[-–—]/g, '/')
   const knownSeason = season === '2025/2026' || season === '2025/26'
 
+  return { personal, covered, matching, eligible, knownSeason }
+}
+
+export function hasDiplomaBenefit(diploma: DiplomaFields) {
+  const { personal, eligible, knownSeason, matching } = matchDiploma(diploma)
+  return personal ? personal.confirmed : eligible && knownSeason && matching.length > 0
+}
+
+export function DiplomaBenefits({ diploma }: { diploma: DiplomaFields }) {
+  const { personal, covered, matching, eligible, knownSeason } = matchDiploma(diploma)
+  const listed = findListedOlympiad(diploma.title)
+  const [year, setYear] = useState(personal || hasDiplomaBenefit(diploma) ? 2026 : 2027)
+
   return <details className="records-benefits">
     <summary>Льготы при поступлении</summary>
+    {listed && <p>Олимпиада найдена в перечне 2026/27. Для начисления проверяются правила конкретного вуза.</p>}
     <label>Год приёма<select value={year} onChange={event => setYear(Number(event.target.value))}>
       <option value={2027}>2027</option><option value={2026}>2026 · архив</option>
     </select></label>

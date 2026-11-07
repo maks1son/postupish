@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Award, Download, FileText, GripVertical, Pin, Plus, Trash2 } from 'lucide-react'
 import { diplomaFields, type DiplomaFields } from './diploma-fields'
-import { DiplomaBenefits } from './diploma-benefits'
+import { DiplomaBenefits, hasDiplomaBenefit } from './diploma-benefits'
 import '@/styles/records.css'
 
 type Achievement = { id: string; title: string; organizer: string; date: string; result: string; diploma?: DiplomaFields; scanHidden?: boolean; pinned?: boolean }
@@ -61,6 +61,7 @@ function validScan(file: File) {
 function ScanPreview({ file }: { file: StoredDocument }) {
   const host = useRef<HTMLDivElement>(null)
   const [url, setUrl] = useState('')
+  const [ratio, setRatio] = useState<number>()
   const [original, setOriginal] = useState('')
   useEffect(() => {
     let active = true
@@ -111,13 +112,15 @@ function ScanPreview({ file }: { file: StoredDocument }) {
       if (originalUrl) URL.revokeObjectURL(originalUrl)
     }
   }, [file])
-  return <div ref={host} className="records-preview">
+  return <div ref={host} className="records-preview" style={ratio ? { aspectRatio: ratio } : undefined}>
     {original && <a href={original} target="_blank" rel="noreferrer" aria-label="Открыть оригинал скана">
       {url && !/\.pdf$/i.test(file.name) || url && url !== original
-        ? <img src={url} alt="Скан документа" draggable={false} onError={() => setUrl('')} />
+        ? <img src={url} alt="Скан документа" draggable={false} onLoad={event => {
+          const image = event.currentTarget
+          if (image.naturalHeight) setRatio(image.naturalWidth / image.naturalHeight)
+        }} onError={() => setUrl('')} />
         : <>Открыть оригинал</>}
     </a>}
-    {original && !url && /\.pdf$/i.test(file.name) && <object data={original + '#page=1&view=Fit&toolbar=0&navpanes=0'} type="application/pdf" aria-label="Первая страница скана" />}
   </div>
 }
 
@@ -128,6 +131,7 @@ function achievementYear(item: Achievement) {
 }
 
 export default function RecordsPage({ portfolio }: { portfolio: boolean }) {
+  const [benefitsOnly, setBenefitsOnly] = useState(false)
   const [recentOnly, setRecentOnly] = useState(false)
   const [gradeFilter, setGradeFilter] = useState('')
   const [records, setRecords] = useState<Records | null>(null)
@@ -368,6 +372,7 @@ export default function RecordsPage({ portfolio }: { portfolio: boolean }) {
     const year = achievementYear(item)
     return (!recentOnly || (year !== null && year >= currentYear - 2 && year <= currentYear))
       && (!gradeFilter || item.diploma?.grade.trim() === gradeFilter)
+      && (!benefitsOnly || hasDiplomaBenefit({ ...blankDiploma, ...item.diploma, title: item.title, result: item.result }))
   })
   const pinnedCount = visibleAchievements.filter(item => item.pinned).length
   return (
@@ -456,7 +461,8 @@ export default function RecordsPage({ portfolio }: { portfolio: boolean }) {
           <option value="">Все классы</option>
           {['9', '10', '11'].map(grade => <option key={grade} value={grade}>{grade} класс</option>)}
         </select></label>
-        {(recentOnly || gradeFilter) && <button type="button" onClick={() => { setRecentOnly(false); setGradeFilter('') }}>Сбросить</button>}
+        <label className="records-benefit-filter"><input type="checkbox" checked={benefitsOnly} onChange={event => setBenefitsOnly(event.target.checked)} /> Есть льготы при поступлении · 2026</label>
+        {(recentOnly || gradeFilter || benefitsOnly) && <button type="button" onClick={() => { setRecentOnly(false); setGradeFilter(''); setBenefitsOnly(false) }}>Сбросить</button>}
       </div>}
       {portfolio && achievements.length > 0 && visibleAchievements.length === 0 && <p className="records-empty">По этим фильтрам наград нет.</p>}
       {portfolio && pinnedCount > 0 && <h2 className="records-group-title">Основные награды</h2>}

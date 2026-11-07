@@ -1,3 +1,5 @@
+import { rsoshEntries } from './rsosh-2026'
+
 export type DiplomaFields = {
   kind: string
   title: string
@@ -37,6 +39,25 @@ const names = [
   [/всероссийск[а-я]+\s+олимпиад[а-я]+\s+школьников/iu, 'Всероссийская олимпиада школьников'],
 ] as const
 
+const normalizeOlympiad = (value: string) => value.toLocaleLowerCase('ru').replace(/ё/g, 'е').replace(/[^а-яa-z0-9]+/g, ' ').trim()
+
+const catalogNames = rsoshEntries.map(entry => ({
+  ...entry,
+  fullName: normalizeOlympiad(entry.title),
+  aliases: [...entry.title.matchAll(/«([^»]+)»/g)].map(match => normalizeOlympiad(match[1])),
+}))
+
+export function findListedOlympiad(text: string) {
+  const normalized = normalizeOlympiad(text)
+  const quoted = [...text.matchAll(/[«"„]([^»"”]+)[»"”]/g)].map(match => normalizeOlympiad(match[1]))
+  const exact = catalogNames.filter(entry => entry.fullName === normalized || entry.aliases.includes(normalized))
+  if (exact.length === 1) return exact[0]
+  const full = catalogNames.filter(entry => entry.fullName.split(' ').length >= 3 && ` ${normalized} `.includes(` ${entry.fullName} `))
+  const candidates = catalogNames.filter(entry => entry.aliases.some(alias => quoted.includes(alias))
+    || (full.includes(entry) && !full.some(other => other !== entry && ` ${other.fullName} `.includes(` ${entry.fullName} `))))
+  return candidates.length === 1 ? candidates[0] : undefined
+}
+
 function single(values: string[]) {
   const unique = [...new Map(values.filter(Boolean).map(value => [value.toLocaleLowerCase('ru'), value])).values()]
   return unique.length === 1 ? unique[0] : ''
@@ -68,9 +89,9 @@ export function readDiplomaFields(text: string): DiplomaFields {
   const subject = inline.match(/по\s+(информатике(?:\s+[^а-я\d(]{0,4}\(программирование\))?|русскому языку|труду\s*\(технологии\)|программированию на языке Python)/iu)?.[1]
   const profile = (quotedProfile ?? labeledProfile ?? direction ?? plainProfile ?? category ?? subject ?? '').split(/\s+(?:[1-9]|1[01])(?:[-–]\s*й)?\s*класс|\s+20\d{2}/iu)[0].replace(/^[«"„\s]+|[»"”\s.;]+$/g, '')
   const specific = names.slice(0, -1).filter(([pattern]) => pattern.test(inline)).map(([, name]) => name)
-  const title = specific.length ? single(specific) : names.at(-1)?.[0].test(inline) ? 'Всероссийская олимпиада школьников' :
+  const title = specific.length ? single(specific) : findListedOlympiad(inline)?.title ?? (names.at(-1)?.[0].test(inline) ? 'Всероссийская олимпиада школьников' :
     inline.match(/(?:олимпиад[а-я]*|конкурс[а-я]*|викторин[а-я]*|проект[а-я]*|конференци[а-я]*|фестивал[а-я]*|квест[а-я]*|программ[а-я]*)\s+(?:школьников\s+)?[«"„]([^»"”]{2,110})[»"”]/iu)?.[1] ??
-    inline.match(/(?:олимпиад[а-я]*|конкурс[а-я]*|викторин[а-я]*|проект[а-я]*|конференци[а-я]*|фестивал[а-я]*|квест[а-я]*|программ[а-я]*)[^«»"„]{0,100}[«"„]([^»"”]{2,110})[»"”]/iu)?.[1] ?? ''
+    inline.match(/(?:олимпиад[а-я]*|конкурс[а-я]*|викторин[а-я]*|проект[а-я]*|конференци[а-я]*|фестивал[а-я]*|квест[а-я]*|программ[а-я]*)[^«»"„]{0,100}[«"„]([^»"”]{2,110})[»"”]/iu)?.[1] ?? '')
   const score = single([...inline.matchAll(/(?:набрав|с результатом)\s+(\d{1,4})\s+из\s+(\d{1,4})(?!\d)/giu)]
     .filter(([, points, total]) => Number(total) > 0 && Number(points) <= Number(total))
     .map(([, points, total]) => points + ' из ' + total + ' баллов'))

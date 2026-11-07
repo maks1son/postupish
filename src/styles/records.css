@@ -146,3 +146,8 @@
 .records-filters { display: flex; align-items: end; gap: 10px; flex-wrap: wrap; margin: 0 0 18px; }
 .records-filters label { display: grid; gap: 4px; font-size: 13px; }
 .records-filters :is(select, button) { min-height: 36px; padding: 5px 10px; background: #fff; border: 1px solid #e0e1da; border-radius: 8px; }
+
+.product-app .records-card .records-preview { background: transparent; }
+.product-app .records-card .records-preview > a { background: transparent; }
+.product-app .records-card .records-preview:has(object) > a { background: #fff; }
+.records-filters .records-benefit-filter { display: flex; min-height: 36px; align-items: center; gap: 7px; }
