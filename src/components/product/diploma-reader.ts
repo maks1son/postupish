@@ -1,0 +1,99 @@
+import { readDiplomaFields } from './diploma-fields'
+
+const maxPages = 8
+const maxPixels = 5_000_000
+
+export async function inspectDiploma(file: File, progress: (message: string) => void, signal: AbortSignal) {
+  let worker: Awaited<ReturnType<typeof import('tesseract.js').createWorker>> | undefined
+  const pages: string[] = []
+  let totalPages = 1
+  const terminate = () => { void worker?.terminate() }
+  signal.addEventListener('abort', terminate, { once: true })
+  async function recognize(image: HTMLCanvasElement) {
+    signal.throwIfAborted()
+    if (!worker) {
+      progress('Загружаем распознавание текста…')
+      const [{ createWorker }, { default: workerPath }, { default: corePath }] = await Promise.all([
+        import('tesseract.js'),
+        import('tesseract.js/dist/worker.min.js?url'),
+        import('tesseract.js-core/tesseract-core-lstm.wasm.js?url'),
+      ])
+      signal.throwIfAborted()
+      worker = await createWorker('rus', 1, {
+        workerPath,
+        corePath,
+        langPath: new URL(import.meta.env.BASE_URL + 'ocr/', location.origin).href,
+        workerBlobURL: false,
+        logger: message => {
+          if (!signal.aborted && message.status === 'recognizing text') progress(`Распознаём страницу ${pages.length + 1} · ${Math.round(message.progress * 100)}%`)
+        },
+        errorHandler: () => { /* The caller displays a recoverable message. */ },
+      })
+      signal.throwIfAborted()
+    }
+    return (await worker.recognize(image)).data.text
+  }
+
+  try {
+    if (/\.pdf$/i.test(file.name)) {
+      const [pdf, { default: pdfWorker }] = await Promise.all([
+        import('pdfjs-dist'),
+        import('pdfjs-dist/build/pdf.worker.min.mjs?url'),
+      ])
+      pdf.GlobalWorkerOptions.workerSrc = pdfWorker
+      const loading = pdf.getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false, enableXfa: false })
+      try {
+        const document = await loading.promise
+        totalPages = document.numPages
+        for (let number = 1; number <= Math.min(totalPages, maxPages); number++) {
+          signal.throwIfAborted()
+          progress(`Читаем страницу ${number} из ${Math.min(totalPages, maxPages)}…`)
+          const page = await document.getPage(number)
+          const content = await page.getTextContent()
+          const text = content.items.map(item => 'str' in item ? item.str + (item.hasEOL ? '\n' : ' ') : '').join('').trim()
+          if ((text.match(/[а-яё]/giu)?.length ?? 0) >= 40) {
+            pages.push(text)
+          } else {
+            const base = page.getViewport({ scale: 1 })
+            const viewport = page.getViewport({ scale: Math.min(2.5, Math.sqrt(maxPixels / (base.width * base.height))) })
+            const canvas = window.document.createElement('canvas')
+            canvas.width = Math.ceil(viewport.width)
+            canvas.height = Math.ceil(viewport.height)
+            try {
+              await page.render({ canvas, viewport }).promise
+              pages.push(await recognize(canvas) || text)
+            } finally {
+              canvas.width = canvas.height = 0
+            }
+          }
+          page.cleanup()
+        }
+      } finally {
+        await loading.destroy()
+      }
+    } else {
+      const bitmap = await createImageBitmap(file)
+      const canvas = document.createElement('canvas')
+      try {
+        const scale = Math.min(1, Math.sqrt(maxPixels / (bitmap.width * bitmap.height)))
+        canvas.width = Math.max(1, Math.round(bitmap.width * scale))
+        canvas.height = Math.max(1, Math.round(bitmap.height * scale))
+        const ctx = canvas.getContext('2d')
+        if (!ctx) throw new Error('Canvas unavailable')
+        ctx.fillStyle = '#fff'
+        ctx.fillRect(0, 0, canvas.width, canvas.height)
+        ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
+        pages.push(await recognize(canvas))
+      } finally {
+        bitmap.close()
+        canvas.width = canvas.height = 0
+      }
+    }
+    signal.throwIfAborted()
+    const text = pages.join('\n\n').trim()
+    return { fields: readDiplomaFields(text), text, limited: totalPages > maxPages }
+  } finally {
+    signal.removeEventListener('abort', terminate)
+    await worker?.terminate()
+  }
+}

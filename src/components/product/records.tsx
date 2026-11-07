@@ -1,8 +1,10 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Award, Download, FileText, Plus, Trash2 } from 'lucide-react'
+import { diplomaFields, type DiplomaFields } from './diploma-fields'
+import { DiplomaBenefits } from './diploma-benefits'
 import '@/styles/records.css'
 
-type Achievement = { id: string; title: string; organizer: string; date: string; result: string }
+type Achievement = { id: string; title: string; organizer: string; date: string; result: string; diploma?: DiplomaFields }
 type StoredDocument = { id: string; name: string; file: File; achievementId: string }
 type Records = { achievements: Achievement[]; documents: StoredDocument[] }
 const empty: Records = { achievements: [], documents: [] }
@@ -48,14 +50,100 @@ async function accessRecords(change?: (records: Records) => Records): Promise<Re
 const dateFormat = new Intl.DateTimeFormat('ru', { dateStyle: 'medium', timeZone: 'UTC' })
 const sizeFormat = new Intl.NumberFormat('ru', { maximumFractionDigits: 1 })
 const maxFileSize = 10 * 1024 * 1024
+const supportedFormats = '.pdf,.png,.jpg,.jpeg,.webp'
+const fileHelp = 'PDF, PNG, JPG или WebP до 10 МБ'
+const blankDiploma: DiplomaFields = { kind: '', title: '', profile: '', year: '', grade: '', degree: '', result: '' }
 
-export default function RecordsPage({ portfolio, onSwitch }: { portfolio: boolean; onSwitch: () => void }) {
+function validScan(file: File) {
+  return file.size > 0 && file.size <= maxFileSize && /\.(pdf|png|jpe?g|webp)$/i.test(file.name)
+}
+
+export default function RecordsPage({ portfolio }: { portfolio: boolean }) {
   const [records, setRecords] = useState<Records | null>(null)
   const [editing, setEditing] = useState<Achievement | null>(null)
   const [formOpen, setFormOpen] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
+  const [draft, setDraft] = useState<DiplomaFields>(blankDiploma)
+  const [scan, setScan] = useState<File | null>(null)
+  const [reading, setReading] = useState(false)
+  const [scanStatus, setScanStatus] = useState('')
+  const [recognizedText, setRecognizedText] = useState('')
+  const scanJob = useRef<AbortController | null>(null)
+
+  useEffect(() => () => { scanJob.current?.abort() }, [])
+
+  function openForm(item: Achievement | null = null) {
+    setEditing(item)
+    setDraft(item ? { ...blankDiploma, ...item.diploma, title: item.title, result: item.result } : blankDiploma)
+    setScan(null)
+    setScanStatus('')
+    setRecognizedText('')
+    setError('')
+    setFormOpen(true)
+  }
+
+  function stopReading() {
+    scanJob.current?.abort()
+    scanJob.current = null
+    setReading(false)
+  }
+
+  function closeForm() {
+    stopReading()
+    setScan(null)
+    setRecognizedText('')
+    setFormOpen(false)
+    setEditing(null)
+    setError('')
+  }
+
+  async function selectScan(file: File | undefined) {
+    scanJob.current?.abort()
+    setScan(null)
+    setRecognizedText('')
+    setScanStatus('')
+    setReading(false)
+    setError('')
+    if (!file) return
+    if (!validScan(file)) {
+      setError('Выбери ' + fileHelp + '.')
+      return
+    }
+    const job = new AbortController()
+    scanJob.current = job
+    setScan(file)
+    setReading(true)
+    setScanStatus('Готовим файл к распознаванию…')
+    const timeout = window.setTimeout(() => {
+      if (job.signal.aborted) return
+      stopReading()
+      setScanStatus('Распознавание заняло слишком много времени. Заполни поля вручную, файл можно сохранить.')
+    }, 90_000)
+    try {
+      const { inspectDiploma } = await import('./diploma-reader')
+      const result = await inspectDiploma(file, message => { if (!job.signal.aborted) setScanStatus(message) }, job.signal)
+      if (job.signal.aborted) return
+      setDraft(current => {
+        const next = { ...current }
+        for (const { key } of diplomaFields) {
+          if (!next[key] && result.fields[key]) next[key] = result.fields[key]
+        }
+        return next
+      })
+      setRecognizedText(result.text)
+      const found = Object.values(result.fields).some(Boolean)
+      setScanStatus((found ? 'Проверь заполненные поля по оригиналу. Пустые поля можно заполнить вручную.'
+        : 'Не удалось извлечь поля. Заполни их вручную, файл можно сохранить.') +
+        (result.limited ? ' Проверены первые 8 страниц.' : ''))
+    } catch {
+      if (!job.signal.aborted) setScanStatus('Не удалось прочитать файл. Проверь его и заполни поля вручную.')
+    } finally {
+      window.clearTimeout(timeout)
+      if (!job.signal.aborted) { setReading(false); scanJob.current = null }
+    }
+  }
 
   useEffect(() => {
     let active = true
@@ -73,8 +161,7 @@ export default function RecordsPage({ portfolio, onSwitch }: { portfolio: boolea
     setNotice('')
     try {
       setRecords(await accessRecords(change))
-      setFormOpen(false)
-      setEditing(null)
+      closeForm()
       setNotice(message)
     } catch {
       setError('Не удалось сохранить изменения. Проверь свободное место и повтори попытку.')
@@ -85,7 +172,7 @@ export default function RecordsPage({ portfolio, onSwitch }: { portfolio: boolea
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (busy) return
+    if (busy || reading) return
     const fields = new FormData(event.currentTarget)
     const field = (name: string) => String(fields.get(name) ?? '').trim()
     if (portfolio) {
@@ -93,24 +180,33 @@ export default function RecordsPage({ portfolio, onSwitch }: { portfolio: boolea
         setError('Заполни название и результат.')
         return
       }
+      if (!editing && !scan) {
+        setError('Прикрепи скан диплома, грамоты или сертификата.')
+        return
+      }
+      const diploma = { ...draft, title: field('title'), result: field('result') }
+      for (const { key } of diplomaFields) diploma[key] = diploma[key].trim()
       const achievement = {
         id: editing?.id ?? crypto.randomUUID(),
         title: field('title'),
         organizer: field('organizer'),
         date: field('date'),
         result: field('result'),
+        diploma,
       }
+      const attachment = scan ? { id: crypto.randomUUID(), name: scan.name, file: scan, achievementId: achievement.id } : null
       void save(current => ({
         ...current,
         achievements: editing
           ? current.achievements.map(item => item.id === achievement.id ? achievement : item)
           : [achievement, ...current.achievements],
+        documents: attachment ? [attachment, ...current.documents] : current.documents,
       }), 'Достижение сохранено.')
       return
     }
 
     const file = fields.get('file')
-    if (!(file instanceof File) || !file.size || file.size > maxFileSize || !/\.(pdf|png|jpe?g|webp)$/i.test(file.name)) {
+    if (!(file instanceof File) || !validScan(file)) {
       setError('Выбери PDF, PNG, JPG или WebP размером до 10 МБ.')
       return
     }
@@ -139,8 +235,8 @@ export default function RecordsPage({ portfolio, onSwitch }: { portfolio: boolea
           <h1>{portfolio ? 'Портфолио' : 'Документы'}</h1>
           <p>{portfolio ? 'Олимпиады, проекты и другие достижения' : 'Дипломы, сертификаты и подтверждения'}</p>
         </div>
-        <button className="records-primary" disabled={!records || busy} onClick={() => { setEditing(null); setFormOpen(true) }}>
-          <Plus size={18} /> {portfolio ? 'Добавить достижение' : 'Добавить документ'}
+        <button className="records-primary" disabled={!records || busy} onClick={() => openForm()}>
+          <Plus size={18} /> {portfolio ? 'Добавить скан' : 'Добавить документ'}
         </button>
       </header>
 
@@ -151,12 +247,28 @@ export default function RecordsPage({ portfolio, onSwitch }: { portfolio: boolea
       {formOpen && <form className="records-form" key={editing?.id ?? 'new'} onSubmit={submit}>
         <h2>{editing ? 'Редактировать достижение' : portfolio ? 'Новое достижение' : 'Новый документ'}</h2>
         {portfolio ? <>
-          <label>Название<input name="title" required maxLength={140} defaultValue={editing?.title} /></label>
-          <label>Результат<input name="result" required maxLength={100} placeholder="Например, призёр или участник" defaultValue={editing?.result} /></label>
+          <label className="records-scan">Скан диплома, грамоты или сертификата
+            <input type="file" accept={supportedFormats} disabled={busy || reading} onChange={event => void selectScan(event.target.files?.[0])} />
+            <small>{fileHelp}. Распознавание выполняется в этом браузере.</small>
+          </label>
+          {scanStatus && <div className="records-scan-status">
+            <p role="status">{scanStatus}</p>
+            {reading && <button type="button" onClick={() => {
+              stopReading()
+              setScanStatus('Распознавание остановлено. Заполни поля вручную.')
+            }}>Заполнить вручную</button>}
+          </div>}
+          {recognizedText && <details className="records-scan-text"><summary>Распознанный текст</summary><pre>{recognizedText}</pre></details>}
+          {diplomaFields.map(({ key, label, placeholder }) => <label key={key}>{label}
+            <input name={key} value={draft[key]} required={key === 'title' || key === 'result'}
+              inputMode={key === 'grade' ? 'numeric' : undefined}
+              maxLength={key === 'title' ? 140 : 100} placeholder={placeholder}
+              onChange={event => setDraft(current => ({ ...current, [key]: event.target.value }))} />
+          </label>)}
           <label>Организатор<input name="organizer" maxLength={100} defaultValue={editing?.organizer} /></label>
-          <label>Дата<input type="date" name="date" defaultValue={editing?.date} /></label>
+          <label>Дата выдачи<input type="date" name="date" defaultValue={editing?.date} /></label>
         </> : <>
-          <label>Файл<input type="file" name="file" accept=".pdf,.png,.jpg,.jpeg,.webp" required /><small>PDF, PNG, JPG или WebP до 10 МБ</small></label>
+          <label>Файл<input type="file" name="file" accept={supportedFormats} required /><small>{fileHelp}</small></label>
           <label>Название<input name="title" maxLength={140} placeholder="По умолчанию — имя файла" /></label>
           <label>Достижение<select name="achievement">
             <option value="">Без привязки</option>
@@ -164,16 +276,16 @@ export default function RecordsPage({ portfolio, onSwitch }: { portfolio: boolea
           </select></label>
         </>}
         <div className="records-actions">
-          <button className="records-primary" disabled={busy}>Сохранить</button>
-          <button type="button" disabled={busy} onClick={() => { setFormOpen(false); setError('') }}>Отмена</button>
+          <button className="records-primary" disabled={busy || reading}>Сохранить</button>
+          <button type="button" disabled={busy} onClick={closeForm}>Отмена</button>
         </div>
       </form>}
 
       {records && count === 0 && !formOpen && <div className="records-empty">
         <span className="records-icon"><Icon size={28} /></span>
         <h2>{portfolio ? 'Первое достижение' : 'Первый документ'}</h2>
-        <p>{portfolio ? 'Добавь результат олимпиады, конкурса или проекта. Диплом можно прикрепить через «Документы».' : 'Загрузи диплом или сертификат. Его можно связать с достижением в портфолио.'}</p>
-        <button className="records-primary" onClick={() => setFormOpen(true)}><Plus size={17} /> Добавить</button>
+        <p>{portfolio ? 'Загрузи скан диплома или грамоты. Мы попробуем заполнить карточку по тексту документа.' : 'Загрузи диплом или сертификат. Его можно связать с достижением в портфолио.'}</p>
+        <button className="records-primary" onClick={() => openForm()}><Plus size={17} /> Добавить</button>
       </div>}
 
       <div className={portfolio ? 'records-grid' : 'records-list'}>
@@ -184,8 +296,15 @@ export default function RecordsPage({ portfolio, onSwitch }: { portfolio: boolea
             <h2>{item.title}</h2>
             <p>{[item.organizer, item.date && dateFormat.format(new Date(item.date))].filter(Boolean).join(' · ')}</p>
             {files.map(file => <button className="records-download" key={file.id} onClick={() => download(file)}><Download size={16} /> {file.name}</button>)}
+            {item.diploma && <>
+              <dl className="records-diploma-meta">
+                {diplomaFields.filter(({ key }) => key !== 'title' && key !== 'result' && item.diploma?.[key]).map(({ key, label }) =>
+                  <div key={key}><dt>{label}</dt><dd>{item.diploma?.[key]}</dd></div>)}
+              </dl>
+            </>}
+            <DiplomaBenefits diploma={item.diploma ?? { ...blankDiploma, title: item.title, result: item.result }} />
             <div className="records-actions">
-              <button disabled={busy} onClick={() => { setEditing(item); setFormOpen(true) }}>Изменить</button>
+              <button disabled={busy} onClick={() => openForm(item)}>Изменить</button>
               <button disabled={busy} aria-label={'Удалить ' + item.title} onClick={() => {
                 if (window.confirm('Удалить достижение? Прикреплённые файлы останутся в документах.')) void save(current => ({
                   achievements: current.achievements.filter(record => record.id !== item.id),
@@ -219,7 +338,6 @@ export default function RecordsPage({ portfolio, onSwitch }: { portfolio: boolea
           </article>
         ))}
       </div>
-      <button className="records-switch" onClick={onSwitch}>{portfolio ? 'Перейти к документам' : 'Перейти в портфолио'} <span aria-hidden="true">↗</span></button>
     </section>
   )
 }

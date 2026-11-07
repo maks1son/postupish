@@ -26,10 +26,9 @@
 .records-file { padding: 16px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 12px; }
 .records-file label { margin-top: 10px; max-width: 28rem; }
 .records-actions { display: flex; flex-wrap: wrap; gap: 7px; }
-.records-actions button:not(.records-primary), .records-download, .records-switch { display: inline-flex; align-items: center; gap: 6px; padding: 8px 10px; border-radius: 9px; background: #f0f1eb; font-size: 13px; text-align: left; overflow-wrap: anywhere; }
+.records-actions button:not(.records-primary), .records-download { display: inline-flex; align-items: center; gap: 6px; padding: 8px 10px; border-radius: 9px; background: #f0f1eb; font-size: 13px; text-align: left; overflow-wrap: anywhere; }
 .records-download { max-width: 100%; }
 .records-download svg { flex: none; }
-.records-switch { margin-top: 20px; }
 .records-error, .records-notice { margin-bottom: 12px; font-size: 14px; }
 .records-error { color: #a52c23; }
 .records-notice { color: #395442; }
@@ -49,3 +48,20 @@
 .profile-interests button { display: inline-flex; align-items: center; gap: 6px; padding: 9px 13px; border: 1px solid #d6d9d1; border-radius: 24px; font-size: 15px; }
 .profile-interests button[aria-pressed=true] { color: #a72f23; border-color: #b63f32; background: #fff; }
 .profile-form .records-actions { align-items: center; }
+
+.records-form :is(.records-scan, .records-scan-status, .records-scan-text) { grid-column: 1 / -1; }
+.records-scan { padding: 14px; border: 1px dashed #a5aaa0; border-radius: 12px; background: #f7f8f4; }
+.records-scan-status { color: #3e4b38; font-size: 14px; }
+.records-scan-text pre { max-height: 180px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; margin-top: 8px; }
+.records-diploma-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(105px, 100%), 1fr)); gap: 8px; margin: 10px 0; }
+.records-diploma-meta div { padding: 7px 9px; background: #f2f4ef; border-radius: 8px; min-width: 0; }
+.records-diploma-meta dt { font-size: 11px; color: #555a50; }
+.records-diploma-meta dd { font-size: 13px; font-weight: 650; overflow-wrap: anywhere; }
+.records-benefits { margin: 8px 0 14px; padding: 11px; border: 1px solid #dce0d7; border-radius: 10px; }
+.records-benefits summary, .records-scan-text summary { cursor: pointer; font-weight: 650; }
+.records-benefits label, .records-benefits > p, .records-benefits small { margin-top: 8px; }
+.records-benefits small { display: block; color: #555a50; }
+.records-benefit { padding-top: 10px; margin-top: 10px; border-top: 1px solid #dce0d7; font-size: 14px; }
+.records-benefits a { display: inline-block; color: #234e84; text-decoration: underline; font-size: 13px; }
+.records-source-links { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 8px; }
+.records-scan-status button { text-decoration: underline; margin-top: 4px; }
