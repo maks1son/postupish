@@ -83,7 +83,7 @@ export function DiplomaBenefits({ diploma }: { diploma: DiplomaFields }) {
         <div className="records-source-links">{personal.sources.map(([label, url]) =>
           <a href={url} key={url} target="_blank" rel="noreferrer">{label} ↗</a>)}</div>
       </div>
-      : !covered.length ? <p>Для этой олимпиады или конкурса в базе нет проверенных правил.</p>
+      : !covered.length ? <p>Подтверждённая льгота по этому документу пока не найдена в правилах вузов.</p>
       : !eligible ? <p>В найденных правилах нужен диплом победителя или призёра. Проверь вид документа и результат.</p>
       : !diploma.profile || !diploma.grade || !diploma.year ? <p>Укажи профиль, класс и учебный год с диплома для сопоставления.</p>
       : !knownSeason ? <p>Автоматическое сопоставление здесь проверено для дипломов сезона 2025/2026. Для другого сезона проверь условия приёмной комиссии.</p>

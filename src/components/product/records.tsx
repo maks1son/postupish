@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { Award, Download, FileText, GripVertical, Plus, Trash2 } from 'lucide-react'
+import { Award, Download, FileText, GripVertical, Pin, Plus, Trash2 } from 'lucide-react'
 import { diplomaFields, type DiplomaFields } from './diploma-fields'
 import { DiplomaBenefits } from './diploma-benefits'
 import '@/styles/records.css'
 
-type Achievement = { id: string; title: string; organizer: string; date: string; result: string; diploma?: DiplomaFields; scanHidden?: boolean }
+type Achievement = { id: string; title: string; organizer: string; date: string; result: string; diploma?: DiplomaFields; scanHidden?: boolean; pinned?: boolean }
 type StoredDocument = { id: string; name: string; file: File; achievementId: string }
 type Records = { achievements: Achievement[]; documents: StoredDocument[] }
 const empty: Records = { achievements: [], documents: [] }
@@ -280,6 +280,7 @@ export default function RecordsPage({ portfolio }: { portfolio: boolean }) {
       const start = achievements.findIndex(item => item.id === from)
       const end = achievements.findIndex(item => item.id === to)
       if (start < 0 || end < 0) return current
+      if (!!achievements[start].pinned !== !!achievements[end].pinned) return current
       const [item] = achievements.splice(start, 1)
       achievements.splice(end, 0, item)
       return { ...current, achievements }
@@ -305,6 +306,7 @@ export default function RecordsPage({ portfolio }: { portfolio: boolean }) {
       const achievement = {
         id: editing?.id ?? crypto.randomUUID(),
         scanHidden: editing?.scanHidden,
+        pinned: editing?.pinned,
         title: field('title'),
         organizer: field('organizer'),
         date: field('date'),
@@ -352,6 +354,8 @@ export default function RecordsPage({ portfolio }: { portfolio: boolean }) {
 
   const count = portfolio ? records?.achievements.length : records?.documents.length
   const Icon = portfolio ? Award : FileText
+  const achievements = records?.achievements ?? []
+  const pinnedCount = achievements.filter(item => item.pinned).length
   return (
     <section className="records-page">
       <header className="records-heading">
@@ -429,9 +433,15 @@ export default function RecordsPage({ portfolio }: { portfolio: boolean }) {
         </div>
       </dialog>}
 
-      <div className={portfolio ? 'records-grid' : 'records-list'}>
-        {portfolio ? records?.achievements.map(item => {
-          const files = records.documents.filter(file => file.achievementId === item.id)
+      {portfolio && pinnedCount > 0 && <h2 className="records-group-title">Основные награды</h2>}
+      {portfolio ? [true, false].map(pinned => {
+        const group = achievements.filter(item => !!item.pinned === pinned)
+        if (!group.length) return null
+        return <div key={String(pinned)}>
+          {!pinned && pinnedCount > 0 && <h2 className="records-group-title">Все остальные награды</h2>}
+          <div className="records-grid" data-dense={!pinned && group.length >= 12 || undefined}>
+          {group.map(item => {
+          const files = (records?.documents ?? []).filter(file => file.achievementId === item.id)
           return <article className="records-card" key={item.id} data-achievement={item.id}
             data-dragging={drag?.from === item.id || undefined} data-drop-target={drag?.to === item.id && drag.from !== item.id || undefined}>
             <button type="button" className="records-grip" disabled={busy}
@@ -439,8 +449,8 @@ export default function RecordsPage({ portfolio }: { portfolio: boolean }) {
               onKeyDown={event => {
                 if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return
                 event.preventDefault()
-                const index = records.achievements.indexOf(item)
-                const target = records.achievements[index + (event.key === 'ArrowUp' ? -1 : 1)]
+                const index = group.indexOf(item)
+                const target = group[index + (event.key === 'ArrowUp' ? -1 : 1)]
                 if (target) moveAchievement(item.id, target.id)
               }}
               onPointerDown={event => {
@@ -474,6 +484,11 @@ export default function RecordsPage({ portfolio }: { portfolio: boolean }) {
             </dl>}
             <DiplomaBenefits diploma={item.diploma ?? { ...blankDiploma, title: item.title, result: item.result }} />
             <div className="records-actions">
+              <button disabled={busy} aria-pressed={!!item.pinned} onClick={() => void save(current => ({
+                ...current, achievements: current.achievements.map(record => record.id === item.id ? { ...record, pinned: !record.pinned } : record),
+              }), item.pinned ? 'Награда откреплена.' : 'Награда закреплена.')}>
+                <Pin size={14} /> {item.pinned ? 'Открепить' : 'Закрепить'}
+              </button>
               {files.length > 0 && <button disabled={busy} aria-pressed={!!item.scanHidden} onClick={() => void save(current => ({
                 ...current, achievements: current.achievements.map(record => record.id === item.id ? { ...record, scanHidden: !record.scanHidden } : record),
               }), item.scanHidden ? 'Скан показан.' : 'Скан скрыт.')}>{item.scanHidden ? 'Показать скан' : 'Скрыть скан'}</button>}
@@ -484,7 +499,10 @@ export default function RecordsPage({ portfolio }: { portfolio: boolean }) {
               }}><Trash2 size={17} /></button>
             </div>
           </article>
-        }) : records?.documents.map(file => (
+          })}
+          </div>
+        </div>
+      }) : <div className="records-list">{records?.documents.map(file => (
           <article className="records-file" key={file.id}>
             <span className="records-icon"><FileText size={22} /></span>
             <div>
@@ -512,8 +530,7 @@ export default function RecordsPage({ portfolio }: { portfolio: boolean }) {
               }}><Trash2 size={18} /></button>
             </div>
           </article>
-        ))}
-      </div>
+        ))}</div>}
     </section>
   )
 }
