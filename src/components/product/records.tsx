@@ -117,7 +117,7 @@ function ScanPreview({ file }: { file: StoredDocument }) {
         ? <img src={url} alt="Скан документа" draggable={false} onError={() => setUrl('')} />
         : <>Открыть оригинал</>}
     </a>}
-    {original && !url && /\.pdf$/i.test(file.name) && <object data={original + '#page=1&toolbar=0&navpanes=0'} type="application/pdf" aria-label="Первая страница скана" />}
+    {original && !url && /\.pdf$/i.test(file.name) && <object data={original + '#page=1&view=Fit&toolbar=0&navpanes=0'} type="application/pdf" aria-label="Первая страница скана" />}
   </div>
 }
 
@@ -442,6 +442,7 @@ export default function RecordsPage({ portfolio }: { portfolio: boolean }) {
           <div className="records-grid" data-dense={!pinned && group.length >= 12 || undefined}>
           {group.map(item => {
           const files = (records?.documents ?? []).filter(file => file.achievementId === item.id)
+          const diploma = { ...blankDiploma, ...item.diploma, title: item.title, result: item.result }
           return <article className="records-card" key={item.id} data-achievement={item.id}
             data-dragging={drag?.from === item.id || undefined} data-drop-target={drag?.to === item.id && drag.from !== item.id || undefined}>
             <button type="button" className="records-grip" disabled={busy}
@@ -482,7 +483,7 @@ export default function RecordsPage({ portfolio }: { portfolio: boolean }) {
               {diplomaFields.filter(({ key }) => !['title', 'result', 'degree'].includes(key) && item.diploma?.[key]).map(({ key, label }) =>
                 <div key={key} data-field={key}><dt>{label}</dt><dd title={item.diploma?.[key]}>{item.diploma?.[key]}</dd></div>)}
             </dl>}
-            <DiplomaBenefits diploma={item.diploma ?? { ...blankDiploma, title: item.title, result: item.result }} />
+            <DiplomaBenefits diploma={diploma} />
             <div className="records-actions">
               <button disabled={busy} aria-pressed={!!item.pinned} onClick={() => void save(current => ({
                 ...current, achievements: current.achievements.map(record => record.id === item.id ? { ...record, pinned: !record.pinned } : record),
