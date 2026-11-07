@@ -151,3 +151,80 @@
 .product-app .records-card .records-preview > a { background: transparent; }
 .product-app .records-card .records-preview:has(object) > a { background: #fff; }
 .records-filters .records-benefit-filter { display: flex; min-height: 36px; align-items: center; gap: 7px; }
+.product-app .records-grid .records-card {
+  --award-accent: #274cc4;
+  --award-wash: #edf2ff;
+  --award-edge: #d8e1fa;
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+  gap: 9px;
+  padding: 12px;
+  border: 1px solid var(--award-edge);
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 4px 14px #2530440b;
+}
+.product-app .records-grid .records-card:nth-child(3n + 2) {
+  --award-accent: #087566;
+  --award-wash: #e9f6f0;
+  --award-edge: #cce8dc;
+}
+.product-app .records-grid .records-card:nth-child(3n) {
+  --award-accent: #9b3959;
+  --award-wash: #fff2e5;
+  --award-edge: #f0d9bd;
+}
+.product-app .records-grid .records-card .records-preview {
+  box-sizing: border-box;
+  isolation: isolate;
+  border-radius: 14px;
+  background: var(--award-wash);
+  border: 1px solid var(--award-edge);
+}
+.product-app .records-grid .records-card .records-preview::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  background: var(--award-accent);
+}
+.product-app .records-grid .records-card .records-preview > a > img {
+  inset: 9px;
+  width: calc(100% - 18px);
+  height: calc(100% - 18px);
+  filter: drop-shadow(0 2px 3px #18223426);
+}
+.product-app .records-grid .records-card .records-grip {
+  z-index: 2;
+  top: 17px;
+  right: 17px;
+  background: #fff;
+  color: var(--award-accent);
+}
+.product-app .records-grid .records-card .records-card-title {
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 5px;
+  padding: 3px 3px 0;
+}
+.product-app .records-grid .records-card-title h2 { font-size: clamp(17px, 1.35vw, 22px); }
+.product-app .records-grid .records-card-title .records-result {
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: var(--award-wash);
+  color: var(--award-accent);
+  font-weight: 700;
+}
+.product-app .records-grid .records-card > p:empty { display: none; }
+.product-app .records-grid .records-card .records-diploma-meta { padding-inline: 3px; }
+.product-app .records-grid .records-card .records-benefits {
+  border-color: var(--award-edge);
+  border-radius: 10px;
+  background: var(--award-wash);
+  color: var(--award-accent);
+}
+.product-app .records-grid .records-card .records-actions {
+  padding-top: 7px;
+  border-top: 1px solid var(--award-edge);
+}
