@@ -62,6 +62,12 @@ export default function RecordsPage({ portfolio }: { portfolio: boolean }) {
   const [records, setRecords] = useState<Records | null>(null)
   const [editing, setEditing] = useState<Achievement | null>(null)
   const [formOpen, setFormOpen] = useState(false)
+  const [portfolioSource, setPortfolioSource] = useState<StoredDocument | null>(null)
+  const diplomaForm = portfolio || portfolioSource !== null
+  const formHeading = useRef<HTMLHeadingElement>(null)
+  useEffect(() => {
+    if (portfolioSource) formHeading.current?.focus()
+  }, [portfolioSource])
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
@@ -76,6 +82,7 @@ export default function RecordsPage({ portfolio }: { portfolio: boolean }) {
 
   function openForm(item: Achievement | null = null) {
     setEditing(item)
+    setPortfolioSource(null)
     setDraft(item ? { ...blankDiploma, ...item.diploma, title: item.title, result: item.result } : blankDiploma)
     setScan(null)
     setScanStatus('')
@@ -95,6 +102,7 @@ export default function RecordsPage({ portfolio }: { portfolio: boolean }) {
     setScan(null)
     setRecognizedText('')
     setFormOpen(false)
+    setPortfolioSource(null)
     setEditing(null)
     setError('')
   }
@@ -175,7 +183,7 @@ export default function RecordsPage({ portfolio }: { portfolio: boolean }) {
     if (busy || reading) return
     const fields = new FormData(event.currentTarget)
     const field = (name: string) => String(fields.get(name) ?? '').trim()
-    if (portfolio) {
+    if (diplomaForm) {
       if (!field('title') || !field('result')) {
         setError('Заполни название и результат.')
         return
@@ -194,14 +202,21 @@ export default function RecordsPage({ portfolio }: { portfolio: boolean }) {
         result: field('result'),
         diploma,
       }
-      const attachment = scan ? { id: crypto.randomUUID(), name: scan.name, file: scan, achievementId: achievement.id } : null
-      void save(current => ({
-        ...current,
-        achievements: editing
-          ? current.achievements.map(item => item.id === achievement.id ? achievement : item)
-          : [achievement, ...current.achievements],
-        documents: attachment ? [attachment, ...current.documents] : current.documents,
-      }), 'Достижение сохранено.')
+      const attachment = scan && !portfolioSource ? { id: crypto.randomUUID(), name: scan.name, file: scan, achievementId: achievement.id } : null
+      void save(current => {
+        if (portfolioSource && !current.documents.some(file => file.id === portfolioSource.id && !file.achievementId)) {
+          throw new Error('Document has already been linked or removed')
+        }
+        return {
+          ...current,
+          achievements: editing
+            ? current.achievements.map(item => item.id === achievement.id ? achievement : item)
+            : [achievement, ...current.achievements],
+          documents: portfolioSource
+            ? current.documents.map(file => file.id === portfolioSource.id ? { ...file, achievementId: achievement.id } : file)
+            : attachment ? [attachment, ...current.documents] : current.documents,
+        }
+      }, 'Достижение сохранено.')
       return
     }
 
@@ -233,7 +248,7 @@ export default function RecordsPage({ portfolio }: { portfolio: boolean }) {
       <header className="records-heading">
         <div>
           <h1>{portfolio ? 'Портфолио' : 'Документы'}</h1>
-          <p>{portfolio ? 'Олимпиады, проекты и другие достижения' : 'Дипломы, сертификаты и подтверждения'}</p>
+          <p>{portfolio ? 'Олимпиады, проекты и другие достижения' : 'Храни документы под рукой, чтобы быстрее заполнять заявки.'}</p>
         </div>
         <button className="records-primary" disabled={!records || busy} onClick={() => openForm()}>
           <Plus size={18} /> {portfolio ? 'Добавить скан' : 'Добавить документ'}
@@ -245,12 +260,13 @@ export default function RecordsPage({ portfolio }: { portfolio: boolean }) {
       {notice && <p className="records-notice" role="status">{notice}</p>}
 
       {formOpen && <form className="records-form" key={editing?.id ?? 'new'} onSubmit={submit}>
-        <h2>{editing ? 'Редактировать достижение' : portfolio ? 'Новое достижение' : 'Новый документ'}</h2>
-        {portfolio ? <>
+        <h2 ref={formHeading} tabIndex={-1}>{editing ? 'Редактировать достижение' : portfolioSource ? 'Добавить в портфолио' : portfolio ? 'Новое достижение' : 'Новый документ'}</h2>
+        {diplomaForm ? <>
+          {portfolioSource ? <p className="records-scan"><strong>Файл из документов</strong><br />{portfolioSource.name}</p> :
           <label className="records-scan">Скан диплома, грамоты или сертификата
             <input type="file" accept={supportedFormats} disabled={busy || reading} onChange={event => void selectScan(event.target.files?.[0])} />
             <small>{fileHelp}. Распознавание выполняется в этом браузере.</small>
-          </label>
+          </label>}
           {scanStatus && <div className="records-scan-status">
             <p role="status">{scanStatus}</p>
             {reading && <button type="button" onClick={() => {
@@ -284,7 +300,7 @@ export default function RecordsPage({ portfolio }: { portfolio: boolean }) {
       {records && count === 0 && !formOpen && <div className="records-empty">
         <span className="records-icon"><Icon size={28} /></span>
         <h2>{portfolio ? 'Первое достижение' : 'Первый документ'}</h2>
-        <p>{portfolio ? 'Загрузи скан диплома или грамоты. Мы попробуем заполнить карточку по тексту документа.' : 'Загрузи диплом или сертификат. Его можно связать с достижением в портфолио.'}</p>
+        <p>{portfolio ? 'Загрузи скан диплома или грамоты. Мы попробуем заполнить карточку по тексту документа.' : 'Загрузи файл, который пригодится при регистрации. Диплом или грамоту можно добавить в портфолио.'}</p>
         <button className="records-primary" onClick={() => openForm()}><Plus size={17} /> Добавить</button>
       </div>}
 
@@ -328,6 +344,11 @@ export default function RecordsPage({ portfolio }: { portfolio: boolean }) {
               </select></label>
             </div>
             <div className="records-actions">
+              {!file.achievementId && <button disabled={busy || reading} onClick={() => {
+                openForm()
+                setPortfolioSource(file)
+                void selectScan(file.file)
+              }}><Plus size={16} /> Добавить в портфолио</button>}
               <button aria-label={'Скачать ' + file.name} onClick={() => download(file)}><Download size={18} /></button>
               <button disabled={busy} aria-label={'Удалить ' + file.name} onClick={() => {
                 if (window.confirm('Удалить файл из этого браузера?')) void save(current => ({
