@@ -19,6 +19,7 @@ export const diplomaFields: { key: keyof DiplomaFields; label: string; placehold
 ]
 
 const names = [
+  [/(?:^|[^а-я])ш\s*[уy]\s*[сc]\s*[тt]\s*[рp]\s*[иi]\s*[кk](?![а-я])/iu, 'ШУСТРИК'],
   [/высш[а-я]+\s+проб[а-я]+/iu, 'Высшая проба'],
   [/олимпиад[а-я]*\s+школьников\s+[«"„]?ломоносов/iu, 'Ломоносов'],
   [/олимпиад[а-я]*\s+школьников\s+(?:спбгу|санкт-петербургского государственного университета)/iu, 'Олимпиада школьников СПбГУ'],
@@ -41,7 +42,10 @@ export function readDiplomaFields(text: string): DiplomaFields {
     const end = last.length === 2 ? first.slice(0, 2) + last : last
     return Number(end) === Number(first) + 1 ? [first + '/' + end] : []
   }))
-  const year = academic || single([...inline.matchAll(/(?<!\d)(20\d{2})(?!\d)/g)].map(match => match[1]))
+  // Two-digit ranges only count when introduced by a season label.
+  const shortSeason = single([...inline.matchAll(/(?:[сф]езон|учебный год)\s*[:№]?\s*(\d{2})\s*[/–—-]\s*(\d{2})(?!\d)/giu)]
+    .flatMap(([, first, last]) => Number(last) === Number(first) + 1 ? ['20' + first + '/20' + last] : []))
+  const year = academic || shortSeason || single([...inline.matchAll(/(?<!\d)(20\d{2})(?!\d)/g)].map(match => match[1]))
   const grade = single([
     ...[...inline.matchAll(/(?<!\d)([1-9]|1[01])\s*(?:[-–]\s*(?:й|го|м))?\s*класс/giu)].map(match => match[1]),
     ...[...inline.matchAll(/класс\s*:\s*([1-9]|1[01])(?!\d)/giu)].map(match => match[1]),
@@ -52,7 +56,8 @@ export function readDiplomaFields(text: string): DiplomaFields {
   const profile = (quotedProfile ?? labeledProfile ?? plainProfile ?? '').split(/\s+(?:[1-9]|1[01])(?:[-–]\s*й)?\s*класс|\s+20\d{2}/iu)[0].replace(/^[«"„\s]+|[»"”\s.;]+$/g, '')
   const specific = names.slice(0, -1).filter(([pattern]) => pattern.test(inline)).map(([, name]) => name)
   const title = specific.length ? single(specific) : names.at(-1)?.[0].test(inline) ? 'Всероссийская олимпиада школьников' :
-    inline.match(/(?:олимпиад[а-я]*|конкурс[а-я]*)\s+(?:школьников\s+)?[«"„]([^»"”]{2,110})[»"”]/iu)?.[1] ?? ''
+    inline.match(/(?:олимпиад[а-я]*|конкурс[а-я]*)\s+(?:школьников\s+)?[«"„]([^»"”]{2,110})[»"”]/iu)?.[1] ??
+    inline.match(/(?:олимпиад[а-я]*|конкурс[а-я]*)[^«»"„]{0,100}[«"„]([^»"”]{2,110})[»"”]/iu)?.[1] ?? ''
   const result = single([
     /(?:^|[^а-я])победител[ьяюе]/iu.test(inline) ? 'Победитель' : '',
     /(?:^|[^а-я])призер(?:а|у|ом)?(?![а-я])/iu.test(inline) ? 'Призёр' : '',

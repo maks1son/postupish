@@ -1,4 +1,4 @@
-import { readDiplomaFields } from './diploma-fields'
+import { readDiplomaFields, type DiplomaFields } from './diploma-fields'
 
 const maxPages = 8
 const maxPixels = 5_000_000
@@ -6,6 +6,7 @@ const maxPixels = 5_000_000
 export async function inspectDiploma(file: File, progress: (message: string) => void, signal: AbortSignal) {
   let worker: Awaited<ReturnType<typeof import('tesseract.js').createWorker>> | undefined
   const pages: string[] = []
+  const contrastFields: DiplomaFields[] = []
   let totalPages = 1
   const terminate = () => { void worker?.terminate() }
   signal.addEventListener('abort', terminate, { once: true })
@@ -31,7 +32,24 @@ export async function inspectDiploma(file: File, progress: (message: string) => 
       })
       signal.throwIfAborted()
     }
-    return (await worker.recognize(image)).data.text
+    const first = (await worker.recognize(image)).data.text
+    const fields = readDiplomaFields(first)
+    if (fields.kind && fields.title && fields.result && fields.year) return first
+
+    const context = image.getContext('2d')
+    if (!context) return first
+    signal.throwIfAborted()
+    progress('Усиливаем контраст и проверяем текст ещё раз…')
+    const pixels = context.getImageData(0, 0, image.width, image.height)
+    for (let i = 0; i < pixels.data.length; i += 4) {
+      const luminance = .2126 * pixels.data[i] + .7152 * pixels.data[i + 1] + .0722 * pixels.data[i + 2]
+      const gray = (luminance - 128) * 1.45 + 142
+      pixels.data[i] = pixels.data[i + 1] = pixels.data[i + 2] = gray
+    }
+    context.putImageData(pixels, 0, 0)
+    const second = (await worker.recognize(image)).data.text
+    contrastFields.push(readDiplomaFields(second))
+    return first.trim() ? first : second
   }
 
   try {
@@ -91,7 +109,13 @@ export async function inspectDiploma(file: File, progress: (message: string) => 
     }
     signal.throwIfAborted()
     const text = pages.join('\n\n').trim()
-    return { fields: readDiplomaFields(text), text, limited: totalPages > maxPages }
+    const fields = readDiplomaFields(text)
+    for (const key of Object.keys(fields) as (keyof DiplomaFields)[]) {
+      if (fields[key]) continue
+      const alternatives = [...new Set(contrastFields.map(result => result[key]).filter(Boolean))]
+      if (alternatives.length === 1) fields[key] = alternatives[0]
+    }
+    return { fields, text, limited: totalPages > maxPages }
   } finally {
     signal.removeEventListener('abort', terminate)
     await worker?.terminate()
