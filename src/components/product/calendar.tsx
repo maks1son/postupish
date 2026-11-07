@@ -1,5 +1,5 @@
 import { useRef, useState, type CSSProperties } from 'react'
-import { ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-react'
+import { ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react'
 import { opportunities } from './opportunities-data'
 import { calendarDay, registrationWindows, schedules, type Stage } from './season-data'
 import '@/styles/calendar.css'
@@ -12,6 +12,7 @@ const labels: Record<Stage['kind'], string> = {
 const parseDate = (date: string) => Date.parse(date + 'T00:00:00Z')
 const monthFormat = new Intl.DateTimeFormat('ru', { month: 'long', year: 'numeric', timeZone: 'UTC' })
 const shortDate = new Intl.DateTimeFormat('ru', { day: 'numeric', month: 'short', timeZone: 'UTC' })
+const dateHeading = new Intl.DateTimeFormat('ru', { day: 'numeric', month: 'long', timeZone: 'UTC' })
 const fullDate = new Intl.DateTimeFormat('ru', { dateStyle: 'full', timeZone: 'UTC' })
 const events = opportunities.flatMap(item => {
   const stages = schedules[item.id] ?? []
@@ -31,7 +32,7 @@ const events = opportunities.flatMap(item => {
   })
 }).sort((a, b) => a.start - b.start || b.end - a.end)
 
-const ranges = [{ count: 1, label: '1 месяц' }, { count: 2, label: '2 месяца' }, { count: 3, label: '3 месяца' }, { count: 12, label: 'Год' }]
+const ranges = [{ count: 1, label: '1 месяц' }, { count: 3, label: '3 месяца' }, { count: 12, label: 'Год' }]
 const colors = ['#2854a5', '#166653', '#86580c', '#844079', '#98412e', '#375c75', '#535b20']
 const identities: Record<string, { code: string; ink: string }> = {
   hse: { code: 'ВП', ink: colors[0] },
@@ -79,7 +80,7 @@ export default function Calendar({ trackedIds, onOpen }: { trackedIds: string[];
   function openDay(value: number, button: HTMLButtonElement) {
     setSelectedDay(value)
     lastDayButton.current = button
-    if (range !== 1 || window.matchMedia('(max-width: 1100px)').matches) {
+    if (range !== 1 || window.matchMedia('(max-width: 960px)').matches) {
       requestAnimationFrame(() => agendaHeading.current?.focus())
     }
   }
@@ -109,15 +110,15 @@ export default function Calendar({ trackedIds, onOpen }: { trackedIds: string[];
       <div className="season-cal-toolbar">
         <div className="season-cal-controls">
           <button aria-label="Предыдущий период" onClick={() => setMonth(offsetMonth(month, -range))}><ChevronLeft size={18} /></button>
-          <strong aria-live="polite">{monthLabel(month)}{range > 1 && ' — ' + monthLabel(offsetMonth(end, -1))}</strong>
+          <label className="season-cal-month-picker">
+            <strong aria-live="polite">{monthLabel(month)}{range > 1 && ' — ' + monthLabel(offsetMonth(end, -1))}</strong>
+            <ChevronDown size={17} aria-hidden="true" />
+            <input type="month" aria-label="Начальный месяц" value={new Date(month).toISOString().slice(0, 7)}
+              onChange={event => { const value = parseDate(event.target.value + '-01'); if (Number.isFinite(value)) setMonth(value) }} />
+          </label>
           <button aria-label="Следующий период" onClick={() => setMonth(offsetMonth(month, range))}><ChevronRight size={18} /></button>
-          <button onClick={() => { setMonth(offsetMonth(today, 0)); setSelectedDay(today) }}>Сегодня</button>
         </div>
-        <div className="season-cal-filter" role="group" aria-label="События">
-          <button aria-pressed={!trackedOnly} onClick={() => setTrackedOnly(false)}>Все события</button>
-          <button aria-pressed={trackedOnly} onClick={() => setTrackedOnly(true)}>Отслеживаю</button>
-        </div>
-        <input className="season-cal-search" aria-label="Поиск событий календаря" placeholder="Олимпиада или этап" value={query} onChange={event => setQuery(event.target.value)} />
+
       </div>
       <div className="season-cal-layout" data-range={range}>
         <div className="season-cal-months">
@@ -134,8 +135,8 @@ export default function Calendar({ trackedIds, onOpen }: { trackedIds: string[];
                 <div className="season-cal-grid">
                   {Array.from({ length: cells }, (_, i) => {
                     const number = i - padding + 1
-                    if (number < 1 || number > days) return <span key={i} className="season-cal-cell season-cal-outside" aria-hidden="true" />
                     const value = start + (number - 1) * day
+                    if (number < 1 || number > days) return <span key={i} className="season-cal-cell season-cal-outside" aria-hidden="true"><time>{new Date(value).getUTCDate()}</time></span>
                     const entries = markers.get(value) ?? []
                     return (
                       <button key={i} className="season-cal-cell" aria-current={value === today ? 'date' : undefined}
@@ -147,7 +148,7 @@ export default function Calendar({ trackedIds, onOpen }: { trackedIds: string[];
                           const { code, ink } = identity(event)
                           const deadline = event.deadline && event.end === value
                           return <span key={event.key} className="season-cal-chip" data-deadline={deadline} style={{ '--season-cal-ink': ink } as CSSProperties}>
-                            <b>{code}</b><span className="season-cal-chip-stage">{deadline ? ' · конец' : ' · ' + shortStage[event.kind]}</span>
+                            <b>{code}</b><span className="season-cal-chip-stage">{deadline ? ' · до ' + shortDate.format(value) : ' · ' + shortStage[event.kind]}</span>
                           </span>
                         })}
                         {entries.length > limit && <span className="season-cal-more">+{entries.length - limit}</span>}
@@ -160,16 +161,17 @@ export default function Calendar({ trackedIds, onOpen }: { trackedIds: string[];
           })}
         </div>
         <section className="season-cal-agenda" id="calendar-day" aria-labelledby="calendar-day-heading">
-          <h2 id="calendar-day-heading" ref={agendaHeading} tabIndex={-1} aria-live="polite">{fullDate.format(activeDay)}</h2>
+          <h2 id="calendar-day-heading" ref={agendaHeading} tabIndex={-1} aria-live="polite">{dateHeading.format(activeDay)}</h2>
           {lastDayButton.current?.isConnected && <button className="season-cal-return" onClick={() => lastDayButton.current?.focus()}>К выбранному дню в сетке ↑</button>}
-          <p className="season-cal-hint">Расписание организаторов</p>
           {agenda.map(event => {
             const { code, ink } = identity(event)
             return (
               <article className="season-cal-event" key={event.key} style={{ '--season-cal-ink': ink } as CSSProperties}>
-                <span className="season-cal-chip"><b>{code}</b> · {stageLabel(event, activeDay)}</span>
-                <h3>{event.title}</h3>
-                <p>{event.stage}</p>
+                <div className="season-cal-event-title">
+                  <b className="season-cal-emblem" aria-hidden="true">{code}</b>
+                  <div><h3>{event.title}</h3><p>{event.stage}</p></div>
+                </div>
+                <span className="season-cal-event-stage">{stageLabel(event, activeDay)}</span>
                 <p>{event.dateLabel || (shortDate.format(event.start) + (event.end !== event.start ? ' — ' + shortDate.format(event.end) : ''))}</p>
                 <div className="season-cal-event-links">
                   <button onClick={() => onOpen(event.id)}>Подробнее</button>
@@ -181,6 +183,17 @@ export default function Calendar({ trackedIds, onOpen }: { trackedIds: string[];
           {!agenda.length && <p className="season-cal-empty">На этот день нет событий по выбранным фильтрам.</p>}
         </section>
       </div>
+      <details className="season-cal-options">
+        <summary>Фильтры календаря</summary>
+        <div className="season-cal-toolbar">
+          <button className="season-cal-today" onClick={() => { setMonth(offsetMonth(today, 0)); setSelectedDay(today) }}>Сегодня</button>
+        <div className="season-cal-filter" role="group" aria-label="События">
+          <button aria-pressed={!trackedOnly} onClick={() => setTrackedOnly(false)}>Все события</button>
+          <button aria-pressed={trackedOnly} onClick={() => setTrackedOnly(true)}>Отслеживаю</button>
+        </div>
+        <input className="season-cal-search" aria-label="Поиск событий календаря" placeholder="Олимпиада или этап" value={query} onChange={event => setQuery(event.target.value)} />
+        </div>
+      </details>
     </section>
   )
 }
