@@ -137,3 +137,12 @@
 .product-app .records-grid[data-dense] .records-card .records-preview { max-height: 340px; }
 .product-app .records-card .records-preview img { width: 100%; height: 100%; object-fit: contain; }
 .product-app .records-card > :is(.records-card-title, .records-diploma-meta, .records-benefits, .records-actions) { flex-shrink: 0; }
+
+.product-app .records-grid { grid-auto-rows: auto; align-items: start; }
+.product-app .records-grid .records-card { min-height: 0; }
+.product-app .records-card .records-actions { margin-top: 4px; }
+.product-app .records-grid .records-card .records-preview { max-height: 365px; }
+.product-app .records-grid[data-dense] .records-card .records-preview { max-height: 305px; }
+.records-filters { display: flex; align-items: end; gap: 10px; flex-wrap: wrap; margin: 0 0 18px; }
+.records-filters label { display: grid; gap: 4px; font-size: 13px; }
+.records-filters :is(select, button) { min-height: 36px; padding: 5px 10px; background: #fff; border: 1px solid #e0e1da; border-radius: 8px; }

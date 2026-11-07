@@ -121,7 +121,15 @@ function ScanPreview({ file }: { file: StoredDocument }) {
   </div>
 }
 
+function achievementYear(item: Achievement) {
+  if (item.date) return Number(item.date.slice(0, 4))
+  const years = item.diploma?.year.match(/\b20\d{2}\b/g)
+  return Number(years?.at(-1)) || null
+}
+
 export default function RecordsPage({ portfolio }: { portfolio: boolean }) {
+  const [recentOnly, setRecentOnly] = useState(false)
+  const [gradeFilter, setGradeFilter] = useState('')
   const [records, setRecords] = useState<Records | null>(null)
   const [drag, setDrag] = useState<{ from: string; to: string } | null>(null)
   const pointer = useRef({ x: 0, y: 0 })
@@ -355,7 +363,13 @@ export default function RecordsPage({ portfolio }: { portfolio: boolean }) {
   const count = portfolio ? records?.achievements.length : records?.documents.length
   const Icon = portfolio ? Award : FileText
   const achievements = records?.achievements ?? []
-  const pinnedCount = achievements.filter(item => item.pinned).length
+  const currentYear = new Date().getFullYear()
+  const visibleAchievements = achievements.filter(item => {
+    const year = achievementYear(item)
+    return (!recentOnly || (year !== null && year >= currentYear - 2 && year <= currentYear))
+      && (!gradeFilter || item.diploma?.grade.trim() === gradeFilter)
+  })
+  const pinnedCount = visibleAchievements.filter(item => item.pinned).length
   return (
     <section className="records-page">
       <header className="records-heading">
@@ -433,9 +447,21 @@ export default function RecordsPage({ portfolio }: { portfolio: boolean }) {
         </div>
       </dialog>}
 
+      {portfolio && achievements.length > 0 && <div className="records-filters">
+        <label>Период<select value={recentOnly ? 'recent' : 'all'} onChange={event => setRecentOnly(event.target.value === 'recent')}>
+          <option value="all">Все годы</option>
+          <option value="recent">Последние 3 года</option>
+        </select></label>
+        <label>Класс<select value={gradeFilter} onChange={event => setGradeFilter(event.target.value)}>
+          <option value="">Все классы</option>
+          {['9', '10', '11'].map(grade => <option key={grade} value={grade}>{grade} класс</option>)}
+        </select></label>
+        {(recentOnly || gradeFilter) && <button type="button" onClick={() => { setRecentOnly(false); setGradeFilter('') }}>Сбросить</button>}
+      </div>}
+      {portfolio && achievements.length > 0 && visibleAchievements.length === 0 && <p className="records-empty">По этим фильтрам наград нет.</p>}
       {portfolio && pinnedCount > 0 && <h2 className="records-group-title">Основные награды</h2>}
       {portfolio ? [true, false].map(pinned => {
-        const group = achievements.filter(item => !!item.pinned === pinned)
+        const group = visibleAchievements.filter(item => !!item.pinned === pinned)
         if (!group.length) return null
         return <div key={String(pinned)}>
           {!pinned && pinnedCount > 0 && <h2 className="records-group-title">Все остальные награды</h2>}
