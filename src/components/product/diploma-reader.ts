@@ -9,18 +9,20 @@ export async function inspectDiploma(file: File, progress: (message: string) => 
   const fallbackFields: DiplomaFields[] = []
   const visualText: string[] = []
   let totalPages = 1
+  let modes: typeof import('tesseract.js').PSM
   const terminate = () => { void worker?.terminate() }
   signal.addEventListener('abort', terminate, { once: true })
   async function recognize(image: HTMLCanvasElement) {
     signal.throwIfAborted()
     if (!worker) {
       progress('Загружаем распознавание текста…')
-      const [{ createWorker }, { default: workerPath }, { default: corePath }] = await Promise.all([
+      const [{ createWorker, PSM }, { default: workerPath }, { default: corePath }] = await Promise.all([
         import('tesseract.js'),
         import('tesseract.js/dist/worker.min.js?url'),
         import('tesseract.js-core/tesseract-core-lstm.wasm.js?url'),
       ])
       signal.throwIfAborted()
+      modes = PSM
       worker = await createWorker('rus', 1, {
         workerPath,
         corePath,
@@ -33,6 +35,7 @@ export async function inspectDiploma(file: File, progress: (message: string) => 
       })
       signal.throwIfAborted()
     }
+    await worker.setParameters({ tessedit_pageseg_mode: modes!.AUTO })
     const first = (await worker.recognize(image)).data.text
     const fields = readDiplomaFields(first)
     if (fields.kind && fields.title && fields.result && fields.year) return first
@@ -48,8 +51,40 @@ export async function inspectDiploma(file: File, progress: (message: string) => 
       pixels.data[i] = pixels.data[i + 1] = pixels.data[i + 2] = gray
     }
     context.putImageData(pixels, 0, 0)
+    await worker.setParameters({ tessedit_pageseg_mode: modes!.SPARSE_TEXT })
     const second = (await worker.recognize(image)).data.text
-    fallbackFields.push(readDiplomaFields(second))
+    const secondFields = readDiplomaFields(second)
+    fallbackFields.push(secondFields)
+    if (!fields.kind && !secondFields.kind) {
+      signal.throwIfAborted()
+      progress('Проверяем заголовок документа…')
+      const header = document.createElement('canvas')
+      header.width = image.width
+      header.height = Math.ceil(image.height / 3)
+      try {
+        header.getContext('2d')?.drawImage(image, 0, 0, header.width, header.height, 0, 0, header.width, header.height)
+        const heading = await worker.recognize(header)
+        const kind = readDiplomaFields(heading.data.text).kind
+        if (kind) fallbackFields.push({ ...fields, kind })
+      } finally {
+        header.width = header.height = 0
+      }
+    }
+    if (!fields.title && !secondFields.title && !fields.kind && !secondFields.kind) {
+      signal.throwIfAborted()
+      const crop = document.createElement('canvas')
+      crop.width = Math.min(1200, image.width)
+      crop.height = Math.round(crop.width * image.height / image.width * .7)
+      try {
+        crop.getContext('2d')?.drawImage(image, 0, 0, image.width, Math.round(image.height * .7), 0, 0, crop.width, crop.height)
+        const third = (await worker.recognize(crop)).data.text
+        fallbackFields.push(readDiplomaFields(third))
+        if (third.trim()) visualText.push(third)
+      } finally {
+        crop.width = crop.height = 0
+      }
+    }
+    if (second.trim()) visualText.push(second)
     return first.trim() ? first : second
   }
 
@@ -80,7 +115,7 @@ export async function inspectDiploma(file: File, progress: (message: string) => 
             canvas.width = Math.ceil(viewport.width)
             canvas.height = Math.ceil(viewport.height)
             try {
-              await page.render({ canvas, viewport }).promise
+              await page.render({ canvas, viewport, background: '#ffffff' }).promise
               const rendered = await recognize(canvas)
               if (text && rendered.trim()) {
                 fallbackFields.push(readDiplomaFields(rendered))
