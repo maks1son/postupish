@@ -6,7 +6,8 @@ const maxPixels = 5_000_000
 export async function inspectDiploma(file: File, progress: (message: string) => void, signal: AbortSignal) {
   let worker: Awaited<ReturnType<typeof import('tesseract.js').createWorker>> | undefined
   const pages: string[] = []
-  const contrastFields: DiplomaFields[] = []
+  const fallbackFields: DiplomaFields[] = []
+  const visualText: string[] = []
   let totalPages = 1
   const terminate = () => { void worker?.terminate() }
   signal.addEventListener('abort', terminate, { once: true })
@@ -48,7 +49,7 @@ export async function inspectDiploma(file: File, progress: (message: string) => 
     }
     context.putImageData(pixels, 0, 0)
     const second = (await worker.recognize(image)).data.text
-    contrastFields.push(readDiplomaFields(second))
+    fallbackFields.push(readDiplomaFields(second))
     return first.trim() ? first : second
   }
 
@@ -69,7 +70,8 @@ export async function inspectDiploma(file: File, progress: (message: string) => 
           const page = await document.getPage(number)
           const content = await page.getTextContent()
           const text = content.items.map(item => 'str' in item ? item.str + (item.hasEOL ? '\n' : ' ') : '').join('').trim()
-          if ((text.match(/[а-яё]/giu)?.length ?? 0) >= 40) {
+          const embedded = readDiplomaFields(text)
+          if (embedded.kind && embedded.title && embedded.year && embedded.result) {
             pages.push(text)
           } else {
             const base = page.getViewport({ scale: 1 })
@@ -79,7 +81,12 @@ export async function inspectDiploma(file: File, progress: (message: string) => 
             canvas.height = Math.ceil(viewport.height)
             try {
               await page.render({ canvas, viewport }).promise
-              pages.push(await recognize(canvas) || text)
+              const rendered = await recognize(canvas)
+              if (text && rendered.trim()) {
+                fallbackFields.push(readDiplomaFields(rendered))
+                visualText.push(rendered)
+              }
+              pages.push(text || rendered)
             } finally {
               canvas.width = canvas.height = 0
             }
@@ -112,10 +119,12 @@ export async function inspectDiploma(file: File, progress: (message: string) => 
     const fields = readDiplomaFields(text)
     for (const key of Object.keys(fields) as (keyof DiplomaFields)[]) {
       if (fields[key]) continue
-      const alternatives = [...new Set(contrastFields.map(result => result[key]).filter(Boolean))]
+      const alternatives = [...new Set(fallbackFields.map(result => result[key]).filter(Boolean))]
       if (alternatives.length === 1) fields[key] = alternatives[0]
     }
-    return { fields, text, limited: totalPages > maxPages }
+    const seasons = [...new Set(fallbackFields.map(result => result.year).filter(year => year.includes('/')))]
+    if (seasons.length === 1 && seasons[0].split('/').includes(fields.year)) fields.year = seasons[0]
+    return { fields, text: [text, ...visualText].filter(Boolean).join('\n\n'), limited: totalPages > maxPages }
   } finally {
     signal.removeEventListener('abort', terminate)
     await worker?.terminate()

@@ -19,6 +19,10 @@ export const diplomaFields: { key: keyof DiplomaFields; label: string; placehold
 ]
 
 const names = [
+  [/больш[а-я]+\s+этнографическ[а-я]+\s+диктант[а-я]*/iu, 'Большой этнографический диктант'],
+  [/олимпиад[а-я]*\s+имени\s+(?:н\s*\.\s*н\s*\.\s*)?семенова/iu, 'Олимпиада имени Н. Н. Семёнова'],
+  [/(?:^|[^а-яa-z])[iі!1][tт]\s*[-–—]?\s*каникул[а-я]*(?![а-я])/iu, 'IT-каникулы'],
+  [/старт\s+в\s+инновации/iu, 'Старт в инновации'],
   [/(?:^|[^а-я])ш\s*[уy]\s*[сc]\s*[тt]\s*[рp]\s*[иi]\s*[кk](?![а-я])/iu, 'ШУСТРИК'],
   [/высш[а-я]+\s+проб[а-я]+/iu, 'Высшая проба'],
   [/олимпиад[а-я]*\s+школьников\s+[«"„]?ломоносов/iu, 'Ломоносов'],
@@ -47,22 +51,26 @@ export function readDiplomaFields(text: string): DiplomaFields {
     .flatMap(([, first, last]) => Number(last) === Number(first) + 1 ? ['20' + first + '/20' + last] : []))
   const year = academic || shortSeason || single([...inline.matchAll(/(?<!\d)(20\d{2})(?!\d)/g)].map(match => match[1]))
   const grade = single([
-    ...[...inline.matchAll(/(?<!\d)([1-9]|1[01])\s*(?:[-–]\s*(?:й|го|м))?\s*класс/giu)].map(match => match[1]),
+    ...[...inline.matchAll(/(?<![\d–—-])([1-9]|1[01])\s*(?:[-–]\s*(?:й|го|м))?\s*класс/giu)].map(match => match[1]),
     ...[...inline.matchAll(/класс\s*:\s*([1-9]|1[01])(?!\d)/giu)].map(match => match[1]),
   ])
   const labeledProfile = cleaned.match(/(?:профиль(?:\s+олимпиады)?|предмет)\s*[:—–]\s*([^\n]{2,100})/iu)?.[1]
   const quotedProfile = inline.match(/по\s+(?:профилю|предмету)\s+[«"„]([^»"”]{2,90})[»"”]/iu)?.[1]
   const plainProfile = cleaned.match(/по\s+(?:профилю|предмету)\s*[:—–]?\s*([^\n«»"„]{2,100})/iu)?.[1]
-  const profile = (quotedProfile ?? labeledProfile ?? plainProfile ?? '').split(/\s+(?:[1-9]|1[01])(?:[-–]\s*й)?\s*класс|\s+20\d{2}/iu)[0].replace(/^[«"„\s]+|[»"”\s.;]+$/g, '')
+  const direction = inline.match(/направление\s*[:—–]?\s*[«"„]([^»"”]{2,90})[»"”]/iu)?.[1]
+  const profile = (quotedProfile ?? labeledProfile ?? direction ?? plainProfile ?? '').split(/\s+(?:[1-9]|1[01])(?:[-–]\s*й)?\s*класс|\s+20\d{2}/iu)[0].replace(/^[«"„\s]+|[»"”\s.;]+$/g, '')
   const specific = names.slice(0, -1).filter(([pattern]) => pattern.test(inline)).map(([, name]) => name)
   const title = specific.length ? single(specific) : names.at(-1)?.[0].test(inline) ? 'Всероссийская олимпиада школьников' :
-    inline.match(/(?:олимпиад[а-я]*|конкурс[а-я]*)\s+(?:школьников\s+)?[«"„]([^»"”]{2,110})[»"”]/iu)?.[1] ??
-    inline.match(/(?:олимпиад[а-я]*|конкурс[а-я]*)[^«»"„]{0,100}[«"„]([^»"”]{2,110})[»"”]/iu)?.[1] ?? ''
+    inline.match(/(?:олимпиад[а-я]*|конкурс[а-я]*|викторин[а-я]*|проект[а-я]*)\s+(?:школьников\s+)?[«"„]([^»"”]{2,110})[»"”]/iu)?.[1] ??
+    inline.match(/(?:олимпиад[а-я]*|конкурс[а-я]*|викторин[а-я]*|проект[а-я]*)[^«»"„]{0,100}[«"„]([^»"”]{2,110})[»"”]/iu)?.[1] ?? ''
+  const scores = [...inline.matchAll(/набрав\s+(\d{1,4})\s+из\s+(\d{1,4})\s+балл/giu)]
+    .filter(([, points, total]) => Number(total) > 0 && Number(points) <= Number(total))
+    .map(([, points, total]) => points + ' из ' + total + ' баллов')
   const result = single([
     /(?:^|[^а-я])победител[ьяюе]/iu.test(inline) ? 'Победитель' : '',
     /(?:^|[^а-я])призер(?:а|у|ом)?(?![а-я])/iu.test(inline) ? 'Призёр' : '',
-    /(?:^|[^а-я])участник[ау]?(?![а-я])/iu.test(inline) ? 'Участник' : '',
-  ])
+    /(?:^|[^а-я])участник[ау]?(?![а-я])|при\s*нял(?:а|\s*\(а\))?\s+участие/iu.test(inline) ? 'Участник' : '',
+  ]) || single(scores)
   const kind = inline.match(/(?:^|[^а-я])(диплом|грамота|сертификат|свидетельство)(?![а-я])/iu)?.[1].toLocaleLowerCase('ru') ?? ''
   return { title, profile, year, grade, degree, result, kind: kind && kind[0].toLocaleUpperCase('ru') + kind.slice(1) }
 }
