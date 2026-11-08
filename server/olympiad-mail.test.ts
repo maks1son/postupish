@@ -31,3 +31,23 @@ test('calendar timestamps in a letter are not mistaken for a previous academic s
 })
 test('a help footer with if does not erase an unconditional account confirmation',()=>assert.equal(parse(fixture('spbu.ru','Вы зарегистрировались в личном кабинете участника Олимпиады школьников СПбГУ.\nЕсли вы не создавали кабинет, обратитесь в поддержку.','СПбГУ'))?.phase,'account-created'))
 test('a conditional assertion split across lines still cannot become a fact',()=>assert.equal(parse(fixture('spbu.ru','Если\nваша работа принята, ждите результатов.','Олимпиада школьников СПбГУ')),null))
+
+test('Innopolis identifies the exact profile and rejects ambiguous or generic mail', () => {
+  const receipt = 'You are successfully registered for Innopolis Open.'
+  const message = fixture('innopolis.ru', receipt, 'Innopolis Open — Mathematics')
+  assert.equal(parse(message)?.opportunityId, 'innopolis-math')
+  assert.equal(parse(message)?.phase, 'waiting-round')
+  assert.equal(recognizeOlympiadMail(message, '2020/2021', 'innopolis-ai'), null)
+  assert.equal(parse(fixture('innopolis.ru', receipt, 'Innopolis Open')), null)
+  assert.equal(parse(fixture('innopolis.ru', receipt + '\nInnopolis Open Robotics', 'Innopolis Open Mathematics')), null)
+  assert.equal(parse(fixture('innopolis.ru', 'Register for the upcoming round.', 'Innopolis Open Mathematics')), null)
+})
+
+test('Izumrud approval is an application receipt, while reminders and debut are ignored', () => {
+  const approval = fixture('urfu-mailing.ru', 'Статус доступен в кабинете.', 'Заявка на участие олимпиады "Изумруд" одобрена')
+  assert.equal(parse(approval)?.opportunityId, 'izumrud')
+  assert.equal(parse(approval)?.phase, 'submitted')
+  assert.equal(parse(fixture('urfu-mailing.ru', 'Выполните тест.', 'Олимпиада «Изумруд»')), null)
+  assert.equal(parse(fixture('urfu-mailing.ru', 'Вы зарегистрированы на олимпиаду.', 'Олимпиада «Изумруд.Дебют»')), null)
+  assert.equal(parse(fixture('fa.ru', 'Зарегистрируйтесь на подготовку.', 'Миссия выполнима')), null)
+})

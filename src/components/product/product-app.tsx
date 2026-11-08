@@ -2,7 +2,7 @@ import UniversityPicker from './university-picker'
 import { readUniversityIds } from './universities'
 import { sitePath } from '@/lib/site-path'
 import { useEffect, useRef, useState } from 'react'
-import { ArrowLeft, ArrowRight, Bell, CalendarDays, Check, FileText, House, Layers, LayoutGrid, Menu, Pencil, Plus, Square, Star, UserRound, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Bell, CalendarDays, Check, GraduationCap, FileText, House, Layers, LayoutGrid, Menu, Pencil, Plus, Square, Star, UserRound, X } from 'lucide-react'
 import { BrandLogo } from '@/components/ui/brand-logo'
 import '@/styles/product.css'
 import '@/styles/dashboard-accents.css'
@@ -12,24 +12,31 @@ import Applications from './applications'
 import CalendarView from './calendar'
 import RecordsPage from './records'
 import ProfilePage from './profile'
+import Preparation from './preparation'
 import { useGmailSync } from './gmail-sync'
 import { readParticipation, type Participation } from './season-data'
 import { interestOptions, opportunities } from './opportunities-data'
 
-type Section = 'Обзор' | 'Возможности' | 'Мои заявки' | 'Календарь' | 'Портфолио' | 'Документы' | 'Мой профиль'
+type Section = 'Обзор' | 'Возможности' | 'Подготовка' | 'Мои заявки' | 'Календарь' | 'Портфолио' | 'Документы' | 'Мой профиль'
 export type Profile = { name: string; grade: string; region: string; interests: string[]; universityIds: string[]; goal: string; format: string; complete: boolean }
 type Task = { id: string; title: string; date: string; done: boolean }
 type Saved = { profile: Profile; tasks: Task[] }
-const sections: Section[] = ['Обзор', 'Возможности', 'Мои заявки', 'Календарь', 'Портфолио', 'Документы', 'Мой профиль']
+const sections: Section[] = ['Обзор', 'Возможности', 'Подготовка', 'Мои заявки', 'Календарь', 'Портфолио', 'Документы', 'Мой профиль']
+function opportunityFromUrl(): string | null {
+  const id = new URLSearchParams(window.location.hash.slice(1)).get('opportunity')
+  return opportunities.some(item => item.id === id) ? id : null
+}
 function sectionFromUrl(): Section {
+  if (opportunityFromUrl()) return 'Возможности'
   const params = new URLSearchParams(window.location.search)
-  const section = params.get('section') as Section
+  const hashSection = new URLSearchParams(window.location.hash.slice(1)).get('section')
+  const section = (hashSection ?? params.get('section')) as Section
   return sections.includes(section) ? section : params.has('gmail') ? 'Мои заявки' : 'Обзор'
 }
 const key = 'postupish.workspace.v1'
 const emptyProfile: Profile = { name: '', grade: '', region: '', interests: [], universityIds: [], goal: '', format: '', complete: false }
 const subjects = interestOptions
-const navigation = [{ title: 'Обзор', icon: House }, { title: 'Возможности', icon: LayoutGrid }, { title: 'Мои заявки', icon: Layers }, { title: 'Календарь', icon: CalendarDays }, { title: 'Портфолио', icon: Star }, { title: 'Документы', icon: FileText }] as const
+const navigation = [{ title: 'Обзор', icon: House }, { title: 'Возможности', icon: LayoutGrid }, { title: 'Подготовка', icon: GraduationCap }, { title: 'Мои заявки', icon: Layers }, { title: 'Календарь', icon: CalendarDays }, { title: 'Портфолио', icon: Star }, { title: 'Документы', icon: FileText }] as const
 function readSaved(): Saved {
   try {
     const value = JSON.parse(localStorage.getItem(key) || 'null')
@@ -57,14 +64,14 @@ export default function ProductApp() {
     try { const ids = JSON.parse(localStorage.getItem('postupish.dismissed.v1') || '[]'); return Array.isArray(ids) ? ids.filter((id): id is string => typeof id === 'string') : [] } catch { return [] }
   })
   const gmailSync = useGmailSync(setParticipation, dismissedIds)
-  const [requestedOpportunity, setRequestedOpportunity] = useState<string | null>(null)
+  const [requestedOpportunity, setRequestedOpportunity] = useState<string | null>(opportunityFromUrl)
   const [noticeOpen, setNoticeOpen] = useState(false)
   const [storageError, setStorageError] = useState(false)
   const heading = useRef<HTMLHeadingElement>(null)
   const sidebar = useRef<HTMLElement>(null)
   const menuButton = useRef<HTMLButtonElement>(null)
   useEffect(() => {
-    const restore = () => { setSection(sectionFromUrl()); setRequestedOpportunity(null); setMobileOpen(false) }
+    const restore = () => { setSection(sectionFromUrl()); setRequestedOpportunity(opportunityFromUrl()); setMobileOpen(false) }
     window.addEventListener('popstate', restore)
     return () => window.removeEventListener('popstate', restore)
   }, [])
@@ -101,12 +108,13 @@ export default function ProductApp() {
   }
   const finish = () => { addCustom(); update({ complete: true }); setStep(1) }
   const advance = () => { addCustom(); if (step < 4) setStep(step + 1); else finish() }
-  const navigate = (title: Section) => {
-    const url = new URL(window.location.href); url.searchParams.delete('gmail'); url.searchParams.set('section', title)
+  const navigate = (title: Section, opportunity?: string) => {
+    const url = new URL(window.location.href); url.searchParams.delete('gmail'); url.searchParams.delete('section'); url.hash = new URLSearchParams(opportunity ? { section: title, opportunity } : { section: title }).toString()
     window.history.pushState(null, '', url); setSection(title)
   }
-  const switchSection = (title: Section) => { setRequestedOpportunity(null); navigate(title); setMobileOpen(false); setNoticeOpen(false) }
-  const openOpportunity = (id: string) => { setRequestedOpportunity(id); navigate('Возможности'); setMobileOpen(false); setNoticeOpen(false) }
+  const returnToPreparation = useRef(false)
+  const switchSection = (title: Section) => { returnToPreparation.current = false; setRequestedOpportunity(null); navigate(title); setMobileOpen(false); setNoticeOpen(false) }
+  const openOpportunity = (id: string) => { setRequestedOpportunity(id); navigate('Возможности', id); setMobileOpen(false); setNoticeOpen(false) }
   const startTracking = (id: string) => { setDismissedIds(ids => ids.filter(value => value !== id)); setParticipation(entries => entries.some(p => p.id === id) ? entries : [...entries, { id, status: 'planned', stages: {} }]) }
   const stopTracking = (id: string) => { setDismissedIds(ids => [...new Set([...ids, id])]); setParticipation(entries => entries.filter(p => p.id !== id)) }
   const updateParticipation = (id: string, changes: Partial<Participation>) => setParticipation(entries => entries.map(entry => entry.id === id ? { ...entry, ...changes, ...(changes.status && !changes.applicationPhase ? { applicationPhase: undefined } : {}), id: entry.id } : entry))
@@ -128,7 +136,7 @@ export default function ProductApp() {
         {onboarding ? <section className={`p-welcome p-step-${step}`} aria-label="Первое знакомство">
           <div className="p-stepper"><span>Первое знакомство</span><span className="p-step-count">{step} из 4</span><div className="p-step-dots" aria-hidden="true">{[1, 2, 3, 4].map(i => <span key={i} className={i <= step ? 'filled' : ''} />)}</div></div>
           {step === 1 ? <>
-            <h1 ref={heading} tabIndex={-1}>Давай <em>знакомиться.</em></h1><p className="p-subtitle">Начнём с тебя. Всё можно пропустить.</p>
+            <h1 ref={heading} tabIndex={-1}>Давай <em>знакомиться.</em></h1><p className="p-subtitle">Имя и другие настройки по желанию. Профиль сохраняется в этом браузере.</p>
             <div className="p-intro-fields"><label>Как тебя зовут?<input autoComplete="given-name" maxLength={50} value={profile.name} onChange={e => update({ name: e.target.value })} placeholder="Твоё имя" /></label><div className="p-field-pair"><label>Класс<select value={profile.grade} onChange={e => update({ grade: e.target.value })}><option value="">Выбрать</option>{['9', '10', '11'].map(g => <option key={g} value={g}>{g} класс</option>)}</select></label><label>Регион<input maxLength={80} value={profile.region} onChange={e => update({ region: e.target.value })} placeholder="Город или область" /></label></div></div>
           </> : step === 2 ? <>
             <h1 ref={heading} tabIndex={-1}>Что тебе <em>интересно?</em></h1><p className="p-subtitle">Можно выбрать сколько угодно и изменить позже.</p>
@@ -143,8 +151,11 @@ export default function ProductApp() {
             <div className="p-goals">{['Онлайн', 'Очно', 'Любой формат'].map(format => <button key={format} aria-pressed={profile.format === format} className={profile.format === format ? 'is-selected' : ''} onClick={() => update({ format })}>{format}<span>{profile.format === format ? <Check size={20} /> : <Plus size={20} />}</span></button>)}</div>
 
           </>}
-          <div className="p-welcome-actions">{step > 1 && <button className="p-back" onClick={() => setStep(step - 1)} aria-label="Предыдущий шаг"><ArrowLeft size={22} /></button>}<Action onClick={advance}>{step === 4 ? 'К моему обзору' : 'Продолжить'}</Action><button className="p-text-button" onClick={() => step === 4 ? finish() : setStep(step + 1)}>Пропустить</button></div>
-        </section> : section === 'Обзор' ? <Overview universityIds={profile.universityIds} onUniversitiesChange={universityIds => update({ universityIds })} name={profile.name} interests={profile.interests} savedIds={savedIds} participation={participation} onTrack={startTracking} onUpdate={updateParticipation} onRemove={stopTracking} onOpen={openOpportunity} onExplore={() => switchSection('Возможности')} onEditInterests={() => { update({ complete: false }); setStep(2) }} /> : section === 'Портфолио' || section === 'Документы' ? <RecordsPage key={section} portfolio={section === 'Портфолио'} /> : section === 'Календарь' ? <CalendarView trackedIds={participation.map(entry => entry.id)} onOpen={openOpportunity} /> : section === 'Мои заявки' ? <Applications onRemove={stopTracking} gmailSync={gmailSync} participation={participation} onUpdate={updateParticipation} onExplore={() => switchSection('Возможности')} onOpen={openOpportunity} /> : section === 'Возможности' ? <Opportunities key={requestedOpportunity || 'feed'} initialItemId={requestedOpportunity || undefined} savedIds={savedIds} onSave={toggleSave} trackedIds={participation.map(p => p.id)} onTrack={startTracking} onViewOverview={() => switchSection('Мои заявки')} /> : section === 'Мой профиль' ? <ProfilePage profile={profile} onSave={update} /> : null}
+          <div className="p-welcome-actions">{step > 1 && <button className="p-back" onClick={() => setStep(step - 1)} aria-label="Предыдущий шаг"><ArrowLeft size={22} /></button>}<Action onClick={advance}>{step === 4 ? 'К моему обзору' : 'Продолжить'}</Action><button className="p-text-button" onClick={() => finish()}>Сразу к обзору</button></div>
+        </section> : section === 'Обзор' ? <Overview universityIds={profile.universityIds} onUniversitiesChange={universityIds => update({ universityIds })} name={profile.name} interests={profile.interests} savedIds={savedIds} participation={participation} onTrack={startTracking} onUpdate={updateParticipation} onRemove={stopTracking} onOpen={openOpportunity} onExplore={() => switchSection('Возможности')} onEditInterests={() => { update({ complete: false }); setStep(2) }} /> : section === 'Портфолио' || section === 'Документы' ? <RecordsPage key={section} portfolio={section === 'Портфолио'} /> : section === 'Календарь' ? <CalendarView trackedIds={participation.map(entry => entry.id)} onOpen={openOpportunity} /> : section === 'Мои заявки' ? <Applications onRemove={stopTracking} gmailSync={gmailSync} participation={participation} onUpdate={updateParticipation} onExplore={() => switchSection('Возможности')} onOpen={openOpportunity} /> : section === 'Возможности' ? <Opportunities key={requestedOpportunity || 'feed'} initialItemId={requestedOpportunity || undefined} savedIds={savedIds} onSave={toggleSave} trackedIds={participation.map(p => p.id)} onTrack={startTracking} onViewOverview={() => switchSection('Мои заявки')} /> : section === 'Подготовка' ? <Preparation interests={profile.interests} onEditInterests={() => { switchSection('Мой профиль'); returnToPreparation.current = true }} /> : section === 'Мой профиль' ? <ProfilePage profile={profile} onSave={changes => {
+          update(changes)
+          if (returnToPreparation.current) switchSection('Подготовка')
+        }} /> : null}
       </main>
     </div>
 

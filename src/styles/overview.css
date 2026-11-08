@@ -148,3 +148,34 @@
 .product-app .v-registration .v-event-mark{background:#272723!important}
 .product-app .v-registration .v-link-circle{color:#262621}
 @media(min-width:761px){.v-accessible-title + :is(.v-summary,.v-first-step){margin-right:48px}.v-accessible-title + .v-first-step{width:calc(100% - 48px)}}
+
+.v-matching {
+  border: 1px solid #dedbd6;
+  border-radius: 24px;
+  background: #f4f1e9;
+  padding: clamp(16px, 3vw, 30px);
+}
+.v-matching .v-block-heading > svg { color: #b53125; flex-shrink: 0; }
+.v-matching-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 265px), 1fr));
+  gap: 10px;
+  margin-top: 16px;
+}
+.v-matching-grid button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  text-align: left;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid #e3dfd6;
+  border-radius: 15px;
+  background: white;
+  color: #222;
+  cursor: pointer;
+}
+.v-matching-grid button:hover { border-color: #b53125; }
+.v-matching-grid strong, .v-matching-grid small { display: block; overflow-wrap: anywhere; }
+.v-matching-grid small { margin-top: 4px; color: #615e58; }
+.v-matching-more { margin-top: 16px; border: 0; background: transparent; padding: 0; color: #99281e; text-decoration: underline; cursor: pointer; }

@@ -58,70 +58,285 @@ function validScan(file: File) {
   return file.size > 0 && file.size <= maxFileSize && /\.(pdf|png|jpe?g|webp)$/i.test(file.name)
 }
 
-function ScanPreview({ file }: { file: StoredDocument }) {
-  const host = useRef<HTMLDivElement>(null)
-  const [url, setUrl] = useState('')
+const pdfThumbnailCache = new Map<string, string>()
+let pdfModulePromise: Promise<typeof import('pdfjs-dist')> | null = null
+
+function getPdfModule(): Promise<typeof import('pdfjs-dist')> {
+  if (!pdfModulePromise) {
+    pdfModulePromise = (async () => {
+      const [pdf, worker] = await Promise.all([
+        import('pdfjs-dist'),
+        import('pdfjs-dist/build/pdf.worker.min.mjs?url'),
+      ])
+      pdf.GlobalWorkerOptions.workerSrc = worker.default
+      return pdf
+    })()
+  }
+  return pdfModulePromise
+}
+
+async function renderPdfThumbnail(file: File, signal?: AbortSignal): Promise<string> {
+  const cacheKey = `${file.name}_${file.size}_${file.lastModified}`
+  const cached = pdfThumbnailCache.get(cacheKey)
+  if (cached) return cached
+
+  if (signal?.aborted) throw new DOMException('Aborted', 'AbortError')
+  const pdf = await getPdfModule()
+  if (signal?.aborted) throw new DOMException('Aborted', 'AbortError')
+
+  const buffer = await file.arrayBuffer()
+  if (signal?.aborted) throw new DOMException('Aborted', 'AbortError')
+
+  const loading = pdf.getDocument({
+    data: new Uint8Array(buffer),
+    isEvalSupported: false,
+    enableXfa: false,
+  })
+
+  let document: import('pdfjs-dist').PDFDocumentProxy | null = null
+  try {
+    document = await loading.promise
+    if (signal?.aborted) throw new DOMException('Aborted', 'AbortError')
+
+    const page = await document.getPage(1)
+    const base = page.getViewport({ scale: 1 })
+    const targetScale = Math.min(2.5, Math.max(1, 800 / Math.max(base.width, base.height)))
+    const viewport = page.getViewport({ scale: targetScale })
+
+    const canvas = window.document.createElement('canvas')
+    canvas.width = Math.ceil(viewport.width)
+    canvas.height = Math.ceil(viewport.height)
+
+    await page.render({ canvas, viewport, background: '#ffffff' }).promise
+    if (signal?.aborted) throw new DOMException('Aborted', 'AbortError')
+
+    const dataUrl = canvas.toDataURL('image/png')
+    page.cleanup()
+    canvas.width = canvas.height = 0
+
+    pdfThumbnailCache.set(cacheKey, dataUrl)
+    return dataUrl
+  } finally {
+    if (document) {
+      await document.destroy().catch(() => {})
+    }
+  }
+}
+
+function ScanPreview({
+  file,
+  title,
+  index,
+  total,
+}: {
+  file: StoredDocument
+  title?: string
+  index?: number
+  total?: number
+}) {
+  const [thumbUrl, setThumbUrl] = useState<string>('')
+  const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState(false)
   const [ratio, setRatio] = useState<number>()
-  const [original, setOriginal] = useState('')
+  const originalUrl = useRef<string>('')
+
+  const isPdf = /\.pdf$/i.test(file.name) || (file.file && file.file.type === 'application/pdf')
+
   useEffect(() => {
     let active = true
-    let objectUrl = ''
-    let originalUrl = ''
-    let cancel = () => {}
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return
-      observer.disconnect()
-      originalUrl = URL.createObjectURL(file.file)
-      setOriginal(originalUrl)
-      void (async () => {
-        let preview: Blob = file.file
-        if (/\.pdf$/i.test(file.name)) {
-          const [pdf, worker] = await Promise.all([
-            import('pdfjs-dist'),
-            import('pdfjs-dist/build/pdf.worker.min.mjs?url'),
-          ])
-          if (!active) return
-          pdf.GlobalWorkerOptions.workerSrc = worker.default
-          const loading = pdf.getDocument({ data: new Uint8Array(await file.file.arrayBuffer()), isEvalSupported: false })
-          cancel = () => { void loading.destroy().catch(() => {}) }
-          try {
-            const document = await loading.promise
-            const page = await document.getPage(1)
-            const base = page.getViewport({ scale: 1 })
-            const viewport = page.getViewport({ scale: 750 / Math.max(base.width, base.height) })
-            const canvas = window.document.createElement('canvas')
-            canvas.width = Math.ceil(viewport.width)
-            canvas.height = Math.ceil(viewport.height)
-            await page.render({ canvas, viewport }).promise
-            preview = await new Promise<Blob>(resolve => canvas.toBlob(blob => resolve(blob ?? file.file), 'image/png'))
-          } finally {
-            if (active) await loading.destroy()
-          }
-        }
+    const abort = new AbortController()
+
+    if (!file?.file) {
+      setLoading(false)
+      setLoadError(true)
+      return
+    }
+
+    if (!originalUrl.current) {
+      try {
+        originalUrl.current = URL.createObjectURL(file.file)
+      } catch {
+        setLoadError(true)
+        setLoading(false)
+        return
+      }
+    }
+
+    if (!isPdf) {
+      const imgUrl = URL.createObjectURL(file.file)
+      setThumbUrl(imgUrl)
+      setLoading(false)
+      return () => {
+        abort.abort()
+        URL.revokeObjectURL(imgUrl)
+      }
+    }
+
+    const cacheKey = `${file.name}_${file.file.size}_${file.file.lastModified}`
+    const cached = pdfThumbnailCache.get(cacheKey)
+    if (cached) {
+      setThumbUrl(cached)
+      setLoading(false)
+      return
+    }
+
+    setLoading(true)
+    setLoadError(false)
+
+    renderPdfThumbnail(file.file, abort.signal)
+      .then(dataUrl => {
         if (!active) return
-        objectUrl = preview === file.file ? originalUrl : URL.createObjectURL(preview)
-        setUrl(objectUrl)
-      })().catch(() => {})
-    }, { rootMargin: '160px' })
-    if (host.current) observer.observe(host.current)
+        setThumbUrl(dataUrl)
+        setLoading(false)
+      })
+      .catch(err => {
+        if (!active || abort.signal.aborted) return
+        console.warn('PDF thumbnail generation failed for', file.name, err)
+        setLoadError(true)
+        setLoading(false)
+      })
+
     return () => {
       active = false
-      observer.disconnect()
-      cancel()
-      if (objectUrl && objectUrl !== originalUrl) URL.revokeObjectURL(objectUrl)
-      if (originalUrl) URL.revokeObjectURL(originalUrl)
+      abort.abort()
     }
-  }, [file])
-  return <div ref={host} className="records-preview" style={ratio ? { aspectRatio: ratio } : undefined}>
-    {original && <a href={original} target="_blank" rel="noreferrer" aria-label="Открыть оригинал скана">
-      {url && !/\.pdf$/i.test(file.name) || url && url !== original
-        ? <img src={url} alt="Скан документа" draggable={false} onLoad={event => {
-          const image = event.currentTarget
-          if (image.naturalHeight) setRatio(image.naturalWidth / image.naturalHeight)
-        }} onError={() => setUrl('')} />
-        : <>Открыть оригинал</>}
-    </a>}
-  </div>
+  }, [file, isPdf])
+
+  useEffect(() => () => {
+    if (originalUrl.current) {
+      URL.revokeObjectURL(originalUrl.current)
+      originalUrl.current = ''
+    }
+  }, [])
+
+  const href = originalUrl.current || undefined
+
+  return (
+    <div className="records-preview" style={ratio ? { aspectRatio: ratio } : undefined}>
+      {href ? (
+        <a
+          href={href}
+          target="_blank"
+          rel="noreferrer"
+          title={`Открыть оригинал: ${file.name}`}
+          aria-label={`Открыть оригинал скана: ${file.name}`}
+        >
+          {loading && !thumbUrl ? (
+            <div className="records-preview-loading" aria-label="Загрузка скана…">
+              <span className="records-preview-spinner" />
+              <small>Загрузка скана…</small>
+            </div>
+          ) : thumbUrl ? (
+            <img
+              src={thumbUrl}
+              alt={title ? `Скан: ${title}` : `Скан документа ${file.name}`}
+              draggable={false}
+              onLoad={e => {
+                const img = e.currentTarget
+                if (img.naturalHeight && img.naturalWidth) {
+                  setRatio(img.naturalWidth / img.naturalHeight)
+                }
+              }}
+              onError={() => {
+                if (!isPdf) setLoadError(true)
+              }}
+            />
+          ) : loadError ? (
+            <div className="records-preview-fallback">
+              <object
+                data={`${href}#page=1&view=Fit`}
+                type="application/pdf"
+                title={file.name}
+                aria-hidden="true"
+              />
+              <span className="records-preview-fallback-label">
+                <FileText size={16} /> <span>{file.name}</span>
+              </span>
+            </div>
+          ) : (
+            <div className="records-preview-loading" aria-label="Загрузка скана…">
+              <span className="records-preview-spinner" />
+              <small>Загрузка скана…</small>
+            </div>
+          )}
+        </a>
+      ) : (
+        <div className="records-preview-loading">
+          <span className="records-preview-spinner" />
+        </div>
+      )}
+      <span className="records-preview-badge" aria-hidden="true">
+        {isPdf ? 'PDF' : 'Скан'}
+        {total && total > 1 && typeof index === 'number' ? ` · ${index + 1}/${total}` : ''}
+      </span>
+    </div>
+  )
+}
+
+function AchievementScans({
+  files,
+  title,
+  onAttachMore,
+}: {
+  files: StoredDocument[]
+  title: string
+  onAttachMore?: () => void
+}) {
+  const [active, setActive] = useState(0)
+
+  if (!files.length) {
+    return (
+      <div className="records-preview records-preview-empty">
+        <div className="records-preview-placeholder">
+          <Award size={26} strokeWidth={1.4} />
+          <span>Скан не прикреплён</span>
+        </div>
+        {onAttachMore && (
+          <button type="button" className="records-preview-attach-btn" onClick={onAttachMore}>
+            <Plus size={14} /> Прикрепить скан
+          </button>
+        )}
+      </div>
+    )
+  }
+
+  const activeIndex = Math.min(active, files.length - 1)
+  const currentFile = files[activeIndex]
+
+  return (
+    <div className="records-scans-wrapper">
+      {files.length > 1 && (
+        <div className="records-scans-tabs" role="tablist" aria-label="Сканы достижения">
+          {files.map((file, idx) => (
+            <button
+              key={file.id}
+              type="button"
+              role="tab"
+              aria-selected={idx === activeIndex}
+              className={`records-scan-tab ${idx === activeIndex ? 'is-active' : ''}`}
+              onClick={e => {
+                e.stopPropagation()
+                setActive(idx)
+              }}
+              title={file.name}
+            >
+              Скан {idx + 1}
+            </button>
+          ))}
+          <span className="records-scans-count">
+            {files.length} {files.length >= 2 && files.length <= 4 ? 'скана' : 'сканов'}
+          </span>
+        </div>
+      )}
+      <ScanPreview
+        key={currentFile.id}
+        file={currentFile}
+        title={title}
+        index={activeIndex}
+        total={files.length}
+      />
+    </div>
+  )
 }
 
 function achievementYear(item: Achievement) {
@@ -473,7 +688,16 @@ export default function RecordsPage({ portfolio }: { portfolio: boolean }) {
           {!pinned && pinnedCount > 0 && <h2 className="records-group-title">Все остальные награды</h2>}
           <div className="records-grid" data-dense={!pinned && group.length >= 12 || undefined}>
           {group.map(item => {
-          const files = (records?.documents ?? []).filter(file => file.achievementId === item.id)
+          let files = (records?.documents ?? []).filter(file => file.achievementId === item.id)
+          if (!files.length && records?.documents) {
+            const titleLower = item.title.trim().toLowerCase()
+            const matched = records.documents.filter(file => {
+              if (file.achievementId && file.achievementId !== item.id) return false
+              const nameLower = file.name.trim().toLowerCase().replace(/\.[^.]+$/, '')
+              return nameLower === titleLower || nameLower.includes(titleLower) || titleLower.includes(nameLower)
+            })
+            if (matched.length) files = matched
+          }
           const diploma = { ...blankDiploma, ...item.diploma, title: item.title, result: item.result }
           return <article className="records-card" key={item.id} data-achievement={item.id}
             data-dragging={drag?.from === item.id || undefined} data-drop-target={drag?.to === item.id && drag.from !== item.id || undefined}>
@@ -505,7 +729,7 @@ export default function RecordsPage({ portfolio }: { portfolio: boolean }) {
               }}
               onLostPointerCapture={() => { dragRef.current = null; setDrag(null) }}
             ><GripVertical size={20} /></button>
-            {!item.scanHidden && files[0] && <ScanPreview file={files[0]} />}
+            <AchievementScans files={files} title={item.title} onAttachMore={() => openForm(item)} />
             <div className="records-card-title">
               <h2 title={item.title}>{item.title}</h2>
               <span className="records-result">{[item.result, item.diploma?.degree && item.diploma.degree + ' степень'].filter(Boolean).join(' · ')}</span>
@@ -522,9 +746,9 @@ export default function RecordsPage({ portfolio }: { portfolio: boolean }) {
               }), item.pinned ? 'Награда откреплена.' : 'Награда закреплена.')}>
                 <Pin size={14} /> {item.pinned ? 'Открепить' : 'Закрепить'}
               </button>
-              {files.length > 0 && <button disabled={busy} aria-pressed={!!item.scanHidden} onClick={() => void save(current => ({
-                ...current, achievements: current.achievements.map(record => record.id === item.id ? { ...record, scanHidden: !record.scanHidden } : record),
-              }), item.scanHidden ? 'Скан показан.' : 'Скан скрыт.')}>{item.scanHidden ? 'Показать скан' : 'Скрыть скан'}</button>}
+              {files.length > 0 && <button type="button" disabled={busy} onClick={() => download(files[0])} title={`Скачать скан: ${files[0].name}`}>
+                <Download size={14} /> Скачать
+              </button>}
               <button disabled={busy} onClick={() => openForm(item)}>Изменить</button>
               <button disabled={busy} aria-label={'Удалить ' + item.title} onClick={() => {
                 setPendingDelete(item)

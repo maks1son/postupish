@@ -50,7 +50,7 @@ test('concurrent sync shares one scan and refresh, persists a complete snapshot 
     return upstream(url)
   })
   const calls = await Promise.all([app.call('sync', 'POST'), app.call('sync', 'POST')])
-  assert.equal(refreshes, 1); assert.equal(queries, trackingProviders.length)
+  assert.equal(refreshes, 1); assert.equal(queries, new Set(trackingProviders.map(provider => provider.query)).size)
   for (const result of calls) { assert.equal(result.status, 200); assert.equal(result.body.evidence[0].messageId, 'new') }
   await app.restart()
   const status = await app.call('status')

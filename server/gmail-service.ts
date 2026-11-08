@@ -84,22 +84,23 @@ export function createGmailService(storageRoot = resolve('.local'), options: Ser
     syncing = (async () => {
       try {
         const found = new Map<string, OlympiadEvidence>()
-        for (const provider of trackingProviders) {
+        const queries = new Set(trackingProviders.map(provider => provider.query))
+        for (const query of queries) {
           let page: string | undefined
           for (let batch = 0; batch < 5; batch++) {
-            const params = new URLSearchParams({ q: `${provider.query} after:${TRACKING_SEASON.slice(0, 4)}/08/01 before:${TRACKING_SEASON.slice(5)}/08/01 -in:spam -in:trash`, maxResults: '100', ...(page ? { pageToken: page } : {}) })
+            const params = new URLSearchParams({ q: `${query} after:${TRACKING_SEASON.slice(0, 4)}/08/01 before:${TRACKING_SEASON.slice(5)}/08/01 -in:spam -in:trash`, maxResults: '100', ...(page ? { pageToken: page } : {}) })
             const list = await api(`messages?${params}`)
             const messages = (list.messages || []) as { id: string }[]
             for (let offset = 0; offset < messages.length; offset += 8) {
               const events = await Promise.all(messages.slice(offset, offset + 8).map(async message => {
                 const full = await api(`messages/${encodeURIComponent(message.id)}?format=full`) as GmailMessage
-                return recognizeOlympiadMail(full, TRACKING_SEASON, provider.id)
+                return recognizeOlympiadMail(full, TRACKING_SEASON)
               }))
-              for (const event of events) if (event) found.set(`${provider.id}:${event.messageId}`, event)
+              for (const event of events) if (event) found.set(`${event.opportunityId}:${event.messageId}`, event)
             }
             page = list.nextPageToken; if (!page) break
           }
-          if (page) throw new Error(`Слишком много писем: ${provider.name}. Проверка не завершена, предыдущие подтверждения сохранены.`)
+          if (page) throw new Error(`Слишком много писем по одному источнику. Проверка не завершена, предыдущие подтверждения сохранены.`)
         }
         const nextEvidence = [...found.values()].sort((a, b) => a.receivedAt.localeCompare(b.receivedAt))
         const checked = new Date().toISOString()
