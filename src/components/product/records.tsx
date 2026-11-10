@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { Award, Download, FileText, GripVertical, Pin, Plus, Trash2 } from 'lucide-react'
+import { Award, Download, FileText, GripVertical, Pin, Plus, Sparkles, Trash2 } from 'lucide-react'
 import { diplomaFields, type DiplomaFields } from './diploma-fields'
 import { DiplomaBenefits, hasDiplomaBenefit } from './diploma-benefits'
+import { AchievementModal } from './achievement-modal'
 import '@/styles/records.css'
 
 type Achievement = { id: string; title: string; organizer: string; date: string; result: string; diploma?: DiplomaFields; scanHidden?: boolean; pinned?: boolean }
@@ -357,6 +358,7 @@ export default function RecordsPage({
   const [benefitsOnly, setBenefitsOnly] = useState(false)
   const [recentOnly, setRecentOnly] = useState(false)
   const [gradeFilter, setGradeFilter] = useState('')
+  const [selectedAchievement, setSelectedAchievement] = useState<Achievement | null>(null)
   const [records, setRecords] = useState<Records | null>(null)
   const [drag, setDrag] = useState<{ from: string; to: string } | null>(null)
   const pointer = useRef({ x: 0, y: 0 })
@@ -708,7 +710,12 @@ export default function RecordsPage({
           }
           const diploma = { ...blankDiploma, ...item.diploma, title: item.title, result: item.result }
           return <article className="records-card" key={item.id} data-achievement={item.id}
-            data-dragging={drag?.from === item.id || undefined} data-drop-target={drag?.to === item.id && drag.from !== item.id || undefined}>
+            data-dragging={drag?.from === item.id || undefined} data-drop-target={drag?.to === item.id && drag.from !== item.id || undefined}
+            onClick={event => {
+              const target = event.target as HTMLElement
+              if (target.closest('button, a, input, select, textarea, .records-grip, .records-actions')) return
+              setSelectedAchievement(item)
+            }}>
             <button type="button" className="records-grip" disabled={busy}
               aria-label={`Переместить «${item.title}». Используй стрелки вверх и вниз`}
               onKeyDown={event => {
@@ -747,7 +754,23 @@ export default function RecordsPage({
               {diplomaFields.filter(({ key }) => !['title', 'result', 'degree'].includes(key) && item.diploma?.[key]).map(({ key, label }) =>
                 <div key={key} data-field={key}><dt>{label}</dt><dd title={item.diploma?.[key]}>{item.diploma?.[key]}</dd></div>)}
             </dl>}
-            <DiplomaBenefits diploma={diploma} isPremium={isPremium} onOpenPlus={onOpenPlus} />
+            <DiplomaBenefits
+              diploma={diploma}
+              isPremium={isPremium}
+              onOpenPlus={onOpenPlus}
+              onOpenModal={() => setSelectedAchievement(item)}
+            />
+            <button
+              type="button"
+              className="records-card-open-modal-btn"
+              onClick={event => {
+                event.stopPropagation()
+                setSelectedAchievement(item)
+              }}
+            >
+              <Sparkles size={14} aria-hidden="true" />
+              <span>Карточка достижения и льготы в 100 вузах</span>
+            </button>
             <div className="records-actions">
               <button disabled={busy} aria-pressed={!!item.pinned} onClick={() => void save(current => ({
                 ...current, achievements: current.achievements.map(record => record.id === item.id ? { ...record, pinned: !record.pinned } : record),
@@ -796,6 +819,26 @@ export default function RecordsPage({
             </div>
           </article>
         ))}</div>}
+
+      {portfolio && selectedAchievement && (
+        <AchievementModal
+          achievement={selectedAchievement}
+          files={
+            records?.documents.filter(
+              file => file.achievementId === selectedAchievement.id ||
+                file.name.toLowerCase().includes(selectedAchievement.title.toLowerCase())
+            ) ?? []
+          }
+          isPremium={isPremium}
+          onClose={() => setSelectedAchievement(null)}
+          onOpenPlus={onOpenPlus}
+          onEdit={achievement => {
+            setSelectedAchievement(null)
+            openForm(achievement)
+          }}
+          onDownloadScan={download}
+        />
+      )}
     </section>
   )
 }
