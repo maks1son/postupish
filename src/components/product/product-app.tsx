@@ -2,17 +2,18 @@ import UniversityPicker from './university-picker'
 import { readUniversityIds } from './universities'
 import { sitePath } from '@/lib/site-path'
 import { useEffect, useRef, useState } from 'react'
-import { ArrowLeft, ArrowRight, Bell, CalendarDays, Check, GraduationCap, FileText, House, Layers, LayoutGrid, Menu, Pencil, Plus, Square, Star, UserRound, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Bell, CalendarDays, Check, FileText, House, Layers, LayoutGrid, Menu, Pencil, Plus, Sparkles, Square, Star, UserRound, X } from 'lucide-react'
 import { BrandLogo } from '@/components/ui/brand-logo'
 import '@/styles/product.css'
 import '@/styles/dashboard-accents.css'
+import '@/styles/postupish-plus.css'
 import Opportunities from './opportunities'
 import Overview from './overview'
 import Applications from './applications'
 import CalendarView from './calendar'
 import RecordsPage from './records'
 import ProfilePage from './profile'
-import Preparation from './preparation'
+import { PostupishPlusModal } from './postupish-plus-modal'
 import { useGmailSync } from './gmail-sync'
 import { readParticipation, type Participation } from './season-data'
 import { interestOptions, opportunities } from './opportunities-data'
@@ -33,10 +34,22 @@ function sectionFromUrl(): Section {
   const section = (hashSection ?? params.get('section')) as Section
   return sections.includes(section) ? section : params.has('gmail') ? 'Мои заявки' : 'Обзор'
 }
+function shouldOpenPlusFromUrl(): boolean {
+  const params = new URLSearchParams(window.location.search)
+  const hash = window.location.hash.toLowerCase()
+  return params.has('plus') || hash.includes('plus')
+}
 const key = 'postupish.workspace.v1'
 const emptyProfile: Profile = { name: '', grade: '', region: '', interests: [], universityIds: [], goal: '', format: '', complete: false }
 const subjects = interestOptions
-const navigation = [{ title: 'Обзор', icon: House }, { title: 'Возможности', icon: LayoutGrid }, { title: 'Подготовка', icon: GraduationCap }, { title: 'Мои заявки', icon: Layers }, { title: 'Календарь', icon: CalendarDays }, { title: 'Портфолио', icon: Star }, { title: 'Документы', icon: FileText }] as const
+const navigation = [
+  { title: 'Обзор', icon: House },
+  { title: 'Возможности', icon: LayoutGrid },
+  { title: 'Мои заявки', icon: Layers },
+  { title: 'Календарь', icon: CalendarDays },
+  { title: 'Портфолио', icon: Star },
+  { title: 'Документы', icon: FileText }
+] as const
 function readSaved(): Saved {
   try {
     const value = JSON.parse(localStorage.getItem(key) || 'null')
@@ -52,6 +65,7 @@ function Action({ children, onClick, type = 'button' }: { children: React.ReactN
 export default function ProductApp() {
   const [saved, setSaved] = useState<Saved>(readSaved)
   const [section, setSection] = useState<Section>(sectionFromUrl)
+  const [plusModalOpen, setPlusModalOpen] = useState(shouldOpenPlusFromUrl)
   const [step, setStep] = useState(1)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [custom, setCustom] = useState('')
@@ -71,7 +85,12 @@ export default function ProductApp() {
   const sidebar = useRef<HTMLElement>(null)
   const menuButton = useRef<HTMLButtonElement>(null)
   useEffect(() => {
-    const restore = () => { setSection(sectionFromUrl()); setRequestedOpportunity(opportunityFromUrl()); setMobileOpen(false) }
+    const restore = () => {
+      setSection(sectionFromUrl())
+      setRequestedOpportunity(opportunityFromUrl())
+      setMobileOpen(false)
+      if (shouldOpenPlusFromUrl()) setPlusModalOpen(true)
+    }
     window.addEventListener('popstate', restore)
     return () => window.removeEventListener('popstate', restore)
   }, [])
@@ -112,8 +131,7 @@ export default function ProductApp() {
     const url = new URL(window.location.href); url.searchParams.delete('gmail'); url.searchParams.delete('section'); url.hash = new URLSearchParams(opportunity ? { section: title, opportunity } : { section: title }).toString()
     window.history.pushState(null, '', url); setSection(title)
   }
-  const returnToPreparation = useRef(false)
-  const switchSection = (title: Section) => { returnToPreparation.current = false; setRequestedOpportunity(null); navigate(title); setMobileOpen(false); setNoticeOpen(false) }
+  const switchSection = (title: Section) => { setRequestedOpportunity(null); navigate(title); setMobileOpen(false); setNoticeOpen(false) }
   const openOpportunity = (id: string) => { setRequestedOpportunity(id); navigate('Возможности', id); setMobileOpen(false); setNoticeOpen(false) }
   const startTracking = (id: string) => { setDismissedIds(ids => ids.filter(value => value !== id)); setParticipation(entries => entries.some(p => p.id === id) ? entries : [...entries, { id, status: 'planned', stages: {} }]) }
   const stopTracking = (id: string) => { setDismissedIds(ids => [...new Set([...ids, id])]); setParticipation(entries => entries.filter(p => p.id !== id)) }
@@ -129,7 +147,21 @@ export default function ProductApp() {
     <div className="p-workspace">
       <header className="p-topbar">
         <button ref={menuButton} className="p-mobile-toggle" aria-label={mobileOpen ? 'Закрыть меню' : 'Открыть меню'} aria-expanded={mobileOpen} onClick={() => setMobileOpen(!mobileOpen)}>{mobileOpen ? <X /> : <Menu />}</button>
-        <div className="p-topbar-right"><div className="p-notification-wrap"><button className="p-icon-button" aria-label="Уведомления" aria-expanded={noticeOpen} onClick={() => setNoticeOpen(!noticeOpen)}><Bell size={23} strokeWidth={1.6} /></button>{noticeOpen && <div className="p-notifications" role="status"><strong>Пока без уведомлений</strong><p>Сохранённые возможности — в обзоре.</p></div>}</div></div>
+        <div className="p-topbar-right">
+          <button
+            type="button"
+            className="p-plus-cta-button"
+            onClick={() => setPlusModalOpen(true)}
+            aria-label="Открыть Поступишь+"
+          >
+            <Sparkles size={16} aria-hidden="true" />
+            <span>Открыть Поступишь+</span>
+          </button>
+          <div className="p-notification-wrap">
+            <button className="p-icon-button" aria-label="Уведомления" aria-expanded={noticeOpen} onClick={() => setNoticeOpen(!noticeOpen)}><Bell size={23} strokeWidth={1.6} /></button>
+            {noticeOpen && <div className="p-notifications" role="status"><strong>Пока без уведомлений</strong><p>Сохранённые возможности — в обзоре.</p></div>}
+          </div>
+        </div>
       </header>
       {storageError && <p className="p-storage-error" role="status">Браузер не позволяет сохранить данные. Они доступны до перезагрузки.</p>}
       <main id="product-content" className={onboarding ? 'p-main p-onboarding' : 'p-main'}>
@@ -152,12 +184,31 @@ export default function ProductApp() {
 
           </>}
           <div className="p-welcome-actions">{step > 1 && <button className="p-back" onClick={() => setStep(step - 1)} aria-label="Предыдущий шаг"><ArrowLeft size={22} /></button>}<Action onClick={advance}>{step === 4 ? 'К моему обзору' : 'Продолжить'}</Action><button className="p-text-button" onClick={() => finish()}>Сразу к обзору</button></div>
-        </section> : section === 'Обзор' ? <Overview universityIds={profile.universityIds} onUniversitiesChange={universityIds => update({ universityIds })} name={profile.name} interests={profile.interests} savedIds={savedIds} participation={participation} onTrack={startTracking} onUpdate={updateParticipation} onRemove={stopTracking} onOpen={openOpportunity} onExplore={() => switchSection('Возможности')} onEditInterests={() => { update({ complete: false }); setStep(2) }} /> : section === 'Портфолио' || section === 'Документы' ? <RecordsPage key={section} portfolio={section === 'Портфолио'} /> : section === 'Календарь' ? <CalendarView trackedIds={participation.map(entry => entry.id)} onOpen={openOpportunity} /> : section === 'Мои заявки' ? <Applications onRemove={stopTracking} gmailSync={gmailSync} participation={participation} onUpdate={updateParticipation} onExplore={() => switchSection('Возможности')} onOpen={openOpportunity} /> : section === 'Возможности' ? <Opportunities key={requestedOpportunity || 'feed'} initialItemId={requestedOpportunity || undefined} savedIds={savedIds} onSave={toggleSave} trackedIds={participation.map(p => p.id)} onTrack={startTracking} onViewOverview={() => switchSection('Мои заявки')} /> : section === 'Подготовка' ? <Preparation interests={profile.interests} onEditInterests={() => { switchSection('Мой профиль'); returnToPreparation.current = true }} /> : section === 'Мой профиль' ? <ProfilePage profile={profile} onSave={changes => {
-          update(changes)
-          if (returnToPreparation.current) switchSection('Подготовка')
-        }} /> : null}
+        </section> : section === 'Обзор' ? <Overview universityIds={profile.universityIds} onUniversitiesChange={universityIds => update({ universityIds })} name={profile.name} interests={profile.interests} savedIds={savedIds} participation={participation} onTrack={startTracking} onUpdate={updateParticipation} onRemove={stopTracking} onOpen={openOpportunity} onExplore={() => switchSection('Возможности')} onEditInterests={() => { update({ complete: false }); setStep(2) }} /> : section === 'Портфолио' || section === 'Документы' ? <RecordsPage key={section} portfolio={section === 'Портфолио'} /> : section === 'Календарь' ? <CalendarView trackedIds={participation.map(entry => entry.id)} onOpen={openOpportunity} /> : section === 'Мои заявки' ? <Applications onRemove={stopTracking} gmailSync={gmailSync} participation={participation} onUpdate={updateParticipation} onExplore={() => switchSection('Возможности')} onOpen={openOpportunity} /> : section === 'Возможности' ? <Opportunities key={requestedOpportunity || 'feed'} initialItemId={requestedOpportunity || undefined} savedIds={savedIds} onSave={toggleSave} trackedIds={participation.map(p => p.id)} onTrack={startTracking} onViewOverview={() => switchSection('Мои заявки')} /> : section === 'Подготовка' ? (
+          <section className="p-archived-section" aria-labelledby="prep-archived-title">
+            <div className="p-archived-card">
+              <span className="p-archived-badge">Раздел обновляется</span>
+              <h1 id="prep-archived-title">Раздел «Подготовка» временно недоступен</h1>
+              <p>
+                Мы архивировали старый формат занятий с репетиторами и готовим новый формат персонального сопровождения в «Поступишь+».
+              </p>
+              <p className="p-archived-note">
+                Каталог олимпиад (55+ направлений), официальные условия участия и календарь доступны в полном объёме.
+              </p>
+              <div className="p-archived-actions">
+                <button type="button" className="p-archived-btn" onClick={() => switchSection('Обзор')}>
+                  Перейти в «Обзор»
+                </button>
+                <button type="button" className="p-archived-plus-btn" onClick={() => setPlusModalOpen(true)}>
+                  <Sparkles size={16} aria-hidden="true" />
+                  <span>Узнать о «Поступишь+»</span>
+                </button>
+              </div>
+            </div>
+          </section>
+        ) : section === 'Мой профиль' ? <ProfilePage profile={profile} onSave={changes => update(changes)} /> : null}
       </main>
     </div>
-
+    <PostupishPlusModal open={plusModalOpen} onClose={() => setPlusModalOpen(false)} />
   </div>
 }
