@@ -15,6 +15,7 @@ import RecordsPage from './records'
 import ProfilePage from './profile'
 import { PostupishPlusModal } from './postupish-plus-modal'
 import BorderTraceButton from '@/components/ui/buildwithme-border-trace-button'
+import { readDevPremium, writeDevPremium } from '@/lib/dev-mode'
 import { useGmailSync } from './gmail-sync'
 import { readParticipation, type Participation } from './season-data'
 import { interestOptions, opportunities } from './opportunities-data'
@@ -67,6 +68,7 @@ export default function ProductApp() {
   const [saved, setSaved] = useState<Saved>(readSaved)
   const [section, setSection] = useState<Section>(sectionFromUrl)
   const [plusModalOpen, setPlusModalOpen] = useState(shouldOpenPlusFromUrl)
+  const [devPremium, setDevPremium] = useState<boolean>(readDevPremium)
   const [step, setStep] = useState(1)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [custom, setCustom] = useState('')
@@ -133,6 +135,10 @@ export default function ProductApp() {
     window.history.pushState(null, '', url); setSection(title)
   }
   const switchSection = (title: Section) => { setRequestedOpportunity(null); navigate(title); setMobileOpen(false); setNoticeOpen(false) }
+  const handleToggleDevPremium = (active: boolean) => {
+    setDevPremium(active)
+    writeDevPremium(active)
+  }
   const openOpportunity = (id: string) => { setRequestedOpportunity(id); navigate('Возможности', id); setMobileOpen(false); setNoticeOpen(false) }
   const startTracking = (id: string) => { setDismissedIds(ids => ids.filter(value => value !== id)); setParticipation(entries => entries.some(p => p.id === id) ? entries : [...entries, { id, status: 'planned', stages: {} }]) }
   const stopTracking = (id: string) => { setDismissedIds(ids => [...new Set([...ids, id])]); setParticipation(entries => entries.filter(p => p.id !== id)) }
@@ -193,7 +199,7 @@ export default function ProductApp() {
 
           </>}
           <div className="p-welcome-actions">{step > 1 && <button className="p-back" onClick={() => setStep(step - 1)} aria-label="Предыдущий шаг"><ArrowLeft size={22} /></button>}<Action onClick={advance}>{step === 4 ? 'К моему обзору' : 'Продолжить'}</Action><button className="p-text-button" onClick={() => finish()}>Сразу к обзору</button></div>
-        </section> : section === 'Обзор' ? <Overview universityIds={profile.universityIds} onUniversitiesChange={universityIds => update({ universityIds })} name={profile.name} interests={profile.interests} savedIds={savedIds} participation={participation} onTrack={startTracking} onUpdate={updateParticipation} onRemove={stopTracking} onOpen={openOpportunity} onExplore={() => switchSection('Возможности')} onEditInterests={() => { update({ complete: false }); setStep(2) }} /> : section === 'Портфолио' || section === 'Документы' ? <RecordsPage key={section} portfolio={section === 'Портфолио'} /> : section === 'Календарь' ? <CalendarView trackedIds={participation.map(entry => entry.id)} onOpen={openOpportunity} /> : section === 'Мои заявки' ? <Applications onRemove={stopTracking} gmailSync={gmailSync} participation={participation} onUpdate={updateParticipation} onExplore={() => switchSection('Возможности')} onOpen={openOpportunity} /> : section === 'Возможности' ? <Opportunities key={requestedOpportunity || 'feed'} initialItemId={requestedOpportunity || undefined} savedIds={savedIds} onSave={toggleSave} trackedIds={participation.map(p => p.id)} onTrack={startTracking} onViewOverview={() => switchSection('Мои заявки')} /> : section === 'Подготовка' ? (
+        </section> : section === 'Обзор' ? <Overview universityIds={profile.universityIds} onUniversitiesChange={universityIds => update({ universityIds })} name={profile.name} interests={profile.interests} savedIds={savedIds} participation={participation} onTrack={startTracking} onUpdate={updateParticipation} onRemove={stopTracking} onOpen={openOpportunity} onExplore={() => switchSection('Возможности')} onEditInterests={() => { update({ complete: false }); setStep(2) }} /> : section === 'Портфолио' || section === 'Документы' ? <RecordsPage key={section} portfolio={section === 'Портфолио'} isPremium={devPremium} onOpenPlus={() => setPlusModalOpen(true)} /> : section === 'Календарь' ? <CalendarView trackedIds={participation.map(entry => entry.id)} onOpen={openOpportunity} /> : section === 'Мои заявки' ? <Applications onRemove={stopTracking} gmailSync={gmailSync} participation={participation} onUpdate={updateParticipation} onExplore={() => switchSection('Возможности')} onOpen={openOpportunity} /> : section === 'Возможности' ? <Opportunities key={requestedOpportunity || 'feed'} initialItemId={requestedOpportunity || undefined} savedIds={savedIds} onSave={toggleSave} trackedIds={participation.map(p => p.id)} onTrack={startTracking} onViewOverview={() => switchSection('Мои заявки')} /> : section === 'Подготовка' ? (
           <section className="p-archived-section" aria-labelledby="prep-archived-title">
             <div className="p-archived-card">
               <span className="p-archived-badge">Раздел обновляется</span>
@@ -215,7 +221,7 @@ export default function ProductApp() {
               </div>
             </div>
           </section>
-        ) : section === 'Мой профиль' ? <ProfilePage profile={profile} onSave={changes => update(changes)} /> : null}
+        ) : section === 'Мой профиль' ? <ProfilePage profile={profile} onSave={changes => update(changes)} devPremium={devPremium} onToggleDevPremium={handleToggleDevPremium} /> : null}
       </main>
     </div>
     <PostupishPlusModal open={plusModalOpen} onClose={() => setPlusModalOpen(false)} />

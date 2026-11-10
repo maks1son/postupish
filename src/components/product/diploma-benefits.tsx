@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Sparkles, CheckCircle2, AlertCircle, ExternalLink } from 'lucide-react'
 import { findListedOlympiad, type DiplomaFields } from './diploma-fields'
 
 const hse = 'https://spb.hse.ru/mirror/pubs/share/1120663893'
@@ -14,6 +15,7 @@ const hseRows = [
   ['Олимпиада школьников СПбГУ', 'Информатика', 'БВИ', 'Информатика', [10, 11]],
   ['Ломоносов', 'Математика', 'БВИ', 'Математика', [10, 11]],
 ] as const
+
 const rules = [
   ...hseRows.map(([title, profile, benefit, subject, grades]) => ({
     title, profile, benefit, subject, grades: [...grades], program: spbProgram,
@@ -94,39 +96,162 @@ export function hasDiplomaBenefit(diploma: DiplomaFields) {
   return personal ? personal.confirmed : eligible && knownSeason && matching.length > 0
 }
 
-export function DiplomaBenefits({ diploma }: { diploma: DiplomaFields }) {
-  const { personal, covered, matching, eligible, knownSeason } = matchDiploma(diploma)
-  const listed = findListedOlympiad(diploma.title)
-  const [year, setYear] = useState(personal || hasDiplomaBenefit(diploma) ? 2026 : 2027)
+interface DiplomaBenefitsProps {
+  diploma: DiplomaFields
+  isPremium?: boolean
+  onOpenPlus?: () => void
+}
 
-  return <details className="records-benefits">
-    <summary>Льготы при поступлении</summary>
-    {listed && <p>Олимпиада найдена в перечне 2026/27. Для начисления проверяются правила конкретного вуза.</p>}
-    <label>Год приёма<select value={year} onChange={event => setYear(Number(event.target.value))}>
-      <option value={2027}>2027</option><option value={2026}>2026 · архив</option>
-    </select></label>
-    {year === 2027 ? <p>В базе пока нет проверенных правил на приём 2027 года. Правила 2026 года можно посмотреть для ориентира.</p>
-      : personal ? <div className="records-benefit">
-        <p>{personal.message}</p>
-        <div className="records-source-links">{personal.sources.map(([label, url]) =>
-          <a href={url} key={url} target="_blank" rel="noreferrer">{label} ↗</a>)}</div>
+export function DiplomaBenefits({ diploma, isPremium = false, onOpenPlus }: DiplomaBenefitsProps) {
+  const { personal, covered, matching, eligible } = matchDiploma(diploma)
+  const listed = findListedOlympiad(diploma.title)
+  const [year, setYear] = useState(2026)
+
+  // 1. FREE MODE PREVIEW (when Premium is OFF)
+  if (!isPremium) {
+    return (
+      <div className="records-plus-explainer-locked" aria-label="Что даёт это достижение">
+        <div className="records-plus-lock-top">
+          <span className="records-plus-badge">
+            <Sparkles size={12} aria-hidden="true" />
+            Поступишь+
+          </span>
+          <strong className="records-plus-lock-title">Что даёт это достижение</strong>
+        </div>
+        <p className="records-plus-lock-desc">
+          Подбор вузов и программ, проверка льгот (БВИ, 100 баллов, ИД) и ссылки на официальные правила приёма.
+        </p>
+        <button
+          type="button"
+          className="records-plus-lock-btn"
+          onClick={onOpenPlus}
+        >
+          <Sparkles size={13} aria-hidden="true" />
+          <span>Открыть Поступишь+</span>
+        </button>
       </div>
-      : !covered.length ? <p>Подтверждённая льгота по этому документу пока не найдена в правилах вузов.</p>
-      : !eligible ? <p>В найденных правилах нужен диплом победителя или призёра. Проверь вид документа и результат.</p>
-      : !diploma.profile || !diploma.grade || !diploma.year ? <p>Укажи профиль, класс и учебный год с диплома для сопоставления.</p>
-      : !knownSeason ? <p>Автоматическое сопоставление здесь проверено для дипломов сезона 2025/2026. Для другого сезона проверь условия приёмной комиссии.</p>
-      : !matching.length ? <p>В проверенной части базы нет совпадений по профилю и классу.</p>
-      : matching.map(rule => <div className="records-benefit" key={rule.university + rule.program}>
-        <strong>{rule.benefit} · {rule.university}</strong>
-        <p>{rule.program}</p>
-        <p>Победителям и призёрам за {rule.grades.join(' или ')} класс. Подтверждение: {rule.subject.toLocaleLowerCase('ru')} ≥ {rule.threshold} баллов.</p>
-        <a href={rule.source} target="_blank" rel="noreferrer">Правила приёма 2026 ↗</a>
-      </div>)}
-    <small>Проверено 7 ноября 2026. Правила зависят от года приёма и условий вуза. Итоговое право подтверждает приёмная комиссия.</small>
-    <div className="records-source-links">
-      <a href="https://spb.hse.ru/ba/pravaolimpyada" target="_blank" rel="noreferrer">Правила ВШЭ ↗</a>
-      <a href="https://www.cpk.msu.ru/" target="_blank" rel="noreferrer">Приёмная комиссия МГУ ↗</a>
-      <a href="https://rsr-olymp.ru/diploma" target="_blank" rel="noreferrer">Электронный диплом РСОШ ↗</a>
+    )
+  }
+
+  // 2. PREMIUM MODE (Verified breakdown of benefits and universities)
+  const hasMatches = matching.length > 0
+  const hasPersonal = personal !== null
+
+  return (
+    <div className="records-plus-explainer-unlocked" aria-label="Что даёт это достижение">
+      <div className="records-plus-unlocked-header">
+        <div className="records-plus-unlocked-brand">
+          <span className="records-plus-badge records-plus-badge-active">
+            <Sparkles size={12} aria-hidden="true" />
+            Поступишь+
+          </span>
+          <strong className="records-plus-unlocked-title">Что даёт это достижение</strong>
+        </div>
+        <span className="records-plus-verified-pill">Проверено</span>
+      </div>
+
+      <div className="records-plus-year-picker">
+        <label>Год приёма:
+          <select value={year} onChange={event => setYear(Number(event.target.value))}>
+            <option value={2026}>2026 · актуальные правила</option>
+            <option value={2027}>2027 · ориентир</option>
+          </select>
+        </label>
+      </div>
+
+      {year === 2027 ? (
+        <div className="records-benefit-item records-benefit-item-neutral">
+          <p className="records-benefit-msg">
+            В базе пока нет проверенных правил на приём 2027 года. Переключите на 2026 год для просмотра действующих условий.
+          </p>
+        </div>
+      ) : hasPersonal && personal ? (
+        <div className="records-benefit-item">
+          <div className="records-benefit-meta-row">
+            <span className={`records-benefit-tag ${personal.confirmed ? 'records-benefit-tag-confirmed' : 'records-benefit-tag-info'}`}>
+              {personal.confirmed ? 'Подтверждённая льгота' : 'Условия приёма'}
+            </span>
+          </div>
+          <p className="records-benefit-msg">{personal.message}</p>
+          <div className="records-benefit-links">
+            {personal.sources.map(([label, url]) => (
+              <a href={url} key={url} target="_blank" rel="noreferrer" className="records-benefit-link">
+                {label} <ExternalLink size={12} aria-hidden="true" />
+              </a>
+            ))}
+          </div>
+        </div>
+      ) : hasMatches ? (
+        <div className="records-benefit-matches-list">
+          {matching.map(rule => (
+            <div className="records-benefit-item" key={rule.university + rule.program}>
+              <div className="records-benefit-meta-row">
+                <span className="records-benefit-tag records-benefit-tag-bvi">
+                  <CheckCircle2 size={13} aria-hidden="true" />
+                  {rule.benefit}
+                </span>
+                <strong className="records-benefit-uni">{rule.university}</strong>
+              </div>
+              <p className="records-benefit-program">{rule.program}</p>
+              <p className="records-benefit-cond">
+                Победителям и призёрам за {rule.grades.join(' или ')} класс. Подтверждение ЕГЭ: {rule.subject.toLocaleLowerCase('ru')} ≥ {rule.threshold} баллов.
+              </p>
+              <a href={rule.source} target="_blank" rel="noreferrer" className="records-benefit-link">
+                Официальные правила приёма 2026 <ExternalLink size={12} aria-hidden="true" />
+              </a>
+            </div>
+          ))}
+        </div>
+      ) : listed ? (
+        <div className="records-benefit-item records-benefit-item-neutral">
+          <div className="records-benefit-meta-row">
+            <span className="records-benefit-tag records-benefit-tag-rsosh">
+              РСОШ · {listed.levels.length > 0 ? `${listed.levels.join(', ')} уровень` : 'В перечне'}
+            </span>
+          </div>
+          <p className="records-benefit-msg">
+            Олимпиада входит в перечень РСОШ. В проверенной базе пока нет точного сопоставления с этой специальностью — сверьтесь с правилами приёмной комиссии вашего вуза.
+          </p>
+          <div className="records-benefit-links">
+            <a href="https://rsr-olymp.ru/diploma" target="_blank" rel="noreferrer" className="records-benefit-link">
+              Электронный диплом РСОШ <ExternalLink size={12} aria-hidden="true" />
+            </a>
+          </div>
+        </div>
+      ) : !covered.length ? (
+        <div className="records-benefit-item records-benefit-item-unconfirmed">
+          <div className="records-benefit-meta-row">
+            <span className="records-benefit-tag records-benefit-tag-unconfirmed">
+              <AlertCircle size={13} aria-hidden="true" />
+              Применимость не подтверждена
+            </span>
+          </div>
+          <p className="records-benefit-msg">
+            Применимость к вузам не подтверждена официальным регламентом. Для данного достижения в проверенной базе проекта нет подтверждённых льгот.
+          </p>
+        </div>
+      ) : !eligible ? (
+        <div className="records-benefit-item records-benefit-item-unconfirmed">
+          <p className="records-benefit-msg">
+            Для льгот по правилам вузов необходим диплом победителя или призёра. Сертификат обычного участника под правила БВИ не подходит.
+          </p>
+        </div>
+      ) : (
+        <div className="records-benefit-item records-benefit-item-unconfirmed">
+          <p className="records-benefit-msg">
+            Укажите профиль, класс и учебный год с диплома для точного сопоставления с правилами приёма.
+          </p>
+        </div>
+      )}
+
+      <footer className="records-plus-unlocked-footer">
+        <small>Итоговое право на льготу подтверждает приёмная комиссия вуза.</small>
+        <div className="records-official-links">
+          <a href="https://spb.hse.ru/ba/pravaolimpyada" target="_blank" rel="noreferrer">ВШЭ ↗</a>
+          <a href="https://www.cpk.msu.ru/" target="_blank" rel="noreferrer">МГУ ↗</a>
+          <a href="https://rsr-olymp.ru/diploma" target="_blank" rel="noreferrer">РСОШ ↗</a>
+        </div>
+      </footer>
     </div>
-  </details>
+  )
 }

@@ -345,7 +345,15 @@ function achievementYear(item: Achievement) {
   return Number(years?.at(-1)) || null
 }
 
-export default function RecordsPage({ portfolio }: { portfolio: boolean }) {
+export default function RecordsPage({
+  portfolio,
+  isPremium = false,
+  onOpenPlus,
+}: {
+  portfolio: boolean
+  isPremium?: boolean
+  onOpenPlus?: () => void
+}) {
   const [benefitsOnly, setBenefitsOnly] = useState(false)
   const [recentOnly, setRecentOnly] = useState(false)
   const [gradeFilter, setGradeFilter] = useState('')
@@ -739,7 +747,7 @@ export default function RecordsPage({ portfolio }: { portfolio: boolean }) {
               {diplomaFields.filter(({ key }) => !['title', 'result', 'degree'].includes(key) && item.diploma?.[key]).map(({ key, label }) =>
                 <div key={key} data-field={key}><dt>{label}</dt><dd title={item.diploma?.[key]}>{item.diploma?.[key]}</dd></div>)}
             </dl>}
-            <DiplomaBenefits diploma={diploma} />
+            <DiplomaBenefits diploma={diploma} isPremium={isPremium} onOpenPlus={onOpenPlus} />
             <div className="records-actions">
               <button disabled={busy} aria-pressed={!!item.pinned} onClick={() => void save(current => ({
                 ...current, achievements: current.achievements.map(record => record.id === item.id ? { ...record, pinned: !record.pinned } : record),

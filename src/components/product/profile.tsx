@@ -1,13 +1,26 @@
 import { useState, type FormEvent } from 'react'
-import { Check } from 'lucide-react'
+import { Check, Code2 } from 'lucide-react'
 import type { Profile } from './product-app'
 import { interestOptions } from './opportunities-data'
+import { isLocalDevEnvironment } from '@/lib/dev-mode'
 import '@/styles/records.css'
 
-export default function ProfilePage({ profile, onSave }: { profile: Profile; onSave: (changes: Partial<Profile>) => void }) {
+export default function ProfilePage({
+  profile,
+  onSave,
+  devPremium = false,
+  onToggleDevPremium,
+}: {
+  profile: Profile
+  onSave: (changes: Partial<Profile>) => void
+  devPremium?: boolean
+  onToggleDevPremium?: (active: boolean) => void
+}) {
   const [interests, setInterests] = useState(profile.interests)
   const [custom, setCustom] = useState('')
   const [notice, setNotice] = useState('')
+  const isDev = isLocalDevEnvironment()
+
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const data = new FormData(event.currentTarget)
@@ -27,5 +40,36 @@ export default function ProfilePage({ profile, onSave }: { profile: Profile; onS
       <label className="profile-custom">Свой интерес<input maxLength={120} placeholder="Можно несколько, через запятую" value={custom} onChange={event => setCustom(event.target.value)} /></label>
       <div className="records-actions"><button className="records-primary">Сохранить профиль</button><span role="status">{notice}</span></div>
     </form>
+
+    {isDev && (
+      <aside className="dev-settings-box" aria-label="Настройки разработчика">
+        <div className="dev-settings-header">
+          <div className="dev-settings-tag">
+            <Code2 size={14} aria-hidden="true" />
+            <span>Режим разработчика</span>
+          </div>
+          <span className="dev-settings-env">Только локально (localhost)</span>
+        </div>
+        <p className="dev-settings-desc">
+          Переключатель для локального тестирования и демонстрации платных возможностей «Поступишь+».
+          Не является реальной оплатой или серверной подпиской. В публичной версии (на GitVerse) этот блок скрыт.
+        </p>
+        <label className="dev-settings-toggle">
+          <input
+            type="checkbox"
+            checked={devPremium}
+            onChange={e => onToggleDevPremium?.(e.target.checked)}
+          />
+          <span className="dev-settings-toggle-label">
+            <strong>Премиум (Поступишь+): {devPremium ? 'Включён' : 'Выключен'}</strong>
+            <small>
+              {devPremium
+                ? 'В портфолио разблокированы подтверждённые правила приёма вузов и льготы БВИ/100 баллов'
+                : 'В портфолио отображается карточка-тизер «Что даёт это достижение» с кнопкой «Открыть Поступишь+»'}
+            </small>
+          </span>
+        </label>
+      </aside>
+    )}
   </section>
 }
