@@ -151,7 +151,7 @@ export default function ProductApp() {
       <nav aria-label="Основные разделы">{navigation.map(({ title, icon: Icon }) => <button key={title} aria-current={section === title ? 'page' : undefined} className={section === title ? 'is-active' : ''} onClick={() => switchSection(title)}><Icon size={25} strokeWidth={1.65} /><span>{title}</span></button>)}</nav>
       <div className="p-sidebar-plus">
         <BorderTraceButton
-          label="Поступишь+"
+          label={devPremium ? "Поступишь+ ✓" : "Поступишь+"}
           icon={<Sparkles size={16} className="p-plus-icon" aria-hidden="true" />}
           onClick={() => {
             setPlusModalOpen(true)
@@ -166,7 +166,7 @@ export default function ProductApp() {
         <button ref={menuButton} className="p-mobile-toggle" aria-label={mobileOpen ? 'Закрыть меню' : 'Открыть меню'} aria-expanded={mobileOpen} onClick={() => setMobileOpen(!mobileOpen)}>{mobileOpen ? <X /> : <Menu />}</button>
         <div className="p-topbar-mobile-plus">
           <BorderTraceButton
-            label="Поступишь+"
+            label={devPremium ? "Поступишь+ ✓" : "Поступишь+"}
             icon={<Sparkles size={14} className="p-plus-icon" aria-hidden="true" />}
             onClick={() => setPlusModalOpen(true)}
           />
@@ -221,9 +221,9 @@ export default function ProductApp() {
               </div>
             </div>
           </section>
-        ) : section === 'Мой профиль' ? <ProfilePage profile={profile} onSave={changes => update(changes)} devPremium={devPremium} onToggleDevPremium={handleToggleDevPremium} /> : null}
+        ) : section === 'Мой профиль' ? <ProfilePage profile={profile} onSave={changes => update(changes)} isPlus={devPremium} onTogglePlus={handleToggleDevPremium} /> : null}
       </main>
     </div>
-    <PostupishPlusModal open={plusModalOpen} onClose={() => setPlusModalOpen(false)} />
+    <PostupishPlusModal open={plusModalOpen} onClose={() => setPlusModalOpen(false)} isPlus={devPremium} />
   </div>
 }

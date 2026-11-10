@@ -1,25 +1,23 @@
 import { useState, type FormEvent } from 'react'
-import { Check, Code2 } from 'lucide-react'
+import { Check, Sparkles } from 'lucide-react'
 import type { Profile } from './product-app'
 import { interestOptions } from './opportunities-data'
-import { isLocalDevEnvironment } from '@/lib/dev-mode'
 import '@/styles/records.css'
 
 export default function ProfilePage({
   profile,
   onSave,
-  devPremium = false,
-  onToggleDevPremium,
+  isPlus = false,
+  onTogglePlus,
 }: {
   profile: Profile
   onSave: (changes: Partial<Profile>) => void
-  devPremium?: boolean
-  onToggleDevPremium?: (active: boolean) => void
+  isPlus?: boolean
+  onTogglePlus?: (active: boolean) => void
 }) {
   const [interests, setInterests] = useState(profile.interests)
   const [custom, setCustom] = useState('')
   const [notice, setNotice] = useState('')
-  const isDev = isLocalDevEnvironment()
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -41,35 +39,51 @@ export default function ProfilePage({
       <div className="records-actions"><button className="records-primary">Сохранить профиль</button><span role="status">{notice}</span></div>
     </form>
 
-    {isDev && (
-      <aside className="dev-settings-box" aria-label="Настройки разработчика">
-        <div className="dev-settings-header">
-          <div className="dev-settings-tag">
-            <Code2 size={14} aria-hidden="true" />
-            <span>Режим разработчика</span>
+    <section className={`profile-plus-section ${isPlus ? 'is-active' : ''}`} aria-label="Настройки тарифа Поступишь+">
+      <div className="profile-plus-card">
+        <div className="profile-plus-card-body">
+          <div className="profile-plus-meta-row">
+            <span className={`profile-plus-pill ${isPlus ? 'is-active' : ''}`}>
+              <Sparkles size={13} aria-hidden="true" />
+              <span>{isPlus ? 'Режим Поступишь+' : 'Обычный аккаунт'}</span>
+            </span>
+            <span className="profile-plus-test-badge">Для тестирования</span>
           </div>
-          <span className="dev-settings-env">Только локально (localhost)</span>
+
+          <h2 className="profile-plus-heading">
+            {isPlus ? 'Включён режим «Поступишь+»' : 'Обычный аккаунт (только бесплатные функции)'}
+          </h2>
+
+          <p className="profile-plus-desc">
+            {isPlus
+              ? 'Включение открывает все платные функции для тестирования: подробное сопоставление наград с правилами приёма вузов (БВИ, 100 баллов, ИД), регламенты приёмных комиссий и персональные подсказки.'
+              : 'Выключение возвращает стандартный аккаунт: доступны только бесплатные функции (каталог 55+ олимпиад, календарь, базовое портфолио), а в карточках отображаются тизеры Поступишь+.'}
+          </p>
         </div>
-        <p className="dev-settings-desc">
-          Переключатель для локального тестирования и демонстрации платных возможностей «Поступишь+».
-          Не является реальной оплатой или серверной подпиской. В публичной версии (на GitVerse) этот блок скрыт.
-        </p>
-        <label className="dev-settings-toggle">
-          <input
-            type="checkbox"
-            checked={devPremium}
-            onChange={e => onToggleDevPremium?.(e.target.checked)}
-          />
-          <span className="dev-settings-toggle-label">
-            <strong>Премиум (Поступишь+): {devPremium ? 'Включён' : 'Выключен'}</strong>
-            <small>
-              {devPremium
-                ? 'В портфолио разблокированы подтверждённые правила приёма вузов и льготы БВИ/100 баллов'
-                : 'В портфолио отображается карточка-тизер «Что даёт это достижение» с кнопкой «Открыть Поступишь+»'}
-            </small>
-          </span>
-        </label>
-      </aside>
-    )}
+
+        <div className="profile-plus-tumbler-wrap">
+          <label className="profile-tumbler" htmlFor="profile-plus-switch">
+            <input
+              id="profile-plus-switch"
+              type="checkbox"
+              role="switch"
+              aria-checked={isPlus}
+              checked={isPlus}
+              onChange={e => onTogglePlus?.(e.target.checked)}
+              className="profile-tumbler-input"
+            />
+            <span className="profile-tumbler-track" aria-hidden="true">
+              <span className="profile-tumbler-thumb">
+                {isPlus ? <Check size={13} strokeWidth={3} /> : null}
+              </span>
+            </span>
+            <span className="profile-tumbler-label">
+              <strong>{isPlus ? 'Включён' : 'Выключен'}</strong>
+              <small>{isPlus ? 'Поступишь+' : 'Бесплатный'}</small>
+            </span>
+          </label>
+        </div>
+      </div>
+    </section>
   </section>
 }

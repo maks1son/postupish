@@ -6,9 +6,10 @@ import '@/styles/postupish-plus.css'
 interface PostupishPlusModalProps {
   open: boolean
   onClose: () => void
+  isPlus?: boolean
 }
 
-export function PostupishPlusModal({ open, onClose }: PostupishPlusModalProps) {
+export function PostupishPlusModal({ open, onClose, isPlus = false }: PostupishPlusModalProps) {
   return (
     <Dialog.Root open={open} onOpenChange={isOpen => { if (!isOpen) onClose() }}>
       <Dialog.Portal>
@@ -110,10 +111,10 @@ export function PostupishPlusModal({ open, onClose }: PostupishPlusModalProps) {
             {/* Bottom Bar: Status + Action */}
             <div className="plus-bottom-bar">
               <div className="plus-status-banner-fit">
-                <span className="plus-status-dot" aria-hidden="true" />
+                <span className={`plus-status-dot ${isPlus ? 'is-active' : ''}`} aria-hidden="true" />
                 <div className="plus-status-info-fit">
-                  <strong>Приём оплаты скоро</strong>
-                  <span>ЮKassa в подключении · Без фальшивых оплат</span>
+                  <strong>{isPlus ? 'Режим Поступишь+ активен' : 'Приём оплаты скоро'}</strong>
+                  <span>{isPlus ? 'Включён в профиле для тестирования · Все функции открыты' : 'ЮKassa в подключении · Без фальшивых оплат'}</span>
                 </div>
               </div>
 

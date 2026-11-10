@@ -705,94 +705,190 @@
   text-decoration: underline;
 }
 
-/* 3. Блок настроек разработчика (только на localhost) */
-.dev-settings-box {
-  margin-top: 36px;
-  padding: 18px 20px;
-  border-radius: 16px;
-  border: 1.5px dashed #f59e0b;
-  background: #fffdf5;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  color: #1c1917;
+/* 3. Тумблер включения/выключения режима Поступишь+ в настройках профиля */
+.profile-plus-section {
+  margin-top: 32px;
 }
 
-.dev-settings-header {
+.profile-plus-card {
+  box-sizing: border-box;
+  padding: 24px;
+  border-radius: 20px;
+  background: #ffffff;
+  border: 1.5px solid #e5e7eb;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 24px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+  transition: border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+}
+
+.profile-plus-section.is-active .profile-plus-card {
+  border-color: #fed7aa;
+  background: linear-gradient(135deg, #fffbf7 0%, #ffffff 100%);
+  box-shadow: 0 4px 20px rgba(234, 88, 12, 0.08);
+}
+
+.profile-plus-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+.profile-plus-meta-row {
+  display: flex;
+  align-items: center;
   gap: 8px;
   flex-wrap: wrap;
 }
 
-.dev-settings-tag {
+.profile-plus-pill {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
   font-size: 12px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: #b45309;
+  letter-spacing: 0.02em;
+  background: #f3f4f6;
+  color: #4b5563;
+  transition: all 0.2s ease;
 }
 
-.dev-settings-env {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+.profile-plus-pill.is-active {
+  background: #ffedd5;
+  color: #c2410c;
+}
+
+.profile-plus-test-badge {
   font-size: 11px;
-  padding: 2px 6px;
-  border-radius: 4px;
-  background: #fef3c7;
-  color: #92400e;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #f1f5f9;
+  color: #64748b;
+  border: 1px solid #e2e8f0;
 }
 
-.dev-settings-desc {
-  font-size: 12.5px;
-  line-height: 1.45;
-  color: #78716c;
+.profile-plus-heading {
+  font-size: clamp(17px, 1.4vw, 21px);
+  font-weight: 700;
+  color: #111827;
+  line-height: 1.3;
   margin: 0;
 }
 
-.dev-settings-toggle {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  margin-top: 4px;
-  padding: 12px 14px;
+.profile-plus-desc {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #57534e;
+  margin: 0;
+}
+
+/* Тумблер-переключатель */
+.profile-plus-tumbler-wrap {
+  flex-shrink: 0;
+}
+
+.profile-tumbler {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+  user-select: none;
+  padding: 6px 8px;
+  border-radius: 14px;
+  transition: background 0.15s ease;
+}
+
+.profile-tumbler:hover {
+  background: rgba(0, 0, 0, 0.02);
+}
+
+.profile-tumbler-input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+  margin: 0;
+  pointer-events: none;
+}
+
+.profile-tumbler-track {
+  position: relative;
+  display: block;
+  width: 58px;
+  height: 32px;
+  border-radius: 9999px;
+  background: #d1d5db;
+  transition: background 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s ease;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.15);
+}
+
+.profile-tumbler-input:focus-visible + .profile-tumbler-track {
+  outline: 3px solid #ea580c;
+  outline-offset: 3px;
+}
+
+.profile-tumbler-input:checked + .profile-tumbler-track {
+  background: #ea580c;
+  background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.2), 0 2px 8px rgba(234, 88, 12, 0.35);
+}
+
+.profile-tumbler-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
   background: #ffffff;
-  border: 1px solid #fde68a;
-  border-radius: 12px;
-  cursor: pointer;
-  transition: border-color 0.15s, box-shadow 0.15s;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), color 0.2s ease;
+  display: grid;
+  place-items: center;
+  color: #ea580c;
 }
 
-.dev-settings-toggle:hover {
-  border-color: #f59e0b;
-  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.1);
+.profile-tumbler-input:checked + .profile-tumbler-track .profile-tumbler-thumb {
+  transform: translateX(26px);
 }
 
-.dev-settings-toggle input[type="checkbox"] {
-  width: 18px;
-  height: 18px;
-  margin-top: 2px;
-  accent-color: #ea580c;
-  cursor: pointer;
-}
-
-.dev-settings-toggle-label {
+.profile-tumbler-label {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
+  min-width: 75px;
 }
 
-.dev-settings-toggle-label strong {
-  font-size: 14px;
+.profile-tumbler-label strong {
+  font-size: 15px;
   font-weight: 700;
-  color: #1c1917;
+  color: #111827;
+  line-height: 1.2;
 }
 
-.dev-settings-toggle-label small {
+.profile-tumbler-label small {
   font-size: 12px;
   color: #78716c;
-  line-height: 1.35;
+  line-height: 1.2;
+}
+
+@media (max-width: 680px) {
+  .profile-plus-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+    padding: 18px;
+  }
+  .profile-plus-tumbler-wrap {
+    width: 100%;
+    padding-top: 8px;
+    border-top: 1px solid #f3f4f6;
+  }
 }
