@@ -20,116 +20,100 @@ export function PostupishPlusModal({ open, onClose }: PostupishPlusModalProps) {
               <span className="plus-badge">Поступишь+</span>
             </div>
             <Dialog.Close className="plus-close-btn" aria-label="Закрыть окно Поступишь+">
-              <X size={22} />
+              <X size={24} />
             </Dialog.Close>
           </header>
 
           <div className="plus-content plus-content-fit">
-            {/* Title / Hero */}
+            {/* Minimalist Hero */}
             <div className="plus-hero-compact">
-              <span className="plus-tag">
-                <Sparkles size={16} aria-hidden="true" />
-                Сравнение режимов
-              </span>
               <Dialog.Title className="plus-title-fit">
-                Твой сезон олимпиад: рутина или автопилот?
+                Рутина или автопилот?
               </Dialog.Title>
               <p id="plus-dialog-desc" className="plus-subtitle-fit">
-                Сравни базовый бесплатный режим и персональное сопровождение Поступишь+
+                Выбери свой формат подготовки к олимпиадам и поступлению
               </p>
             </div>
 
-            {/* Visual High-Contrast Comparison Grid */}
+            {/* High-Contrast Comparison Grid — Big Typography, Zero Clutter */}
             <div className="plus-compare-columns">
-              {/* Left Column: Dull Free Mode */}
+              {/* Left: Dull Free Mode */}
               <div className="plus-col plus-col-free">
                 <div className="plus-col-head">
-                  <div className="plus-col-badge plus-badge-muted">Базовый режим</div>
-                  <h3 className="plus-col-title">Без подписки</h3>
-                  <div className="plus-col-price">
+                  <span className="plus-col-tag plus-tag-muted">Базовый режим</span>
+                  <div className="plus-col-price-row">
                     <span className="plus-col-amount">0 ₽</span>
-                    <span className="plus-col-sub">/ всегда бесплатно</span>
+                    <h3 className="plus-col-title">Без подписки</h3>
                   </div>
                 </div>
 
                 <ul className="plus-col-list plus-list-bad">
                   <li>
-                    <XCircle size={20} className="plus-icon-bad" aria-hidden="true" />
-                    <span>Вручную мониторить десятки сайтов и почту каждый день</span>
+                    <XCircle size={24} className="plus-icon-bad" aria-hidden="true" />
+                    <span><strong>Ручной поиск</strong> по десяткам сайтов и почте</span>
                   </li>
                   <li>
-                    <XCircle size={20} className="plus-icon-bad" aria-hidden="true" />
-                    <span>Риск пропустить дедлайн регистрации и дату финала</span>
+                    <XCircle size={24} className="plus-icon-bad" aria-hidden="true" />
+                    <span><strong>Риск пропустить</strong> дедлайны туров</span>
                   </li>
                   <li>
-                    <XCircle size={20} className="plus-icon-bad" aria-hidden="true" />
-                    <span>Хаос в регламентах, льготах и дипломах под разные вузы</span>
-                  </li>
-                  <li>
-                    <XCircle size={20} className="plus-icon-bad" aria-hidden="true" />
-                    <span>Постоянная тревога и ручная сверка статусов допуска</span>
+                    <XCircle size={24} className="plus-icon-bad" aria-hidden="true" />
+                    <span><strong>Хаос в правилах,</strong> льготах и справках</span>
                   </li>
                 </ul>
 
                 <div className="plus-col-foot-free">
-                  Каталог 55+ олимпиад, условия и базовый календарь всегда бесплатны
+                  Каталог 55+ олимпиад всегда остаётся бесплатным
                 </div>
               </div>
 
-              {/* Right Column: Vivid, High-Impact Plus Mode */}
+              {/* Right: Vivid, Glowing Plus Mode */}
               <div className="plus-col plus-col-pro">
                 <div className="plus-col-head">
-                  <div className="plus-col-badge plus-badge-pro">
+                  <span className="plus-col-tag plus-tag-pro">
                     <Sparkles size={14} aria-hidden="true" />
                     Полный автопилот
-                  </div>
-                  <h3 className="plus-col-title plus-title-pro">Поступишь+</h3>
-                  <div className="plus-col-price">
+                  </span>
+                  <div className="plus-col-price-row">
                     <span className="plus-col-amount plus-amount-pro">299 ₽</span>
-                    <span className="plus-col-sub plus-sub-pro">/ месяц · разовый платёж</span>
+                    <h3 className="plus-col-title plus-title-pro">Поступишь+</h3>
                   </div>
                 </div>
 
                 <ul className="plus-col-list plus-list-good">
                   <li>
                     <span className="plus-check-wrap">
-                      <Check size={16} strokeWidth={3} className="plus-icon-good" aria-hidden="true" />
+                      <Check size={18} strokeWidth={3} className="plus-icon-good" aria-hidden="true" />
                     </span>
-                    <span><strong>Автоподтверждение:</strong> статусы и допуск сразу из писем</span>
+                    <span><strong>Автоподтверждение</strong> статусов и допуска из писем</span>
                   </li>
                   <li>
                     <span className="plus-check-wrap">
-                      <Check size={16} strokeWidth={3} className="plus-icon-good" aria-hidden="true" />
+                      <Check size={18} strokeWidth={3} className="plus-icon-good" aria-hidden="true" />
                     </span>
-                    <span><strong>Умные дедлайны:</strong> точные пуши до закрытия туров</span>
+                    <span><strong>Умные напоминания</strong> до закрытия туров</span>
                   </li>
                   <li>
                     <span className="plus-check-wrap">
-                      <Check size={16} strokeWidth={3} className="plus-icon-good" aria-hidden="true" />
+                      <Check size={18} strokeWidth={3} className="plus-icon-good" aria-hidden="true" />
                     </span>
-                    <span><strong>Комплект в вуз:</strong> готовые правила и справки под твои вузы</span>
-                  </li>
-                  <li>
-                    <span className="plus-check-wrap">
-                      <Check size={16} strokeWidth={3} className="plus-icon-good" aria-hidden="true" />
-                    </span>
-                    <span><strong>Спокойствие:</strong> личный трекинг сезона без стресса и паники</span>
+                    <span><strong>Готовый комплект</strong> документов под целевые вузы</span>
                   </li>
                 </ul>
 
                 <div className="plus-col-foot-pro">
-                  <span className="plus-hypo-pill">Гипотеза тарифа на 30 дней · Без автосписаний</span>
+                  <span className="plus-hypo-pill">30 дней · Без автосписаний</span>
                 </div>
               </div>
             </div>
 
-            {/* Bottom Bar: Status + Return Button in One Line */}
+            {/* Bottom Bar: Status + Action */}
             <div className="plus-bottom-bar">
               <div className="plus-status-banner-fit">
                 <span className="plus-status-dot" aria-hidden="true" />
                 <div className="plus-status-info-fit">
                   <strong>Приём оплаты скоро</strong>
-                  <span>Шлюз ЮKassa в процессе подключения · Без фальшивых оплат</span>
+                  <span>ЮKassa в подключении · Без фальшивых оплат</span>
                 </div>
               </div>
 
