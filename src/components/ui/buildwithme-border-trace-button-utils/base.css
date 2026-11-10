@@ -1,0 +1,12 @@
+/* Base styles for BuildWithMe UI components */
+.bw-demo {
+  box-sizing: border-box;
+  display: inline-flex;
+  position: relative;
+}
+
+.bw-demo *,
+.bw-demo *::before,
+.bw-demo *::after {
+  box-sizing: border-box;
+}

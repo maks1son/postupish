@@ -14,6 +14,7 @@ import CalendarView from './calendar'
 import RecordsPage from './records'
 import ProfilePage from './profile'
 import { PostupishPlusModal } from './postupish-plus-modal'
+import BorderTraceButton from '@/components/ui/buildwithme-border-trace-button'
 import { useGmailSync } from './gmail-sync'
 import { readParticipation, type Participation } from './season-data'
 import { interestOptions, opportunities } from './opportunities-data'
@@ -142,21 +143,29 @@ export default function ProductApp() {
     <aside ref={sidebar} className={`p-sidebar ${mobileOpen ? 'is-open' : ''}`} aria-label="Навигация продукта">
       <a href={sitePath()} className="p-logo" aria-label="Поступишь — лендинг"><BrandLogo /></a>
       <nav aria-label="Основные разделы">{navigation.map(({ title, icon: Icon }) => <button key={title} aria-current={section === title ? 'page' : undefined} className={section === title ? 'is-active' : ''} onClick={() => switchSection(title)}><Icon size={25} strokeWidth={1.65} /><span>{title}</span></button>)}</nav>
+      <div className="p-sidebar-plus">
+        <BorderTraceButton
+          label="Поступишь+"
+          icon={<Sparkles size={16} className="p-plus-icon" aria-hidden="true" />}
+          onClick={() => {
+            setPlusModalOpen(true)
+            setMobileOpen(false)
+          }}
+        />
+      </div>
       <div className="p-sidebar-bottom"><button aria-current={section === 'Мой профиль' ? 'page' : undefined} className={section === 'Мой профиль' ? 'is-active' : ''} onClick={() => switchSection('Мой профиль')}><UserRound size={25} strokeWidth={1.65} /><span>Мой профиль</span></button></div>
     </aside>
     <div className="p-workspace">
       <header className="p-topbar">
         <button ref={menuButton} className="p-mobile-toggle" aria-label={mobileOpen ? 'Закрыть меню' : 'Открыть меню'} aria-expanded={mobileOpen} onClick={() => setMobileOpen(!mobileOpen)}>{mobileOpen ? <X /> : <Menu />}</button>
-        <div className="p-topbar-right">
-          <button
-            type="button"
-            className="p-plus-cta-button"
+        <div className="p-topbar-mobile-plus">
+          <BorderTraceButton
+            label="Поступишь+"
+            icon={<Sparkles size={14} className="p-plus-icon" aria-hidden="true" />}
             onClick={() => setPlusModalOpen(true)}
-            aria-label="Открыть Поступишь+"
-          >
-            <Sparkles size={16} aria-hidden="true" />
-            <span>Открыть Поступишь+</span>
-          </button>
+          />
+        </div>
+        <div className="p-topbar-right">
           <div className="p-notification-wrap">
             <button className="p-icon-button" aria-label="Уведомления" aria-expanded={noticeOpen} onClick={() => setNoticeOpen(!noticeOpen)}><Bell size={23} strokeWidth={1.6} /></button>
             {noticeOpen && <div className="p-notifications" role="status"><strong>Пока без уведомлений</strong><p>Сохранённые возможности — в обзоре.</p></div>}
