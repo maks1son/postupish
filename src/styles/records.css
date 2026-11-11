@@ -286,10 +286,9 @@
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.02em;
-  background: rgba(255, 255, 255, 0.94);
+  background: rgba(255, 255, 255, 0.96);
   color: var(--award-accent);
   border: 1px solid var(--award-edge);
-  backdrop-filter: blur(4px);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
   pointer-events: none;
 }
@@ -979,5 +978,240 @@
     width: 100%;
     padding-top: 8px;
     border-top: 1px solid #f3f4f6;
+  }
+}
+
+/* ==========================================================================
+   Uniform Portfolio Cards & Fast Benefit Strip
+   ========================================================================== */
+
+.product-app .records-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  grid-auto-rows: 1fr;
+  align-items: stretch;
+  gap: 16px;
+}
+
+.product-app .records-grid .records-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 10px;
+  height: 100%;
+  min-height: 408px;
+  padding: 16px;
+  cursor: pointer;
+  overflow: hidden;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+}
+
+.product-app .records-grid .records-card:hover {
+  border-color: #cbd5e1;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+  transform: translateY(-2px);
+}
+
+.product-app .records-grid .records-card .records-scans-wrapper {
+  flex: 0 0 164px;
+  height: 164px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow: hidden;
+}
+
+.product-app .records-grid .records-card .records-scans-tabs {
+  flex: 0 0 auto;
+}
+
+.product-app .records-grid .records-card :is(.records-preview, .records-preview-empty) {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  max-height: 164px;
+  aspect-ratio: auto;
+  margin: 0;
+  border-radius: 12px;
+  background: #f8f9f5;
+  border: 1px solid #eceee7;
+}
+
+.product-app .records-grid .records-card .records-preview > a > img {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.product-app .records-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.product-app .records-card-body .records-card-title {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding-right: 26px;
+}
+
+.product-app .records-card-body .records-card-title h2 {
+  margin: 0;
+  padding: 0;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 2.5em;
+}
+
+.product-app .records-card-body .records-result {
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.product-app .records-card-body .records-card-org {
+  margin: 0;
+  font-size: 13px;
+  color: #62655d;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.product-app .records-card-body .records-diploma-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin: 0;
+  max-height: 20px;
+  overflow: hidden;
+}
+
+.records-benefit-strip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+.records-benefit-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  padding: 4px 9px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.records-benefit-chip span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.records-benefit-chip.is-eligible {
+  background: #fff7ed;
+  color: #c2410c;
+  border: 1px solid #fed7aa;
+}
+
+.records-benefit-chip.is-neutral {
+  background: #f1f5f9;
+  color: #475569;
+  border: 1px solid #e2e8f0;
+}
+
+.records-top100-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: #ecfdf5;
+  color: #15803d;
+  border: 1px solid #86efac;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.records-plus-mini-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: #fff7ed;
+  color: #c2410c;
+  border: 1px solid #fed7aa;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.product-app .records-card-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: auto;
+  width: 100%;
+  flex-shrink: 0;
+}
+
+.product-app .records-card-footer .records-card-open-modal-btn {
+  margin-top: 0;
+  height: 36px;
+  border-radius: 10px;
+}
+
+.product-app .records-card-footer .records-actions {
+  margin-top: 0;
+  width: 100%;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.product-app .records-card-footer .records-actions button:last-child {
+  margin-left: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-app .records-grid .records-card {
+    transition: none;
+  }
+  .product-app .records-grid .records-card:hover {
+    transform: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .product-app .records-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: auto;
+  }
+  .product-app .records-grid .records-card {
+    min-height: 360px;
   }
 }

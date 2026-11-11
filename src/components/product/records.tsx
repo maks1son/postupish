@@ -745,46 +745,45 @@ export default function RecordsPage({
               onLostPointerCapture={() => { dragRef.current = null; setDrag(null) }}
             ><GripVertical size={20} /></button>
             <AchievementScans files={files} title={item.title} onAttachMore={() => openForm(item)} />
-            <div className="records-card-title">
-              <h2 title={item.title}>{item.title}</h2>
-              <span className="records-result">{[item.result, item.diploma?.degree && item.diploma.degree + ' степень'].filter(Boolean).join(' · ')}</span>
+            <div className="records-card-body">
+              <div className="records-card-title">
+                <h2 title={item.title}>{item.title}</h2>
+                <span className="records-result">{[item.result, item.diploma?.degree && item.diploma.degree + ' степень'].filter(Boolean).join(' · ') || 'Достижение'}</span>
+              </div>
+              <p className="records-card-org">{[item.organizer, item.date && dateFormat.format(new Date(item.date))].filter(Boolean).join(' · ') || 'Личное портфолио'}</p>
+              {item.diploma && <dl className="records-diploma-meta">
+                {diplomaFields.filter(({ key }) => !['title', 'result', 'degree'].includes(key) && item.diploma?.[key]).map(({ key, label }) =>
+                  <div key={key} data-field={key}><dt>{label}</dt><dd title={item.diploma?.[key]}>{item.diploma?.[key]}</dd></div>)}
+              </dl>}
+              <DiplomaBenefits diploma={diploma} />
             </div>
-            <p>{[item.organizer, item.date && dateFormat.format(new Date(item.date))].filter(Boolean).join(' · ')}</p>
-            {item.diploma && <dl className="records-diploma-meta">
-              {diplomaFields.filter(({ key }) => !['title', 'result', 'degree'].includes(key) && item.diploma?.[key]).map(({ key, label }) =>
-                <div key={key} data-field={key}><dt>{label}</dt><dd title={item.diploma?.[key]}>{item.diploma?.[key]}</dd></div>)}
-            </dl>}
-            <DiplomaBenefits
-              diploma={diploma}
-              isPremium={isPremium}
-              onOpenPlus={onOpenPlus}
-              onOpenModal={() => setSelectedAchievement(item)}
-            />
-            <button
-              type="button"
-              className="records-card-open-modal-btn"
-              onClick={event => {
-                event.stopPropagation()
-                setSelectedAchievement(item)
-              }}
-            >
-              <Sparkles size={14} aria-hidden="true" />
-              <span>Карточка достижения и льготы в 100 вузах</span>
-            </button>
-            <div className="records-actions">
-              <button disabled={busy} aria-pressed={!!item.pinned} onClick={() => void save(current => ({
-                ...current, achievements: current.achievements.map(record => record.id === item.id ? { ...record, pinned: !record.pinned } : record),
-              }), item.pinned ? 'Награда откреплена.' : 'Награда закреплена.')}>
-                <Pin size={14} /> {item.pinned ? 'Открепить' : 'Закрепить'}
+            <div className="records-card-footer">
+              <button
+                type="button"
+                className="records-card-open-modal-btn"
+                onClick={event => {
+                  event.stopPropagation()
+                  setSelectedAchievement(item)
+                }}
+              >
+                <Sparkles size={14} aria-hidden="true" />
+                <span>Подробнее</span>
               </button>
-              {files.length > 0 && <button type="button" disabled={busy} onClick={() => download(files[0])} title={`Скачать скан: ${files[0].name}`}>
-                <Download size={14} /> Скачать
-              </button>}
-              <button disabled={busy} onClick={() => openForm(item)}>Изменить</button>
-              <button disabled={busy} aria-label={'Удалить ' + item.title} onClick={() => {
-                setPendingDelete(item)
-                deleteDialog.current?.showModal()
-              }}><Trash2 size={17} /></button>
+              <div className="records-actions">
+                <button disabled={busy} aria-pressed={!!item.pinned} onClick={() => void save(current => ({
+                  ...current, achievements: current.achievements.map(record => record.id === item.id ? { ...record, pinned: !record.pinned } : record),
+                }), item.pinned ? 'Награда откреплена.' : 'Награда закреплена.')}>
+                  <Pin size={14} /> {item.pinned ? 'Открепить' : 'Закрепить'}
+                </button>
+                {files.length > 0 && <button type="button" disabled={busy} onClick={() => download(files[0])} title={`Скачать скан: ${files[0].name}`}>
+                  <Download size={14} /> Скачать
+                </button>}
+                <button disabled={busy} onClick={() => openForm(item)}>Изменить</button>
+                <button disabled={busy} aria-label={'Удалить ' + item.title} onClick={() => {
+                  setPendingDelete(item)
+                  deleteDialog.current?.showModal()
+                }}><Trash2 size={17} /></button>
+              </div>
             </div>
           </article>
           })}
