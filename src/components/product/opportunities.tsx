@@ -1,7 +1,7 @@
 import RaexUniversities from './raex-universities'
 import { sitePath } from '@/lib/site-path'
 import { useEffect, useRef, useState } from 'react'
-import { ArrowLeft, ArrowRight, ArrowUpRight, Bookmark, Check, ChevronLeft, ChevronRight, Grid2X2, FlaskConical, Palette, BookOpen, List, Pause, Play, Search, SlidersHorizontal, Sparkles, Plus, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUpRight, Award, Bookmark, Calendar, Check, ChevronLeft, ChevronRight, Compass, Grid2X2, List, MapPin, Palette, BookOpen, Search, ShieldCheck, SlidersHorizontal, Sparkles, Sun, Plus, X, Clock, Atom, Cpu, Layers, Music, Brush, Sigma } from 'lucide-react'
 import { checkedAt, opportunities, type Category, type Opportunity } from './opportunities-data'
 import '@/styles/opportunities.css'
 import { compareUpcoming, opportunityTiming } from './opportunity-timing'
@@ -9,9 +9,9 @@ import { compareUpcoming, opportunityTiming } from './opportunity-timing'
 type Props = { savedIds: string[]; onSave: (id: string) => void; initialItemId?: string; trackedIds: string[]; onTrack: (id: string) => void; onViewOverview: () => void }
 const categories: Category[] = ['Все', 'Олимпиады', 'Конкурсы', 'Программы', 'Гранты']
 const stories = [
-  { id: 'spbu', kicker: 'Олимпиада · СПбГУ', title: <>Олимпиада<br /><em>СПбГУ.</em></>, subtitle: 'От математики до журналистики.', label: 'Регистрация до 1 декабря', theme: 'campus' },
+  { id: 'spbu', kicker: 'Олимпиада · СПбГУ', title: <>Олимпиада<br /><em>СПбГУ.</em></>, subtitle: '20+ предметов от точных наук до медиа · I уровень РСОШ', label: 'Подать заявку до 1 декабря', theme: 'campus' },
   { id: 'nto', kicker: 'Технологии · НТО', title: <>Технологии.<br />Команда. <em>НТО.</em></>, subtitle: 'Роботы, код и настоящая команда.', label: 'Познакомиться с олимпиадой', theme: 'tech' },
-  { id: 'sirius-art', kicker: 'Программы · Сириус', title: <>Программы<br /><em>Сириуса.</em></>, subtitle: 'Музыка, искусство и новые открытия.', label: 'Узнать о программах', theme: 'art' },
+  { id: 'sirius-art', kicker: 'Программы · Сириус', title: <>Твоя смена<br /><em>в Сириусе.</em></>, subtitle: 'Искусство, наука и новые открытия в Сочи · 24 дня', label: 'Выбрать программу смены', theme: 'art' },
 ]
 function Mark({ item }: { item: Opportunity }) { return <span className={`o-mark o-${item.tone}`} aria-hidden="true">{item.mark}</span> }
 function SaveButton({ item, ids, onSave }: { item: Opportunity; ids: string[]; onSave: (id: string) => void }) {
@@ -25,8 +25,7 @@ export default function Opportunities({ savedIds, onSave, initialItemId, tracked
   const [detail, setDetail] = useState<Opportunity>(opportunities.find(o => o.id === initialItemId) || opportunities[0])
   const [previous, setPrevious] = useState<'feed' | 'catalog' | 'universities'>('feed')
   const [slide, setSlide] = useState(0)
-  const [paused, setPaused] = useState(false)
-  const [interacting, setInteracting] = useState(false)
+  const [isHolding, setIsHolding] = useState(false)
   const [query, setQuery] = useState('')
   const [layout, setLayout] = useState<'list' | 'grid'>('list')
   const [sort, setSort] = useState('date')
@@ -37,10 +36,20 @@ export default function Opportunities({ savedIds, onSave, initialItemId, tracked
   const feedScroll = useRef(0)
   const story = stories[slide]
   useEffect(() => {
-    if (view !== 'feed' || paused || interacting || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (view !== 'feed' || isHolding || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const timer = window.setInterval(() => setSlide(s => (s + 1) % stories.length), 8000)
     return () => window.clearInterval(timer)
-  }, [paused, interacting, view, slide])
+  }, [isHolding, view, slide])
+  useEffect(() => {
+    if (!isHolding) return
+    const onRelease = () => setIsHolding(false)
+    window.addEventListener('pointerup', onRelease)
+    window.addEventListener('pointercancel', onRelease)
+    return () => {
+      window.removeEventListener('pointerup', onRelease)
+      window.removeEventListener('pointercancel', onRelease)
+    }
+  }, [isHolding])
   useEffect(() => { window.scrollTo({ top: view === 'feed' ? feedScroll.current : 0, behavior: 'instant' }); heading.current?.focus({ preventScroll: true }) }, [view])
   const openCatalog = (next: Category, nextTag = '', savedOnly = false) => {
     if (view === 'feed') feedScroll.current = window.scrollY
@@ -72,18 +81,337 @@ export default function Opportunities({ savedIds, onSave, initialItemId, tracked
   </section>
   return <section className="o-page o-feed">
     <div className="o-feed-top"><div><span className="o-eyebrow">Возможности / выбираем вместе</span><h1 ref={heading} tabIndex={-1}>Возможности</h1></div><button className="o-saved-link" onClick={() => openCatalog('Все', '', true)}><Bookmark size={17} />{savedIds.length ? `Сохранено ${savedIds.length}` : 'Сохранённое'}</button></div>
-    <section className={`o-stories o-story-${story.theme}`} aria-label="Главные события" aria-roledescription="карусель" onMouseEnter={() => setInteracting(true)} onMouseLeave={() => setInteracting(false)} onFocusCapture={() => setInteracting(true)} onBlurCapture={e => { if (!e.currentTarget.contains(e.relatedTarget)) setInteracting(false) }} onTouchStart={e => { touchStart.current = e.touches[0].clientX }} onTouchEnd={e => { const dx = e.changedTouches[0].clientX - touchStart.current; if (Math.abs(dx) > 55) setSlide(s => (s + (dx < 0 ? 1 : stories.length - 1)) % stories.length) }}>
-      <div key={story.id} className="o-story-content"><div className="o-story-copy"><span className="o-story-kicker"><span />{story.kicker}</span><h2>{story.title}</h2><p>{story.subtitle}</p><button className="o-story-action" onClick={() => openDetail(opportunities.find(o => o.id === story.id)!)}>{story.label}<span><ArrowUpRight size={22} /></span></button></div><div className="o-story-visual" aria-hidden="true">{story.theme === 'campus' ? <><img src={sitePath('/images/campus/spbu.jpg')} alt="" /><span className="o-photo-label">Санкт-Петербург</span></> : story.theme === 'tech' ? <div className="o-code-art"><span>idea → prototype</span><div>create<span>( )</span></div><div className="o-code-orbit"><i>код</i><i>команда</i><i>проект</i></div></div> : <div className="o-type-art"><span>А</span><em>а</em><small>Найди свой язык.</small></div>}</div></div>
-      <div className="o-story-bottom"><div className="o-story-progress" aria-label="Выбрать главное событие">{stories.map((s, i) => <button key={s.id} aria-label={`Событие ${i + 1}: ${s.kicker}`} aria-pressed={slide === i} className={i === slide ? 'active' : ''} onClick={() => setSlide(i)}><span style={{ animationPlayState: paused || interacting ? 'paused' : 'running' }} /></button>)}</div><div className="o-story-controls"><span>0{slide + 1} / 0{stories.length}</span><button aria-label={paused ? 'Включить перелистывание' : 'Остановить перелистывание'} onClick={() => setPaused(!paused)}>{paused ? <Play size={15} /> : <Pause size={15} />}</button><button aria-label="Предыдущее событие" onClick={() => setSlide((slide + stories.length - 1) % stories.length)}><ChevronLeft size={20} /></button><button aria-label="Следующее событие" onClick={() => setSlide((slide + 1) % stories.length)}><ChevronRight size={20} /></button></div></div>
+    <section
+      className={`o-stories o-story-${story.theme} ${isHolding ? 'is-holding' : ''}`}
+      aria-label="Главные события"
+      aria-roledescription="карусель"
+      onPointerDown={(e) => {
+        if (e.button !== 0 && e.pointerType === 'mouse') return
+        setIsHolding(true)
+      }}
+      onPointerUp={() => setIsHolding(false)}
+      onPointerLeave={() => setIsHolding(false)}
+      onPointerCancel={() => setIsHolding(false)}
+      onTouchStart={(e) => {
+        touchStart.current = e.touches[0].clientX
+      }}
+      onTouchEnd={(e) => {
+        setIsHolding(false)
+        const dx = e.changedTouches[0].clientX - touchStart.current
+        if (Math.abs(dx) > 55) setSlide(s => (s + (dx < 0 ? 1 : stories.length - 1)) % stories.length)
+      }}
+    >
+      <button
+        type="button"
+        className="o-story-nav o-story-nav-prev"
+        aria-label="Предыдущее событие"
+        onClick={(e) => {
+          e.stopPropagation()
+          setSlide(s => (s + stories.length - 1) % stories.length)
+        }}
+        onPointerDown={(e) => e.stopPropagation()}
+      >
+        <ChevronLeft size={19} strokeWidth={2.4} />
+      </button>
+      <button
+        type="button"
+        className="o-story-nav o-story-nav-next"
+        aria-label="Следующее событие"
+        onClick={(e) => {
+          e.stopPropagation()
+          setSlide(s => (s + 1) % stories.length)
+        }}
+        onPointerDown={(e) => e.stopPropagation()}
+      >
+        <ChevronRight size={19} strokeWidth={2.4} />
+      </button>
+
+      <div key={story.id} className="o-story-content">
+        <div className="o-story-copy">
+          <span className="o-story-kicker"><span />{story.kicker}</span>
+          <h2>{story.title}</h2>
+          <p>{story.subtitle}</p>
+          <button
+            className="o-story-action"
+            onClick={() => openDetail(opportunities.find(o => o.id === story.id)!)}
+            onPointerDown={(e) => e.stopPropagation()}
+          >
+            {story.label}<span><ArrowUpRight size={22} /></span>
+          </button>
+        </div>
+        <div className={`o-story-visual o-visual-${story.theme}`} aria-hidden="true">
+          {story.theme === 'campus' ? (
+            <>
+              <div className="o-campus-watermark">1724</div>
+              <div className="o-photo-frame">
+                <img src={sitePath('/images/campus/spbu.jpg')} alt="" />
+                <span className="o-photo-badge">Перечень РСОШ</span>
+                <span className="o-photo-label"><MapPin size={11} /> Санкт-Петербург · В.О.</span>
+              </div>
+            </>
+          ) : story.theme === 'tech' ? (
+            <div className="o-tech-window">
+              <div className="o-tech-header">
+                <div className="o-tech-dots">
+                  <span className="dot-red" />
+                  <span className="dot-yellow" />
+                  <span className="dot-green" />
+                </div>
+                <span className="o-tech-title">nto_mission.ts</span>
+                <span className="o-tech-chip">Команда</span>
+              </div>
+              <div className="o-tech-body">
+                <div className="o-tech-code">
+                  <div><span className="tk-kw">import</span> {'{ Team }'} <span className="tk-kw">from</span> <span className="tk-str">'@nto/core'</span></div>
+                  <div><span className="tk-kw">const</span> team = <span className="tk-fn">assemble</span>({'{ members: 4 }'})</div>
+                  <div><span className="tk-kw">await</span> team.<span className="tk-fn">buildPrototype</span>({'ai, robotics'})</div>
+                  <div className="o-tech-highlight"><span className="tk-ret">yield</span> <span className="tk-str">'🏆 100 баллов ЕГЭ / БВИ'</span></div>
+                </div>
+              </div>
+              <div className="o-tech-footer">
+                <span className="o-tech-tag">🤖 ИИ и роботы</span>
+                <span className="o-tech-tag">41 профиль</span>
+                <span className="o-tech-tag">Финал</span>
+              </div>
+            </div>
+          ) : (
+            <div className="o-art-visual-wrap">
+              <div className="o-art-watermark">Аа</div>
+              <div className="o-photo-frame">
+                <img src={sitePath('/images/contests/constellation.jpg')} alt="" />
+                <span className="o-photo-badge">Бесплатные смены</span>
+                <span className="o-photo-label"><Sparkles size={11} /> Сочи · Сириус «Созвездие»</span>
+              </div>
+              <div className="o-art-tags">
+                <span>🎨 Живопись</span>
+                <span>🎻 Музыка</span>
+                <span>✍️ Литература</span>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div className="o-story-bottom">
+        <div className="o-story-progress" aria-label="Выбрать главное событие">
+          {stories.map((s, i) => (
+            <button
+              key={s.id}
+              type="button"
+              aria-label={`Событие ${i + 1}: ${s.kicker}`}
+              aria-pressed={slide === i}
+              className={i === slide ? 'active' : ''}
+              onClick={(e) => {
+                e.stopPropagation()
+                setSlide(i)
+              }}
+              onPointerDown={(e) => e.stopPropagation()}
+            >
+              <span style={{ animationPlayState: isHolding ? 'paused' : 'running' }} />
+            </button>
+          ))}
+        </div>
+        <div className="o-story-status">
+          {isHolding && <span className="o-story-hold-pill">Пауза</span>}
+          <span className="o-story-counter">0{slide + 1} / 0{stories.length}</span>
+        </div>
+      </div>
     </section>
     <button className="raex-entry" onClick={() => { feedScroll.current = window.scrollY; setUniversityRank(0); setView('universities') }}>
       <span><small>RAEX · 2026</small><strong>Выбери свой вуз</strong><span>Топ-100 вузов России · Олимпиады и льготы</span></span><ArrowUpRight size={24} aria-hidden="true" />
     </button>
-    <div className="o-dashboard-pair"><section className="o-panel o-olympiads"><div className="o-panel-heading"><div><span className="o-eyebrow">На календаре</span><h2>Все олимпиады<span> / {olympiads.length}</span></h2></div><button aria-label="Открыть все олимпиады" onClick={() => openCatalog('Олимпиады')}><ArrowUpRight size={22} /></button></div><div className="o-short-list">{olympiads.slice(0, 7).map((item, i) => <button className="o-short-row" key={item.id} onClick={() => openDetail(item)}><span className="o-row-index">0{i + 1}</span><span className="o-row-title">{item.title}<small>{item.organizer}</small></span><span className={item.date ? 'o-row-date known' : 'o-row-date'}>{opportunityTiming(item).label}</span><ChevronRight size={15} /></button>)}</div><button className="o-panel-more" onClick={() => openCatalog('Олимпиады')}>Смотреть все олимпиады <ArrowRight size={17} /></button></section>
-    <section className="o-panel o-projects"><div className="o-panel-heading"><div><span className="o-eyebrow">Больше, чем задания</span><h2>Конкурсы и проекты</h2></div><button aria-label="Открыть все конкурсы" onClick={() => openCatalog('Конкурсы')}><ArrowUpRight size={22} /></button></div><button className="o-feature-project" onClick={() => openDetail(contests[0])}><img className="o-project-photo" src={sitePath('/images/contests/challenges.jpg')} alt="" loading="lazy" /><span className="o-project-label">Научно-технологические проекты</span><span className="o-project-title">Большие<br /><em>вызовы.</em></span><span className="o-project-bottom">Сириус / знакомимся с конкурсом <ArrowUpRight size={22} /></span></button><div className="o-project-mini">{contests.slice(1).map(item => <button key={item.id} onClick={() => openDetail(item)}><img className="o-project-thumb" src={sitePath(`/images/contests/${item.id}.jpg`)} alt="" loading="lazy" /><span>{item.title}<small>{item.id === 'talent' ? 'Цифровые портфолио · иллюстрация' : 'Музыка · фото Сириуса'}</small></span><ArrowUpRight size={17} /></button>)}</div><p className="o-project-credits">Фото: Сириус · <a href="https://sochisirius.ru/news/7661" target="_blank" rel="noreferrer">Большие вызовы</a> · <a href="https://sochisirius.ru/news/7626" target="_blank" rel="noreferrer">Созвездие</a></p><button className="o-panel-more" onClick={() => openCatalog('Конкурсы')}>Все конкурсы <ArrowRight size={17} /></button></section></div>
-    <section className="o-discover"><div><span className="o-eyebrow">Не нужно выбирать что-то одно</span><h2>По интересам</h2></div><div className="o-discover-tags">{['Математика', 'Литература', 'Техническое творчество', 'Музыка', 'Робототехника', 'Рисование', 'Дизайн', 'Наука'].map((t, i) => <button key={t} className={`o-interest-${i % 3}`} onClick={() => openCatalog('Все', t)}>{t}<ArrowUpRight size={15} /></button>)}</div></section>
-    <section className="o-program-section"><div className="o-section-heading"><div><span className="o-eyebrow">Новые люди, новые места</span><h2>Образовательные программы</h2></div><button onClick={() => openCatalog('Программы')}>Все программы <ArrowRight size={17} /></button></div><div className="o-program-grid">{programs.map((item, i) => <article key={item.id} className={`o-program-card o-${item.tone}`}><div className="o-program-card-top"><button type="button" className="o-program-label" aria-label={`Открыть программу: ${item.title}`} onClick={() => openDetail(item)}>{String(i + 1).padStart(2, '0')} / Программа</button>{i === 0 ? <FlaskConical className="o-category-glyph" size={36} strokeWidth={1.4} aria-hidden="true" /> : i === 1 ? <Palette className="o-category-glyph" size={36} strokeWidth={1.4} aria-hidden="true" /> : <BookOpen className="o-category-glyph" size={36} strokeWidth={1.4} aria-hidden="true" />}<SaveButton item={item} ids={savedIds} onSave={onSave} /></div><button onClick={() => openDetail(item)}><h3>{item.title}</h3><span className="o-program-card-bottom">{item.dateLabel}<ArrowUpRight size={21} /></span></button></article>)}</div></section>
+    <div className="o-dashboard-pair">
+      <section className="o-panel o-olympiads">
+        <div className="o-panel-heading">
+          <div className="o-panel-head-text">
+            <span className="o-eyebrow">Календарь олимпиад · 2026/27</span>
+            <h2>Все олимпиады<span className="o-olympiad-counter"> / {olympiads.length}</span></h2>
+            <div className="o-olympiad-tags">
+              <span className="o-olympiad-tag-pill">Перечень РСОШ</span>
+              <span className="o-olympiad-tag-pill">Льготы БВИ</span>
+            </div>
+          </div>
+          <div className="o-panel-head-art">
+            <img className="o-olympiads-emblem" src={sitePath('/images/opportunities/olympiads-emblem.png')} alt="" aria-hidden="true" />
+            <button aria-label="Открыть все олимпиады" onClick={() => openCatalog('Олимпиады')}>
+              <ArrowUpRight size={22} />
+            </button>
+          </div>
+        </div>
+        <div className="o-short-list">
+          {olympiads.slice(0, 7).map((item, i) => {
+            const timing = opportunityTiming(item)
+            return (
+              <button className="o-short-row" key={item.id} onClick={() => openDetail(item)}>
+                <span className="o-row-idx">0{i + 1}</span>
+                <span className="o-row-title">
+                  <span className="o-row-main-title">{item.title}</span>
+                  <small className="o-row-sub">{item.organizer}</small>
+                </span>
+                <span className={item.date ? 'o-row-date known' : 'o-row-date'}>
+                  <Clock size={11} className="o-row-clock" aria-hidden="true" />
+                  <span>{timing.label}</span>
+                </span>
+                <ChevronRight size={15} className="o-row-chevron" />
+              </button>
+            )
+          })}
+        </div>
+        <button className="o-panel-more" onClick={() => openCatalog('Олимпиады')}>
+          <span>Смотреть все {olympiads.length} олимпиады</span>
+          <ArrowRight size={17} />
+        </button>
+      </section>
+
+      <section className="o-panel o-projects">
+        <div className="o-panel-heading">
+          <div>
+            <span className="o-eyebrow">Больше, чем задания</span>
+            <h2>Конкурсы и проекты</h2>
+            <div className="o-project-tags">
+              <span className="o-project-tag-pill">Команды & Проекты</span>
+              <span className="o-project-tag-pill">Сириус & НТО</span>
+            </div>
+          </div>
+          <button aria-label="Открыть все конкурсы" onClick={() => openCatalog('Конкурсы')}>
+            <ArrowUpRight size={22} />
+          </button>
+        </div>
+        <button className="o-feature-project" onClick={() => openDetail(contests[0])}>
+          <img className="o-project-photo" src={sitePath('/images/contests/challenges.jpg')} alt="" loading="lazy" />
+          <div className="o-project-scrim" aria-hidden="true" />
+          <div className="o-project-top-row">
+            <span className="o-project-badge-sirius"><Sparkles size={12} /> Сириус</span>
+            <span className="o-project-badge-stage">Всероссийский конкурс</span>
+          </div>
+          <div className="o-project-info">
+            <span className="o-project-label">Научно-технологические проекты</span>
+            <span className="o-project-title">Большие <em>вызовы.</em></span>
+            <p className="o-project-desc">14 направлений от ИИ и генетики до космоса и умного города</p>
+          </div>
+          <span className="o-project-bottom">
+            <span>Знакомимся с конкурсом</span>
+            <span className="o-project-arrow-pill"><ArrowUpRight size={18} /></span>
+          </span>
+        </button>
+        <div className="o-project-mini">
+          {contests.slice(1).map(item => (
+            <button key={item.id} className="o-project-mini-card" onClick={() => openDetail(item)}>
+              <img className="o-project-thumb" src={sitePath(`/images/contests/${item.id}.jpg`)} alt="" loading="lazy" />
+              <div className="o-project-mini-content">
+                <strong>{item.title}</strong>
+                <small>{item.id === 'talent' ? 'Цифровые портфолио · НТО' : 'Музыка & Искусство · Сириус'}</small>
+                <span className="o-project-mini-date">{item.id === 'talent' ? 'до 15 апреля' : 'до 25 ноября'}</span>
+              </div>
+              <span className="o-mini-arrow"><ArrowUpRight size={16} /></span>
+            </button>
+          ))}
+        </div>
+        <p className="o-project-credits">Фото: Сириус · <a href="https://sochisirius.ru/news/7661" target="_blank" rel="noreferrer">Большие вызовы</a> · <a href="https://sochisirius.ru/news/7626" target="_blank" rel="noreferrer">Созвездие</a></p>
+        <button className="o-panel-more" onClick={() => openCatalog('Конкурсы')}>
+          <span>Все конкурсы и проекты</span>
+          <ArrowRight size={17} />
+        </button>
+      </section>
+    </div>
+
+    <section className="o-discover">
+      <div className="o-discover-intro">
+        <div className="o-discover-text">
+          <span className="o-eyebrow">Навигатор направлений</span>
+          <h2>По интересам<span>.</span></h2>
+          <p className="o-discover-lead">Не нужно ограничивать себя чем-то одним. Выбирай свои любимые сферы — олимпиады и программы сгруппированы по предметам и индустриям.</p>
+        </div>
+        <div className="o-discover-art" aria-hidden="true">
+          <img className="o-interests-compass-img" src={sitePath('/images/opportunities/interests-compass.png')} alt="" />
+        </div>
+      </div>
+      <div className="o-discover-tags-grid">
+        {[
+          { label: 'Математика', icon: Sigma, tone: 'math', count: '18 олимпиад' },
+          { label: 'Наука & Исследования', icon: Atom, tone: 'science', count: 'Физика, химия, био' },
+          { label: 'Робототехника & IT', icon: Cpu, tone: 'tech', count: 'Код и инженерия' },
+          { label: 'Техническое творчество', icon: Layers, tone: 'eng', count: 'Проекты и хакатоны' },
+          { label: 'Дизайн & Медиа', icon: Palette, tone: 'design', count: 'Графика, архитектура' },
+          { label: 'Музыка & Звук', icon: Music, tone: 'music', count: 'Исполнители и авторы' },
+          { label: 'Литература & Слово', icon: BookOpen, tone: 'lit', count: 'Письмо, филология' },
+          { label: 'Рисование & Арт', icon: Brush, tone: 'art', count: 'Живопись и композиция' },
+        ].map((item) => {
+          const Icon = item.icon
+          return (
+            <button key={item.label} className={`o-interest-card o-interest-${item.tone}`} onClick={() => openCatalog('Все', item.label.split(' ')[0])}>
+              <div className="o-interest-card-head">
+                <span className="o-interest-icon-wrap"><Icon size={18} strokeWidth={1.8} /></span>
+                <span className="o-interest-arrow"><ArrowUpRight size={16} /></span>
+              </div>
+              <div className="o-interest-card-body">
+                <strong>{item.label}</strong>
+                <small>{item.count}</small>
+              </div>
+            </button>
+          )
+        })}
+      </div>
+    </section>
+
+    <section className="o-program-section">
+      <div className="o-section-heading">
+        <div>
+          <span className="o-eyebrow">Новые люди, новые места</span>
+          <h2>Образовательные программы</h2>
+          <span className="o-program-subheading">Очные интенсивные смены в Образовательном центре «Сириус» (г. Сочи)</span>
+        </div>
+        <button onClick={() => openCatalog('Программы')}>
+          <span>Все программы</span>
+          <ArrowRight size={17} />
+        </button>
+      </div>
+      <div className="o-program-grid">
+        {programs.map((item, i) => {
+          const programImages: Record<string, string> = {
+            'sirius-science': '/images/opportunities/sirius-science.png',
+            'sirius-art': '/images/opportunities/sirius-art.png',
+            'sirius-literature': '/images/opportunities/sirius-literature.png',
+          }
+          const programThemes: Record<string, { tag: string; sub: string }> = {
+            'sirius-science': { tag: '01 / Наука · Сириус', sub: 'Математика, физика, химия, ИИ' },
+            'sirius-art': { tag: '02 / Искусство · Сириус', sub: 'Музыка, живопись, дизайн' },
+            'sirius-literature': { tag: '03 / Литература · Сириус', sub: 'Писательское мастерство, филология' },
+          }
+          const meta = programThemes[item.id] || { tag: `0${i + 1} / Программа`, sub: item.tags.join(' · ') }
+          const imgSrc = programImages[item.id]
+          return (
+            <article key={item.id} className={`o-program-card o-prog-${item.id}`}>
+              <div className="o-program-card-top">
+                <button type="button" className="o-program-label" aria-label={`Открыть программу: ${item.title}`} onClick={() => openDetail(item)}>
+                  {meta.tag}
+                </button>
+                <SaveButton item={item} ids={savedIds} onSave={onSave} />
+              </div>
+              <div className="o-program-visual-wrap" onClick={() => openDetail(item)}>
+                {imgSrc ? (
+                  <img className="o-program-3d-img" src={sitePath(imgSrc)} alt={item.title} loading="lazy" />
+                ) : (
+                  <Mark item={item} />
+                )}
+              </div>
+              <button className="o-program-card-content" onClick={() => openDetail(item)}>
+                <h3>{item.title}</h3>
+                <p className="o-program-card-tags">{meta.sub}</p>
+                <div className="o-program-card-bottom">
+                  <span className="o-program-free-tag">Бесплатное участие · Сочи</span>
+                  <span className="o-program-action-btn">
+                    <span>{item.dateLabel}</span>
+                    <ArrowUpRight size={18} />
+                  </span>
+                </div>
+              </button>
+            </article>
+          )
+        })}
+      </div>
+    </section>
     <div className="o-bottom-grid"><button className="o-grants" onClick={() => openCatalog('Гранты')}><span className="o-eyebrow">На следующем шаге</span><h2>Гранты и поддержка</h2><span>Гранты — готовим проверенную подборку <ArrowUpRight size={22} /></span></button><button className="o-everything" onClick={() => openCatalog('Все')}><Sparkles size={25} strokeWidth={1.3} /><h2>Все возможности</h2><span>Открыть весь каталог<ArrowRight size={20} /></span></button></div>
-    <footer className="o-feed-footer"><span>Календарь сезона 2026/27</span><span>Сроки и условия — в карточках со ссылкой на организатора.</span><a href="https://commons.wikimedia.org/wiki/File:Twelve_collegia.jpg" target="_blank" rel="noreferrer">Фото СПбГУ: Bushy moustache · public domain ↗</a></footer>
+    <footer className="o-feed-footer"><span>Календарь сезона 2026/27</span><span>Сроки и условия — в карточках со ссылкой на организатора.</span><a href="https://commons.wikimedia.org/wiki/File:Twelve_collegia.jpg" target="_blank" rel="noreferrer">Фото СПбГУ: Bushy moustache · public domain ↗</a><a href="https://sozvezdiesirius.ru/" target="_blank" rel="noreferrer">Фото Сириуса: «Созвездие» ↗</a></footer>
   </section>
 }

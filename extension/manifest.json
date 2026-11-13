@@ -1,0 +1,131 @@
+{
+  "manifest_version": 3,
+  "name": "Поступишь: Трекер олимпиад",
+  "short_name": "Поступишь Трекер",
+  "version": "1.0.0",
+  "description": "Безопасный трекер личных кабинетов олимпиад школьников для сервиса «Поступишь». Никаких паролей, только проверенные факты участия.",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "action": {
+    "default_title": "Поступишь: Трекер олимпиад",
+    "default_popup": "src/popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "background": {
+    "service_worker": "src/background.js",
+    "type": "module"
+  },
+  "permissions": [
+    "storage",
+    "alarms"
+  ],
+  "host_permissions": [
+    "*://olymp.hse.ru/*",
+    "*://my.hse.ru/*",
+    "*://*.hse.ru/mmo/*",
+    "*://cabinet.spbu.ru/*",
+    "*://olympic.spbu.ru/*",
+    "*://sch-olymp.spbu.ru/*",
+    "*://olymp.msu.ru/*",
+    "*://talent.kruzhok.org/*",
+    "*://ntcontest.ru/*",
+    "*://reg.olimpiada.ru/*",
+    "*://olymp.spbstu.ru/*",
+    "*://dovuz.urfu.ru/*",
+    "*://org.mephi.ru/*",
+    "*://olymp.mephi.ru/*",
+    "*://olymp.itmo.ru/*",
+    "*://*.gitverse.site/*",
+    "http://localhost/*",
+    "http://127.0.0.1/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.gitverse.site/postupish/*",
+        "http://localhost/*",
+        "http://127.0.0.1/*"
+      ],
+      "js": ["src/content/bridge-postupish.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "*://olymp.hse.ru/*",
+        "*://my.hse.ru/*",
+        "*://*.hse.ru/mmo/*"
+      ],
+      "js": ["src/content/parsers/parser-hse.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "*://cabinet.spbu.ru/*",
+        "*://olympic.spbu.ru/*",
+        "*://sch-olymp.spbu.ru/*"
+      ],
+      "js": ["src/content/parsers/parser-spbu.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "*://olymp.msu.ru/*"
+      ],
+      "js": ["src/content/parsers/parser-lomonosov.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "*://talent.kruzhok.org/*",
+        "*://ntcontest.ru/*"
+      ],
+      "js": ["src/content/parsers/parser-nto.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "*://reg.olimpiada.ru/*"
+      ],
+      "js": ["src/content/parsers/parser-esr.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "*://olymp.spbstu.ru/*"
+      ],
+      "js": ["src/content/parsers/parser-polytech.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "*://dovuz.urfu.ru/*"
+      ],
+      "js": ["src/content/parsers/parser-izumrud.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "*://org.mephi.ru/*",
+        "*://olymp.mephi.ru/*"
+      ],
+      "js": ["src/content/parsers/parser-rosatom.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "*://olymp.itmo.ru/*"
+      ],
+      "js": ["src/content/parsers/parser-itmo.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

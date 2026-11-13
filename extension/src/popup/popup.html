@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Поступишь: Трекер олимпиад</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="popup-container">
+    <!-- Шапка -->
+    <header class="popup-header">
+      <div class="brand">
+        <img src="../../icons/icon-32.png" alt="Поступишь" class="brand-icon">
+        <div>
+          <h1 class="brand-title">Поступишь</h1>
+          <p class="brand-subtitle">Трекер олимпиад 2026/27</p>
+        </div>
+      </div>
+      <div class="status-chip" id="connection-chip">
+        <span class="status-beacon"></span>
+        <span id="connection-status-text">Готов</span>
+      </div>
+    </header>
+
+    <!-- Сводная карточка -->
+    <section class="summary-card">
+      <div class="summary-metric">
+        <span class="metric-value" id="tracked-count">0</span>
+        <span class="metric-label">олимпиад в трекере</span>
+      </div>
+      <div class="summary-meta">
+        <div class="meta-row">
+          <span class="meta-label">Синхронизация:</span>
+          <strong id="last-sync-time">ещё не выполнялась</strong>
+        </div>
+        <div class="meta-row">
+          <span class="meta-label">Сезон:</span>
+          <strong>2026 / 2027</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- Список подтверждённых олимпиад -->
+    <section class="list-section">
+      <div class="section-heading">
+        <h2>Подтверждённые олимпиады</h2>
+        <button id="refresh-btn" class="icon-action-btn" title="Обновить">↻</button>
+      </div>
+
+      <div id="evidence-list" class="evidence-list">
+        <!-- Заполняется динамически -->
+      </div>
+
+      <div id="empty-state" class="empty-state">
+        <div class="empty-icon">🎓</div>
+        <h3>Личные кабинеты пока не обнаружены</h3>
+        <p>Зайдите в личный кабинет любой олимпиады («Высшая проба», СПбГУ, МГУ, НТО, ЕСР) в соседней вкладке — расширение автоматически подтвердит статус.</p>
+        <button id="load-demo-btn" class="btn btn-secondary">Загрузить демо-данные для проверки</button>
+      </div>
+    </section>
+
+    <!-- Нижняя панель действий -->
+    <footer class="popup-footer">
+      <button id="open-postupish-btn" class="btn btn-primary">
+        <span>Открыть «Поступишь»</span>
+        <span class="btn-arrow">↗</span>
+      </button>
+
+      <div class="footer-actions">
+        <button id="trigger-demo-btn" class="btn-link">Заполнить демо</button>
+        <span class="footer-dot">·</span>
+        <button id="clear-btn" class="btn-link text-danger">Очистить</button>
+      </div>
+
+      <div class="privacy-note">
+        <span class="privacy-shield">🛡️</span>
+        <span>Данные хранятся локально в браузере. Пароли не перехватываются.</span>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

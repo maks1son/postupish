@@ -142,7 +142,7 @@ export default function ProductApp() {
   const openOpportunity = (id: string) => { setRequestedOpportunity(id); navigate('Возможности', id); setMobileOpen(false); setNoticeOpen(false) }
   const startTracking = (id: string) => { setDismissedIds(ids => ids.filter(value => value !== id)); setParticipation(entries => entries.some(p => p.id === id) ? entries : [...entries, { id, status: 'planned', stages: {} }]) }
   const stopTracking = (id: string) => { setDismissedIds(ids => [...new Set([...ids, id])]); setParticipation(entries => entries.filter(p => p.id !== id)) }
-  const updateParticipation = (id: string, changes: Partial<Participation>) => setParticipation(entries => entries.map(entry => entry.id === id ? { ...entry, ...changes, ...(changes.status && !changes.applicationPhase ? { applicationPhase: undefined } : {}), id: entry.id } : entry))
+  const updateParticipation = (id: string, changes: Partial<Participation>) => setParticipation(entries => entries.some(entry => entry.id === id) ? entries.map(entry => entry.id === id ? { ...entry, ...changes, ...(changes.status && !changes.applicationPhase ? { applicationPhase: undefined } : {}), id: entry.id } : entry) : [...entries, { status: 'planned', stages: {}, ...changes, id }])
   return <div className={`product-app ${devPremium ? 'is-plus-active' : ''}`}>
     <a className="p-skip" href="#product-content">К содержимому</a>
     {mobileOpen && <button className="p-nav-scrim" aria-label="Закрыть меню" onClick={() => setMobileOpen(false)} />}
