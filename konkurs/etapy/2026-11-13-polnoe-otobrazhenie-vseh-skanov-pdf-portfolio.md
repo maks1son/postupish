@@ -7,7 +7,13 @@
    - Теперь каждая карточка достижения в портфолио, независимо от формата прикреплённого документа, отображает реальное графическое превью первой страницы сертификата/грамоты.
    - В модальном окне достижения ([`achievement-modal.tsx`](file:///Users/maksim/Documents/ChatGPT/Поступишь/src/components/product/achievement-modal.tsx)) добавлен блок встроенного предпросмотра скана ([`.achievement-modal-scan-preview`](file:///Users/maksim/Documents/ChatGPT/Поступишь/src/styles/achievement-modal.css)), позволяющий рассмотреть скан диплома прямо в деталях награды.
 
-2. **Очередь рендеринга с ограничением параллелизма (Concurrency-Limited Queue):**
+2. **Абсолютная адресация Web Worker и WASM (устранение сбоя резолвинга V8):**
+   - Устранена критическая ошибка в Chrome, из-за которой относительный путь к воркеру (`/postupish/assets/pdf.worker.min-...mjs`) внутри `blob:`-обёртки PDF.js приводил к `TypeError: Failed to resolve module specifier`.
+   - В вызовах `getPdfModule` в [`records.tsx`](file:///Users/maksim/Documents/ChatGPT/Поступишь/src/components/product/records.tsx) и `inspectDiploma` в [`diploma-reader.ts`](file:///Users/maksim/Documents/ChatGPT/Поступишь/src/components/product/diploma-reader.ts) пути `workerSrc` и `wasmUrl` переведены на гарантированные полные URL (`new URL(..., window.location.origin).href`).
+   - Добавлен автоматический повтор отрисовки (retry) при временной задержке инициализации воркера, предотвращающий ложное срабатывание ошибки.
+   - Снят искусственный флаг `isEvalSupported: false`, восстановив полную поддержку Type 4 функций и шрифтов в сложных PDF-сертификатах.
+
+3. **Очередь рендеринга с ограничением параллелизма (Concurrency-Limited Queue):**
    - В [`records.tsx`](file:///Users/maksim/Documents/ChatGPT/Поступишь/src/components/product/records.tsx) реализована асинхронная очередь `renderQueue` с лимитом одновременной обработки (максимум 2 задачи).
    - При открытии портфолио с десятками наград PDF.js больше не запускает одновременную расшифровку всех документов разом, что ранее приводило к перегрузке Web Worker, исчерпанию памяти и отсоединению буферов (`ArrayBuffer detached`).
    - Передача данных в `pdf.getDocument` защищена срезом буфера (`rawBuffer.slice(0)`), исключающим блокировку повторных обращений к файлу.

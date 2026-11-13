@@ -69,7 +69,10 @@ function getPdfModule(): Promise<typeof import('pdfjs-dist')> {
         import('pdfjs-dist'),
         import('pdfjs-dist/build/pdf.worker.min.mjs?url'),
       ])
-      pdf.GlobalWorkerOptions.workerSrc = worker.default
+      const workerUrl = typeof window !== 'undefined'
+        ? new URL(worker.default, window.location.origin).href
+        : worker.default
+      pdf.GlobalWorkerOptions.workerSrc = workerUrl
       return pdf
     })()
   }
@@ -167,12 +170,13 @@ async function executePdfRender(file: File, key: string, signal?: AbortSignal): 
   if (signal?.aborted) throw new DOMException('Aborted', 'AbortError')
 
   const baseUrl = import.meta.env.BASE_URL || '/'
-  const wasmUrl = baseUrl.endsWith('/') ? `${baseUrl}pdfjs-wasm/` : `${baseUrl}/pdfjs-wasm/`
+  const rawWasm = baseUrl.endsWith('/') ? `${baseUrl}pdfjs-wasm/` : `${baseUrl}/pdfjs-wasm/`
+  const wasmUrl = typeof window !== 'undefined'
+    ? new URL(rawWasm, window.location.origin).href
+    : rawWasm
 
   const loading = pdf.getDocument({
     data: new Uint8Array(buffer.slice(0)),
-    isEvalSupported: false,
-    enableXfa: false,
     wasmUrl,
   })
 
@@ -294,7 +298,8 @@ export function ScanPreview({
       }
     }
 
-    const key = `${fileName}_${fileSize}_${fileModified}`
+    const actualFileName = file.file?.name || file.name
+    const key = `${actualFileName}_${fileSize}_${fileModified}`
     const cached = pdfThumbnailCache.get(key)
     if (cached) {
       setThumbUrl(cached)
@@ -326,9 +331,24 @@ export function ScanPreview({
         })
         .catch(err => {
           if (!active || abort.signal.aborted) return
+          if (err?.name === 'AbortError') return
           console.warn('PDF thumbnail generation failed for', file.name, err)
-          setLoadError(true)
-          setLoading(false)
+          // Retry once with a short delay before permanently giving up
+          setTimeout(() => {
+            if (!active || abort.signal.aborted) return
+            renderPdfThumbnail(file.file, abort.signal)
+              .then(dataUrl => {
+                if (!active) return
+                setThumbUrl(dataUrl)
+                setLoading(false)
+                setLoadError(false)
+              })
+              .catch(() => {
+                if (!active || abort.signal.aborted) return
+                setLoadError(true)
+                setLoading(false)
+              })
+          }, 600)
         })
     })
 
@@ -738,7 +758,15 @@ export default function RecordsPage({
     <section className="records-page">
       <header className="records-heading">
         <div>
-          <h1>{portfolio ? 'Портфолио' : 'Документы'}</h1>
+          <div className="records-heading-title-row">
+            <h1>{portfolio ? 'Портфолио' : 'Документы'}</h1>
+            {portfolio && isPremium && (
+              <span className="records-plus-member-tag" title="Премиальный доступ к льготам Топ-100 вузов активен">
+                <Sparkles size={13} aria-hidden="true" />
+                <span>Топ-100 вузов разблокирован</span>
+              </span>
+            )}
+          </div>
           <p>{portfolio ? 'Олимпиады, проекты и другие достижения' : 'Храни документы под рукой, чтобы быстрее заполнять заявки.'}</p>
         </div>
         <button className="records-primary" disabled={!records || busy} onClick={() => openForm()}>
@@ -894,14 +922,14 @@ export default function RecordsPage({
             <div className="records-card-footer">
               <button
                 type="button"
-                className="records-card-open-modal-btn"
+                className={`records-card-open-modal-btn ${isPremium ? 'is-premium-member-btn' : ''}`}
                 onClick={event => {
                   event.stopPropagation()
                   setSelectedAchievement(item)
                 }}
               >
-                <Sparkles size={14} aria-hidden="true" />
-                <span>Подробнее</span>
+                <Sparkles size={14} className={isPremium ? 'records-card-plus-sparkle' : ''} aria-hidden="true" />
+                <span>{isPremium ? 'Разбор 100 вузов' : 'Подробнее'}</span>
               </button>
               <div className="records-actions">
                 <button disabled={busy} aria-pressed={!!item.pinned} onClick={() => void save(current => ({
