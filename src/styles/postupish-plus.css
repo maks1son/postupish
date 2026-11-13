@@ -478,7 +478,362 @@
 .p-archived-section {
   width: min(100%, 720px);
   margin: 40px auto;
-  padding: 0 20px;
+  padding: 0 16px;
+}
+
+/* ==========================================================================
+   Postupish+ Active Membership Visual Refinements (VIP Experience)
+   ========================================================================== */
+
+/* 1. Sidebar Brand Header with PLUS Chip */
+.p-sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 4px 32px;
+}
+
+.p-sidebar-header .p-logo {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+}
+
+.p-sidebar-header .p-logo .brand-logo {
+  width: 182px;
+  max-width: 100%;
+}
+
+@media (max-width: 1150px) {
+  .p-sidebar-header .p-logo .brand-logo {
+    width: 142px;
+  }
+}
+
+.p-logo-plus-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #242220 0%, #171514 100%);
+  border: 1px solid rgba(224, 83, 68, 0.45);
+  color: #ff5e4d;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  box-shadow: 0 2px 8px rgba(224, 83, 68, 0.16);
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.p-logo-plus-sparkle {
+  color: #ff8577;
+  animation: p-pulse-sparkle 3s ease-in-out infinite;
+}
+
+@keyframes p-pulse-sparkle {
+  0%, 100% { opacity: 0.8; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.18); }
+}
+
+/* 2. Sidebar Member Pass (Replaces CTA Button when Plus is Active) */
+.p-sidebar-plus-card {
+  margin-top: auto;
+  margin-bottom: 16px;
+  display: flex;
+  flex-direction: column;
+}
+
+.p-sidebar-member-pass {
+  position: relative;
+  width: 100%;
+  text-align: left;
+  border-radius: 16px;
+  padding: 13px 14px 11px;
+  background: linear-gradient(155deg, #1f1d1a 0%, #151312 100%);
+  border: 1px solid rgba(224, 83, 68, 0.35);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  overflow: hidden;
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+}
+
+.p-sidebar-member-pass::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 90px;
+  height: 90px;
+  background: radial-gradient(circle at top right, rgba(224, 83, 68, 0.24), transparent 70%);
+  pointer-events: none;
+}
+
+.p-sidebar-member-pass:hover {
+  transform: translateY(-1.5px);
+  border-color: rgba(224, 83, 68, 0.65);
+  box-shadow: 0 10px 24px rgba(224, 83, 68, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.p-sidebar-member-pass:focus-visible {
+  outline: 2px solid #e05344;
+  outline-offset: 2px;
+}
+
+.p-member-pass-header {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 7px;
+}
+
+.p-member-status-beacon {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 8px #10b981;
+  animation: p-beacon-pulse 2s infinite ease-in-out;
+  flex-shrink: 0;
+}
+
+@keyframes p-beacon-pulse {
+  0%, 100% { opacity: 0.75; transform: scale(0.95); }
+  50% { opacity: 1; transform: scale(1.25); box-shadow: 0 0 12px #10b981; }
+}
+
+.p-member-pass-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #f5f4f0;
+}
+
+.p-member-pass-sparkle {
+  color: #ff6854;
+}
+
+.p-member-active-pill {
+  margin-left: auto;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(224, 83, 68, 0.22);
+  color: #ff7d6e;
+  border: 1px solid rgba(224, 83, 68, 0.4);
+}
+
+.p-member-pass-body {
+  margin-bottom: 7px;
+}
+
+.p-member-pass-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #f7f6f2;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+
+.p-member-pass-meta {
+  font-size: 11px;
+  color: #a8a29e;
+  margin-top: 2px;
+  line-height: 1.3;
+}
+
+.p-member-pass-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 11px;
+  font-weight: 600;
+  color: #ff8577;
+}
+
+/* 3. Sidebar Bottom (Profile Row with Plus Accent) */
+.p-sidebar-user-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.p-sidebar-user-plus-dot {
+  position: absolute;
+  top: -2px;
+  right: -3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ff523d;
+  box-shadow: 0 0 6px rgba(255, 82, 61, 0.85);
+  border: 1.5px solid #fff;
+}
+
+.p-sidebar-user-labels {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+  gap: 2px;
+}
+
+.p-sidebar-user-sub {
+  font-size: 11px;
+  font-weight: 600;
+  color: #b63f32;
+  letter-spacing: 0.03em;
+}
+
+/* 4. Active Navigation Item Notch in Plus Mode */
+.is-plus-active .p-sidebar nav button.is-active {
+  border-left: 3.5px solid var(--p-red, #e05344);
+  padding-left: 13.5px;
+  box-shadow: inset 4px 0 12px -4px rgba(224, 83, 68, 0.2);
+}
+
+/* 5. Topbar Member Pill (Desktop & Mobile) */
+.p-topbar-desktop-member-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #1f1d1b;
+  border: 1px solid rgba(224, 83, 68, 0.35);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  margin-right: 10px;
+}
+
+.p-topbar-desktop-member-pill:hover {
+  transform: translateY(-1px);
+  border-color: rgba(224, 83, 68, 0.6);
+  box-shadow: 0 4px 12px rgba(224, 83, 68, 0.2);
+}
+
+.p-topbar-member-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 6px #10b981;
+  flex-shrink: 0;
+}
+
+.p-topbar-member-sparkle {
+  color: #ff6854;
+  flex-shrink: 0;
+}
+
+.p-topbar-member-title {
+  color: #f5f4f0;
+}
+
+.p-topbar-member-tag {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: rgba(224, 83, 68, 0.25);
+  color: #ff8577;
+}
+
+.p-topbar-member-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: #1f1d1b;
+  border: 1px solid rgba(224, 83, 68, 0.35);
+  color: #f5f4f0;
+  font-size: 11.5px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+/* 6. Overview & Portfolio Plus Badges */
+.v-summary-plus-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #1f1d1b;
+  color: #ff7d6e;
+  border: 1px solid rgba(224, 83, 68, 0.35);
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.v-summary-plus-badge svg {
+  color: #ff523d;
+}
+
+.records-heading-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.records-plus-member-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #1e1b18;
+  border: 1px solid rgba(224, 83, 68, 0.35);
+  color: #ff7d6e;
+  font-size: 12px;
+  font-weight: 650;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.records-plus-member-tag svg {
+  color: #ff523d;
+}
+
+.records-card-open-modal-btn.is-premium-member-btn {
+  background: linear-gradient(135deg, #fff3f0 0%, #fee6e2 100%);
+  border-color: #fca5a5;
+  color: #b91c1c;
+}
+
+.records-card-open-modal-btn.is-premium-member-btn:hover {
+  background: #dc2626;
+  border-color: #dc2626;
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(220, 38, 38, 0.28);
+}
+
+.records-card-plus-sparkle {
+  color: #ef4444;
+}
+
+.records-card-open-modal-btn.is-premium-member-btn:hover .records-card-plus-sparkle {
+  color: #ffffff;
 }
 
 .p-archived-card {
@@ -655,12 +1010,17 @@
     justify-content: center;
   }
 
+  .p-topbar-desktop-member-pill {
+    display: none;
+  }
+
   .p-topbar-mobile-plus .bw-button.bw-trace > span {
     padding: 7px 15px;
     font-size: 0.82rem;
   }
 
-  .p-sidebar-plus {
+  .p-sidebar-plus,
+  .p-sidebar-plus-card {
     margin-top: 24px;
     margin-bottom: 20px;
   }
@@ -669,10 +1029,16 @@
 @media (prefers-reduced-motion: reduce) {
   .plus-overlay,
   .plus-dialog-fit,
-  .plus-return-btn-fit {
+  .plus-return-btn-fit,
+  .p-sidebar-member-pass,
+  .p-topbar-desktop-member-pill {
     animation: none;
     transition: none;
     transform: none;
+  }
+  .p-member-status-beacon,
+  .p-logo-plus-sparkle {
+    animation: none;
   }
   .plus-dialog-fit {
     transform: translate(-50%, -50%);

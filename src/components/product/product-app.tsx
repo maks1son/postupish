@@ -2,7 +2,7 @@ import UniversityPicker from './university-picker'
 import { readUniversityIds } from './universities'
 import { sitePath } from '@/lib/site-path'
 import { useEffect, useRef, useState } from 'react'
-import { ArrowLeft, ArrowRight, Bell, CalendarDays, Check, FileText, House, Layers, LayoutGrid, Menu, Pencil, Plus, Sparkles, Square, Star, UserRound, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUpRight, Bell, CalendarDays, Check, FileText, House, Layers, LayoutGrid, Menu, Pencil, Plus, Sparkles, Square, Star, UserRound, X } from 'lucide-react'
 import { BrandLogo } from '@/components/ui/brand-logo'
 import '@/styles/product.css'
 import '@/styles/dashboard-accents.css'
@@ -143,35 +143,115 @@ export default function ProductApp() {
   const startTracking = (id: string) => { setDismissedIds(ids => ids.filter(value => value !== id)); setParticipation(entries => entries.some(p => p.id === id) ? entries : [...entries, { id, status: 'planned', stages: {} }]) }
   const stopTracking = (id: string) => { setDismissedIds(ids => [...new Set([...ids, id])]); setParticipation(entries => entries.filter(p => p.id !== id)) }
   const updateParticipation = (id: string, changes: Partial<Participation>) => setParticipation(entries => entries.map(entry => entry.id === id ? { ...entry, ...changes, ...(changes.status && !changes.applicationPhase ? { applicationPhase: undefined } : {}), id: entry.id } : entry))
-  return <div className="product-app">
+  return <div className={`product-app ${devPremium ? 'is-plus-active' : ''}`}>
     <a className="p-skip" href="#product-content">К содержимому</a>
     {mobileOpen && <button className="p-nav-scrim" aria-label="Закрыть меню" onClick={() => setMobileOpen(false)} />}
     <aside ref={sidebar} className={`p-sidebar ${mobileOpen ? 'is-open' : ''}`} aria-label="Навигация продукта">
-      <a href={sitePath()} className="p-logo" aria-label="Поступишь — лендинг"><BrandLogo /></a>
-      <nav aria-label="Основные разделы">{navigation.map(({ title, icon: Icon }) => <button key={title} aria-current={section === title ? 'page' : undefined} className={section === title ? 'is-active' : ''} onClick={() => switchSection(title)}><Icon size={25} strokeWidth={1.65} /><span>{title}</span></button>)}</nav>
-      <div className="p-sidebar-plus">
-        <BorderTraceButton
-          label={devPremium ? "Поступишь+ ✓" : "Поступишь+"}
-          icon={<Sparkles size={16} className="p-plus-icon" aria-hidden="true" />}
-          onClick={() => {
-            setPlusModalOpen(true)
-            setMobileOpen(false)
-          }}
-        />
+      <div className="p-sidebar-header">
+        <a href={sitePath()} className="p-logo" aria-label="Поступишь — лендинг"><BrandLogo /></a>
+        {devPremium && (
+          <span className="p-logo-plus-chip" title="Тариф Поступишь+ активен">
+            <Sparkles size={11} className="p-logo-plus-sparkle" aria-hidden="true" />
+            <span>PLUS</span>
+          </span>
+        )}
       </div>
-      <div className="p-sidebar-bottom"><button aria-current={section === 'Мой профиль' ? 'page' : undefined} className={section === 'Мой профиль' ? 'is-active' : ''} onClick={() => switchSection('Мой профиль')}><UserRound size={25} strokeWidth={1.65} /><span>Мой профиль</span></button></div>
+      <nav aria-label="Основные разделы">{navigation.map(({ title, icon: Icon }) => <button key={title} aria-current={section === title ? 'page' : undefined} className={section === title ? 'is-active' : ''} onClick={() => switchSection(title)}><Icon size={25} strokeWidth={1.65} /><span>{title}</span></button>)}</nav>
+      {devPremium ? (
+        <div className="p-sidebar-plus-card">
+          <button
+            type="button"
+            className="p-sidebar-member-pass"
+            onClick={() => {
+              setPlusModalOpen(true)
+              setMobileOpen(false)
+            }}
+            aria-label="Тариф Поступишь+ активен. Посмотреть мои привилегии"
+          >
+            <div className="p-member-pass-header">
+              <span className="p-member-status-beacon" aria-hidden="true" />
+              <span className="p-member-pass-brand">
+                <Sparkles size={12} className="p-member-pass-sparkle" aria-hidden="true" />
+                <span>ПОСТУПИШЬ+</span>
+              </span>
+              <span className="p-member-active-pill">АКТИВЕН</span>
+            </div>
+            <div className="p-member-pass-body">
+              <div className="p-member-pass-title">Персональный тариф</div>
+              <div className="p-member-pass-meta">Льготы 100 вузов · Автопилот</div>
+            </div>
+            <div className="p-member-pass-footer">
+              <span>Мои привилегии</span>
+              <ArrowUpRight size={13} aria-hidden="true" />
+            </div>
+          </button>
+        </div>
+      ) : (
+        <div className="p-sidebar-plus">
+          <BorderTraceButton
+            label="Поступишь+"
+            icon={<Sparkles size={16} className="p-plus-icon" aria-hidden="true" />}
+            onClick={() => {
+              setPlusModalOpen(true)
+              setMobileOpen(false)
+            }}
+          />
+        </div>
+      )}
+      <div className="p-sidebar-bottom">
+        <button
+          aria-current={section === 'Мой профиль' ? 'page' : undefined}
+          className={`${section === 'Мой профиль' ? 'is-active' : ''} ${devPremium ? 'is-plus-profile' : ''}`}
+          onClick={() => switchSection('Мой профиль')}
+        >
+          <span className="p-sidebar-user-wrap">
+            <UserRound size={25} strokeWidth={1.65} />
+            {devPremium && <span className="p-sidebar-user-plus-dot" title="Плюс активен" />}
+          </span>
+          <span className="p-sidebar-user-labels">
+            <span>Мой профиль</span>
+            {devPremium && <small className="p-sidebar-user-sub">Поступишь+</small>}
+          </span>
+        </button>
+      </div>
     </aside>
     <div className="p-workspace">
       <header className="p-topbar">
         <button ref={menuButton} className="p-mobile-toggle" aria-label={mobileOpen ? 'Закрыть меню' : 'Открыть меню'} aria-expanded={mobileOpen} onClick={() => setMobileOpen(!mobileOpen)}>{mobileOpen ? <X /> : <Menu />}</button>
         <div className="p-topbar-mobile-plus">
-          <BorderTraceButton
-            label={devPremium ? "Поступишь+ ✓" : "Поступишь+"}
-            icon={<Sparkles size={14} className="p-plus-icon" aria-hidden="true" />}
-            onClick={() => setPlusModalOpen(true)}
-          />
+          {devPremium ? (
+            <button
+              type="button"
+              className="p-topbar-member-chip"
+              onClick={() => setPlusModalOpen(true)}
+              aria-label="Тариф Поступишь+ активен"
+            >
+              <span className="p-topbar-member-dot" aria-hidden="true" />
+              <Sparkles size={12} className="p-topbar-member-sparkle" aria-hidden="true" />
+              <span>Поступишь+</span>
+            </button>
+          ) : (
+            <BorderTraceButton
+              label="Поступишь+"
+              icon={<Sparkles size={14} className="p-plus-icon" aria-hidden="true" />}
+              onClick={() => setPlusModalOpen(true)}
+            />
+          )}
         </div>
         <div className="p-topbar-right">
+          {devPremium && (
+            <button
+              type="button"
+              className="p-topbar-desktop-member-pill"
+              onClick={() => setPlusModalOpen(true)}
+              title="Тариф Поступишь+ активен — посмотреть привилегии"
+            >
+              <span className="p-topbar-member-dot" aria-hidden="true" />
+              <Sparkles size={13} className="p-topbar-member-sparkle" aria-hidden="true" />
+              <span className="p-topbar-member-title">Поступишь+</span>
+              <span className="p-topbar-member-tag">АКТИВЕН</span>
+            </button>
+          )}
           <div className="p-notification-wrap">
             <button className="p-icon-button" aria-label="Уведомления" aria-expanded={noticeOpen} onClick={() => setNoticeOpen(!noticeOpen)}><Bell size={23} strokeWidth={1.6} /></button>
             {noticeOpen && <div className="p-notifications" role="status"><strong>Пока без уведомлений</strong><p>Сохранённые возможности — в обзоре.</p></div>}
@@ -199,7 +279,7 @@ export default function ProductApp() {
 
           </>}
           <div className="p-welcome-actions">{step > 1 && <button className="p-back" onClick={() => setStep(step - 1)} aria-label="Предыдущий шаг"><ArrowLeft size={22} /></button>}<Action onClick={advance}>{step === 4 ? 'К моему обзору' : 'Продолжить'}</Action><button className="p-text-button" onClick={() => finish()}>Сразу к обзору</button></div>
-        </section> : section === 'Обзор' ? <Overview universityIds={profile.universityIds} onUniversitiesChange={universityIds => update({ universityIds })} name={profile.name} interests={profile.interests} savedIds={savedIds} participation={participation} onTrack={startTracking} onUpdate={updateParticipation} onRemove={stopTracking} onOpen={openOpportunity} onExplore={() => switchSection('Возможности')} onEditInterests={() => { update({ complete: false }); setStep(2) }} /> : section === 'Портфолио' || section === 'Документы' ? <RecordsPage key={section} portfolio={section === 'Портфолио'} isPremium={devPremium} onOpenPlus={() => setPlusModalOpen(true)} /> : section === 'Календарь' ? <CalendarView trackedIds={participation.map(entry => entry.id)} onOpen={openOpportunity} /> : section === 'Мои заявки' ? <Applications onRemove={stopTracking} gmailSync={gmailSync} participation={participation} onUpdate={updateParticipation} onExplore={() => switchSection('Возможности')} onOpen={openOpportunity} /> : section === 'Возможности' ? <Opportunities key={requestedOpportunity || 'feed'} initialItemId={requestedOpportunity || undefined} savedIds={savedIds} onSave={toggleSave} trackedIds={participation.map(p => p.id)} onTrack={startTracking} onViewOverview={() => switchSection('Мои заявки')} /> : section === 'Подготовка' ? (
+        </section> : section === 'Обзор' ? <Overview universityIds={profile.universityIds} onUniversitiesChange={universityIds => update({ universityIds })} name={profile.name} interests={profile.interests} savedIds={savedIds} participation={participation} onTrack={startTracking} onUpdate={updateParticipation} onRemove={stopTracking} onOpen={openOpportunity} onExplore={() => switchSection('Возможности')} onEditInterests={() => { update({ complete: false }); setStep(2) }} isPremium={devPremium} /> : section === 'Портфолио' || section === 'Документы' ? <RecordsPage key={section} portfolio={section === 'Портфолио'} isPremium={devPremium} onOpenPlus={() => setPlusModalOpen(true)} /> : section === 'Календарь' ? <CalendarView trackedIds={participation.map(entry => entry.id)} onOpen={openOpportunity} /> : section === 'Мои заявки' ? <Applications onRemove={stopTracking} gmailSync={gmailSync} participation={participation} onUpdate={updateParticipation} onExplore={() => switchSection('Возможности')} onOpen={openOpportunity} /> : section === 'Возможности' ? <Opportunities key={requestedOpportunity || 'feed'} initialItemId={requestedOpportunity || undefined} savedIds={savedIds} onSave={toggleSave} trackedIds={participation.map(p => p.id)} onTrack={startTracking} onViewOverview={() => switchSection('Мои заявки')} /> : section === 'Подготовка' ? (
           <section className="p-archived-section" aria-labelledby="prep-archived-title">
             <div className="p-archived-card">
               <span className="p-archived-badge">Раздел обновляется</span>

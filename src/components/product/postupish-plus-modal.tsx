@@ -29,10 +29,12 @@ export function PostupishPlusModal({ open, onClose, isPlus = false }: PostupishP
             {/* Minimalist Hero */}
             <div className="plus-hero-compact">
               <Dialog.Title className="plus-title-fit">
-                Рутина или автопилот?
+                {isPlus ? 'Твой тариф «Поступишь+» активен' : 'Рутина или автопилот?'}
               </Dialog.Title>
               <p id="plus-dialog-desc" className="plus-subtitle-fit">
-                Выбери свой формат подготовки к олимпиадам и поступлению
+                {isPlus
+                  ? 'Все функции автопилота, сопоставление со 100 вузами и персональные подсказки открыты для твоего аккаунта'
+                  : 'Выбери свой формат подготовки к олимпиадам и поступлению'}
               </p>
             </div>
 
@@ -69,11 +71,11 @@ export function PostupishPlusModal({ open, onClose, isPlus = false }: PostupishP
               </div>
 
               {/* Right: Vivid, Glowing Plus Mode */}
-              <div className="plus-col plus-col-pro">
+              <div className={`plus-col plus-col-pro ${isPlus ? 'is-current-active' : ''}`}>
                 <div className="plus-col-head">
                   <span className="plus-col-tag plus-tag-pro">
                     <Sparkles size={14} aria-hidden="true" />
-                    Полный автопилот
+                    {isPlus ? 'Твой тариф активен' : 'Полный автопилот'}
                   </span>
                   <div className="plus-col-price-row">
                     <span className="plus-col-amount plus-amount-pro">299 ₽</span>
@@ -103,7 +105,7 @@ export function PostupishPlusModal({ open, onClose, isPlus = false }: PostupishP
                 </ul>
 
                 <div className="plus-col-foot-pro">
-                  <span className="plus-hypo-pill">30 дней · Без автосписаний</span>
+                  <span className="plus-hypo-pill">{isPlus ? 'Активен · Полный доступ' : '30 дней · Без автосписаний'}</span>
                 </div>
               </div>
             </div>
@@ -113,8 +115,8 @@ export function PostupishPlusModal({ open, onClose, isPlus = false }: PostupishP
               <div className="plus-status-banner-fit">
                 <span className={`plus-status-dot ${isPlus ? 'is-active' : ''}`} aria-hidden="true" />
                 <div className="plus-status-info-fit">
-                  <strong>{isPlus ? 'Режим Поступишь+ активен' : 'Приём оплаты скоро'}</strong>
-                  <span>{isPlus ? 'Включён в профиле для тестирования · Все функции открыты' : 'ЮKassa в подключении · Без фальшивых оплат'}</span>
+                  <strong>{isPlus ? 'Подписка активна · Полный доступ' : 'Приём оплаты скоро'}</strong>
+                  <span>{isPlus ? 'Все 100 вузов, правила приёма 2026 года и персональные подсказки открыты' : 'ЮKassa в подключении · Без фальшивых оплат'}</span>
                 </div>
               </div>
 
@@ -123,7 +125,7 @@ export function PostupishPlusModal({ open, onClose, isPlus = false }: PostupishP
                 className="plus-return-btn-fit"
                 onClick={onClose}
               >
-                Вернуться в продукт
+                {isPlus ? 'Отлично, продолжить' : 'Вернуться в продукт'}
               </button>
             </div>
           </div>
