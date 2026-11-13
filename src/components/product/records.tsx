@@ -76,10 +76,88 @@ function getPdfModule(): Promise<typeof import('pdfjs-dist')> {
   return pdfModulePromise
 }
 
-async function renderPdfThumbnail(file: File, signal?: AbortSignal): Promise<string> {
-  const cacheKey = `${file.name}_${file.size}_${file.lastModified}`
-  const cached = pdfThumbnailCache.get(cacheKey)
-  if (cached) return cached
+// Persistent IndexedDB Thumbnail Storage
+async function getStoredThumbnail(key: string): Promise<string | null> {
+  try {
+    const db = await openRecords()
+    return await new Promise<string | null>((resolve) => {
+      const tx = db.transaction('workspace', 'readonly')
+      const store = tx.objectStore('workspace')
+      const req = store.get(`thumb:${key}`)
+      req.onsuccess = () => {
+        resolve(typeof req.result === 'string' ? req.result : null)
+      }
+      req.onerror = () => resolve(null)
+      tx.onabort = () => resolve(null)
+    }).finally(() => {
+      try { db.close() } catch {}
+    })
+  } catch {
+    return null
+  }
+}
+
+async function setStoredThumbnail(key: string, dataUrl: string): Promise<void> {
+  try {
+    const db = await openRecords()
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction('workspace', 'readwrite')
+      const store = tx.objectStore('workspace')
+      store.put(dataUrl, `thumb:${key}`)
+      tx.oncomplete = () => resolve()
+      tx.onerror = () => reject(tx.error)
+      tx.onabort = () => reject(tx.error)
+    }).finally(() => {
+      try { db.close() } catch {}
+    })
+  } catch {
+    // Ignore IDB errors or quota exceptions silently
+  }
+}
+
+type RenderQueueItem = {
+  file: File
+  key: string
+  signal?: AbortSignal
+  resolve: (url: string) => void
+  reject: (err: unknown) => void
+}
+
+const renderQueue: RenderQueueItem[] = []
+let activeRenders = 0
+const MAX_CONCURRENT_RENDERS = 2
+
+function processRenderQueue() {
+  if (activeRenders >= MAX_CONCURRENT_RENDERS || renderQueue.length === 0) return
+
+  const item = renderQueue.shift()
+  if (!item) return
+
+  if (item.signal?.aborted) {
+    item.reject(new DOMException('Aborted', 'AbortError'))
+    processRenderQueue()
+    return
+  }
+
+  activeRenders++
+  executePdfRender(item.file, item.key, item.signal)
+    .then(url => item.resolve(url))
+    .catch(err => item.reject(err))
+    .finally(() => {
+      activeRenders--
+      processRenderQueue()
+    })
+}
+
+async function executePdfRender(file: File, key: string, signal?: AbortSignal): Promise<string> {
+  const inMem = pdfThumbnailCache.get(key)
+  if (inMem) return inMem
+
+  const stored = await getStoredThumbnail(key)
+  if (stored) {
+    pdfThumbnailCache.set(key, stored)
+    return stored
+  }
 
   if (signal?.aborted) throw new DOMException('Aborted', 'AbortError')
   const pdf = await getPdfModule()
@@ -88,10 +166,14 @@ async function renderPdfThumbnail(file: File, signal?: AbortSignal): Promise<str
   const buffer = await file.arrayBuffer()
   if (signal?.aborted) throw new DOMException('Aborted', 'AbortError')
 
+  const baseUrl = import.meta.env.BASE_URL || '/'
+  const wasmUrl = baseUrl.endsWith('/') ? `${baseUrl}pdfjs-wasm/` : `${baseUrl}/pdfjs-wasm/`
+
   const loading = pdf.getDocument({
-    data: new Uint8Array(buffer),
+    data: new Uint8Array(buffer.slice(0)),
     isEvalSupported: false,
     enableXfa: false,
+    wasmUrl,
   })
 
   let document: import('pdfjs-dist').PDFDocumentProxy | null = null
@@ -101,30 +183,64 @@ async function renderPdfThumbnail(file: File, signal?: AbortSignal): Promise<str
 
     const page = await document.getPage(1)
     const base = page.getViewport({ scale: 1 })
-    const targetScale = Math.min(2.5, Math.max(1, 800 / Math.max(base.width, base.height)))
+    const maxDim = Math.max(base.width, base.height)
+    const targetScale = Math.min(2.5, Math.max(0.75, 750 / maxDim))
     const viewport = page.getViewport({ scale: targetScale })
 
     const canvas = window.document.createElement('canvas')
     canvas.width = Math.ceil(viewport.width)
     canvas.height = Math.ceil(viewport.height)
 
-    await page.render({ canvas, viewport, background: '#ffffff' }).promise
+    const renderTask = page.render({
+      canvas,
+      viewport,
+      background: '#ffffff',
+    })
+
+    if (signal) {
+      signal.addEventListener('abort', () => {
+        try { renderTask.cancel() } catch {}
+      }, { once: true })
+    }
+
+    await renderTask.promise
     if (signal?.aborted) throw new DOMException('Aborted', 'AbortError')
 
-    const dataUrl = canvas.toDataURL('image/png')
+    let dataUrl = ''
+    try {
+      dataUrl = canvas.toDataURL('image/jpeg', 0.88)
+    } catch {
+      dataUrl = canvas.toDataURL('image/png')
+    }
+
     page.cleanup()
     canvas.width = canvas.height = 0
 
-    pdfThumbnailCache.set(cacheKey, dataUrl)
-    return dataUrl
+    if (dataUrl) {
+      pdfThumbnailCache.set(key, dataUrl)
+      void setStoredThumbnail(key, dataUrl)
+      return dataUrl
+    }
+    throw new Error('Failed to generate image from canvas')
   } finally {
     if (document) {
-      await document.destroy().catch(() => {})
+      try { document.cleanup() } catch {}
     }
   }
 }
 
-function ScanPreview({
+export async function renderPdfThumbnail(file: File, signal?: AbortSignal): Promise<string> {
+  const cacheKey = `${file.name}_${file.size}_${file.lastModified}`
+  const cached = pdfThumbnailCache.get(cacheKey)
+  if (cached) return cached
+
+  return new Promise((resolve, reject) => {
+    renderQueue.push({ file, key: cacheKey, signal, resolve, reject })
+    processRenderQueue()
+  })
+}
+
+export function ScanPreview({
   file,
   title,
   index,
@@ -142,6 +258,10 @@ function ScanPreview({
   const originalUrl = useRef<string>('')
 
   const isPdf = /\.pdf$/i.test(file.name) || (file.file && file.file.type === 'application/pdf')
+  const fileId = file.id
+  const fileName = file.name
+  const fileSize = file.file?.size ?? 0
+  const fileModified = file.file?.lastModified ?? 0
 
   useEffect(() => {
     let active = true
@@ -167,41 +287,56 @@ function ScanPreview({
       const imgUrl = URL.createObjectURL(file.file)
       setThumbUrl(imgUrl)
       setLoading(false)
+      setLoadError(false)
       return () => {
         abort.abort()
         URL.revokeObjectURL(imgUrl)
       }
     }
 
-    const cacheKey = `${file.name}_${file.file.size}_${file.file.lastModified}`
-    const cached = pdfThumbnailCache.get(cacheKey)
+    const key = `${fileName}_${fileSize}_${fileModified}`
+    const cached = pdfThumbnailCache.get(key)
     if (cached) {
       setThumbUrl(cached)
       setLoading(false)
+      setLoadError(false)
       return
     }
 
-    setLoading(true)
-    setLoadError(false)
+    // Check persistent IDB storage before queueing render
+    getStoredThumbnail(key).then(stored => {
+      if (!active) return
+      if (stored) {
+        pdfThumbnailCache.set(key, stored)
+        setThumbUrl(stored)
+        setLoading(false)
+        setLoadError(false)
+        return
+      }
 
-    renderPdfThumbnail(file.file, abort.signal)
-      .then(dataUrl => {
-        if (!active) return
-        setThumbUrl(dataUrl)
-        setLoading(false)
-      })
-      .catch(err => {
-        if (!active || abort.signal.aborted) return
-        console.warn('PDF thumbnail generation failed for', file.name, err)
-        setLoadError(true)
-        setLoading(false)
-      })
+      setLoading(true)
+      setLoadError(false)
+
+      renderPdfThumbnail(file.file, abort.signal)
+        .then(dataUrl => {
+          if (!active) return
+          setThumbUrl(dataUrl)
+          setLoading(false)
+          setLoadError(false)
+        })
+        .catch(err => {
+          if (!active || abort.signal.aborted) return
+          console.warn('PDF thumbnail generation failed for', file.name, err)
+          setLoadError(true)
+          setLoading(false)
+        })
+    })
 
     return () => {
       active = false
       abort.abort()
     }
-  }, [file, isPdf])
+  }, [fileId, fileName, fileSize, fileModified, isPdf])
 
   useEffect(() => () => {
     if (originalUrl.current) {
@@ -244,15 +379,11 @@ function ScanPreview({
             />
           ) : loadError ? (
             <div className="records-preview-fallback">
-              <object
-                data={`${href}#page=1&view=Fit`}
-                type="application/pdf"
-                title={file.name}
-                aria-hidden="true"
-              />
-              <span className="records-preview-fallback-label">
-                <FileText size={16} /> <span>{file.name}</span>
-              </span>
+              <div className="records-preview-fallback-content">
+                <FileText size={28} className="records-preview-fallback-icon" />
+                <span className="records-preview-fallback-name" title={file.name}>{file.name}</span>
+                <span className="records-preview-fallback-action">Открыть оригинал</span>
+              </div>
             </div>
           ) : (
             <div className="records-preview-loading" aria-label="Загрузка скана…">
@@ -429,6 +560,9 @@ export default function RecordsPage({
     const job = new AbortController()
     scanJob.current = job
     setScan(file)
+    if (/\.pdf$/i.test(file.name)) {
+      void renderPdfThumbnail(file).catch(() => {})
+    }
     setReading(true)
     setScanStatus('Готовим файл к распознаванию…')
     const timeout = window.setTimeout(() => {

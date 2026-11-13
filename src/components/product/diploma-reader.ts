@@ -95,7 +95,15 @@ export async function inspectDiploma(file: File, progress: (message: string) => 
         import('pdfjs-dist/build/pdf.worker.min.mjs?url'),
       ])
       pdf.GlobalWorkerOptions.workerSrc = pdfWorker
-      const loading = pdf.getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false, enableXfa: false })
+      const baseUrl = import.meta.env.BASE_URL || '/'
+      const wasmUrl = baseUrl.endsWith('/') ? `${baseUrl}pdfjs-wasm/` : `${baseUrl}/pdfjs-wasm/`
+      const rawBuffer = await file.arrayBuffer()
+      const loading = pdf.getDocument({
+        data: new Uint8Array(rawBuffer.slice(0)),
+        isEvalSupported: false,
+        enableXfa: false,
+        wasmUrl,
+      })
       try {
         const document = await loading.promise
         totalPages = document.numPages

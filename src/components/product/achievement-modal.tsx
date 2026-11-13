@@ -26,6 +26,7 @@ import {
   type UniversityBenefit,
 } from './diploma-benefits'
 import '@/styles/achievement-modal.css'
+import { ScanPreview } from './records'
 
 export type Achievement = {
   id: string
@@ -246,6 +247,17 @@ export function AchievementModal({
                           Скан {idx + 1}
                         </button>
                       ))}
+                    </div>
+                  )}
+
+                  {activeFile && (
+                    <div className="achievement-modal-scan-preview">
+                      <ScanPreview
+                        file={activeFile}
+                        title={achievement.title}
+                        index={activeFileIndex}
+                        total={files.length}
+                      />
                     </div>
                   )}
 
