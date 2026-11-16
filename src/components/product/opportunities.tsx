@@ -1,7 +1,7 @@
 import RaexUniversities from './raex-universities'
 import { sitePath } from '@/lib/site-path'
 import { useEffect, useRef, useState } from 'react'
-import { ArrowLeft, ArrowRight, ArrowUpRight, Award, Bookmark, Calendar, Check, ChevronLeft, ChevronRight, Compass, Grid2X2, List, MapPin, Palette, BookOpen, Search, ShieldCheck, SlidersHorizontal, Sparkles, Sun, Plus, X, Clock, Atom, Cpu, Layers, Music, Brush, Sigma } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUpRight, Bookmark, Check, ChevronLeft, ChevronRight, Grid2X2, List, MapPin, Palette, BookOpen, Search, SlidersHorizontal, Sparkles, Plus, X, Clock, Atom, Cpu, Layers, Music, Brush, Sigma } from 'lucide-react'
 import { checkedAt, opportunities, type Category, type Opportunity } from './opportunities-data'
 import '@/styles/opportunities.css'
 import { compareUpcoming, opportunityTiming } from './opportunity-timing'

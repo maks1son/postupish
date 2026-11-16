@@ -2,7 +2,7 @@ import UniversityPicker from './university-picker'
 import { readUniversityIds } from './universities'
 import { sitePath } from '@/lib/site-path'
 import { useEffect, useRef, useState } from 'react'
-import { ArrowLeft, ArrowRight, ArrowUpRight, Bell, CalendarDays, Check, FileText, House, Layers, LayoutGrid, Menu, Pencil, Plus, Sparkles, Square, Star, UserRound, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Bell, CalendarDays, Check, FileText, House, Layers, LayoutGrid, Menu, Pencil, Plus, Sparkles, Square, Star, UserRound, X } from 'lucide-react'
 import { BrandLogo } from '@/components/ui/brand-logo'
 import '@/styles/product.css'
 import '@/styles/dashboard-accents.css'
@@ -150,43 +150,19 @@ export default function ProductApp() {
       <div className="p-sidebar-header">
         <a href={sitePath()} className="p-logo" aria-label="Поступишь — лендинг"><BrandLogo /></a>
         {devPremium && (
-          <span className="p-logo-plus-chip" title="Тариф Поступишь+ активен">
+          <button
+            type="button"
+            className="p-logo-plus-chip"
+            onClick={() => setPlusModalOpen(true)}
+            title="Тариф Поступишь+ активен — посмотреть привилегии"
+          >
             <Sparkles size={11} className="p-logo-plus-sparkle" aria-hidden="true" />
             <span>PLUS</span>
-          </span>
+          </button>
         )}
       </div>
       <nav aria-label="Основные разделы">{navigation.map(({ title, icon: Icon }) => <button key={title} aria-current={section === title ? 'page' : undefined} className={section === title ? 'is-active' : ''} onClick={() => switchSection(title)}><Icon size={25} strokeWidth={1.65} /><span>{title}</span></button>)}</nav>
-      {devPremium ? (
-        <div className="p-sidebar-plus-card">
-          <button
-            type="button"
-            className="p-sidebar-member-pass"
-            onClick={() => {
-              setPlusModalOpen(true)
-              setMobileOpen(false)
-            }}
-            aria-label="Тариф Поступишь+ активен. Посмотреть мои привилегии"
-          >
-            <div className="p-member-pass-header">
-              <span className="p-member-status-beacon" aria-hidden="true" />
-              <span className="p-member-pass-brand">
-                <Sparkles size={12} className="p-member-pass-sparkle" aria-hidden="true" />
-                <span>ПОСТУПИШЬ+</span>
-              </span>
-              <span className="p-member-active-pill">АКТИВЕН</span>
-            </div>
-            <div className="p-member-pass-body">
-              <div className="p-member-pass-title">Персональный тариф</div>
-              <div className="p-member-pass-meta">Льготы 100 вузов · Автопилот</div>
-            </div>
-            <div className="p-member-pass-footer">
-              <span>Мои привилегии</span>
-              <ArrowUpRight size={13} aria-hidden="true" />
-            </div>
-          </button>
-        </div>
-      ) : (
+      {!devPremium && (
         <div className="p-sidebar-plus">
           <BorderTraceButton
             label="Поступишь+"
@@ -198,39 +174,61 @@ export default function ProductApp() {
           />
         </div>
       )}
-      <div className="p-sidebar-bottom">
-        <button
-          aria-current={section === 'Мой профиль' ? 'page' : undefined}
-          className={`${section === 'Мой профиль' ? 'is-active' : ''} ${devPremium ? 'is-plus-profile' : ''}`}
-          onClick={() => switchSection('Мой профиль')}
-        >
-          <span className="p-sidebar-user-wrap">
+      <div className={`p-sidebar-bottom ${devPremium ? 'is-plus-tier' : ''}`}>
+        {devPremium ? (
+          <button
+            type="button"
+            aria-current={section === 'Мой профиль' ? 'page' : undefined}
+            className={`p-sidebar-profile-btn is-plus-member ${section === 'Мой профиль' ? 'is-active' : ''}`}
+            onClick={() => switchSection('Мой профиль')}
+          >
+            <span className="p-profile-avatar-wrap">
+              <span className="p-profile-avatar">
+                {profile.name?.trim() ? (
+                  <span className="p-profile-avatar-letter">
+                    {profile.name.trim().charAt(0).toUpperCase()}
+                  </span>
+                ) : (
+                  <UserRound size={19} strokeWidth={1.8} />
+                )}
+              </span>
+              <span className="p-profile-jewel-badge" title="Поступишь+ активен">
+                <Sparkles size={8} className="p-profile-jewel-sparkle" aria-hidden="true" />
+              </span>
+            </span>
+            <span className="p-profile-info">
+              <span className="p-profile-name-row">
+                <span className="p-profile-name">
+                  {profile.name?.trim() || 'Мой профиль'}
+                </span>
+                <span className="p-profile-plus-badge">
+                  <span>PLUS</span>
+                </span>
+              </span>
+              <span className="p-profile-status-row">
+                <span className="p-profile-status-beacon" aria-hidden="true" />
+                <span className="p-profile-status-text">Поступишь+ активен</span>
+              </span>
+            </span>
+          </button>
+        ) : (
+          <button
+            type="button"
+            aria-current={section === 'Мой профиль' ? 'page' : undefined}
+            className={section === 'Мой профиль' ? 'is-active' : ''}
+            onClick={() => switchSection('Мой профиль')}
+          >
             <UserRound size={25} strokeWidth={1.65} />
-            {devPremium && <span className="p-sidebar-user-plus-dot" title="Плюс активен" />}
-          </span>
-          <span className="p-sidebar-user-labels">
             <span>Мой профиль</span>
-            {devPremium && <small className="p-sidebar-user-sub">Поступишь+</small>}
-          </span>
-        </button>
+          </button>
+        )}
       </div>
     </aside>
     <div className="p-workspace">
       <header className="p-topbar">
         <button ref={menuButton} className="p-mobile-toggle" aria-label={mobileOpen ? 'Закрыть меню' : 'Открыть меню'} aria-expanded={mobileOpen} onClick={() => setMobileOpen(!mobileOpen)}>{mobileOpen ? <X /> : <Menu />}</button>
         <div className="p-topbar-mobile-plus">
-          {devPremium ? (
-            <button
-              type="button"
-              className="p-topbar-member-chip"
-              onClick={() => setPlusModalOpen(true)}
-              aria-label="Тариф Поступишь+ активен"
-            >
-              <span className="p-topbar-member-dot" aria-hidden="true" />
-              <Sparkles size={12} className="p-topbar-member-sparkle" aria-hidden="true" />
-              <span>Поступишь+</span>
-            </button>
-          ) : (
+          {!devPremium && (
             <BorderTraceButton
               label="Поступишь+"
               icon={<Sparkles size={14} className="p-plus-icon" aria-hidden="true" />}
@@ -239,19 +237,6 @@ export default function ProductApp() {
           )}
         </div>
         <div className="p-topbar-right">
-          {devPremium && (
-            <button
-              type="button"
-              className="p-topbar-desktop-member-pill"
-              onClick={() => setPlusModalOpen(true)}
-              title="Тариф Поступишь+ активен — посмотреть привилегии"
-            >
-              <span className="p-topbar-member-dot" aria-hidden="true" />
-              <Sparkles size={13} className="p-topbar-member-sparkle" aria-hidden="true" />
-              <span className="p-topbar-member-title">Поступишь+</span>
-              <span className="p-topbar-member-tag">АКТИВЕН</span>
-            </button>
-          )}
           <div className="p-notification-wrap">
             <button className="p-icon-button" aria-label="Уведомления" aria-expanded={noticeOpen} onClick={() => setNoticeOpen(!noticeOpen)}><Bell size={23} strokeWidth={1.6} /></button>
             {noticeOpen && <div className="p-notifications" role="status"><strong>Пока без уведомлений</strong><p>Сохранённые возможности — в обзоре.</p></div>}
