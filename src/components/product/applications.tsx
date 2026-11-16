@@ -8,7 +8,7 @@ import { type Participation } from './season-data'
 import '@/styles/applications.css'
 import { verifiedTracking } from './tracking-state'
 import GmailConnection, { type GmailSync } from './gmail-sync'
-import ExtensionSync from './extension-sync'
+import OlympiadTracker from './olympiad-tracker'
 
 type Props = { gmailSync: GmailSync; participation: Participation[]; onUpdate: (id: string, changes: Partial<Participation>) => void; onRemove: (id: string) => void; onExplore: () => void; onOpen: (id: string) => void }
 const campusCovers: Partial<Record<string, string>> = {
@@ -27,15 +27,18 @@ const themes = ['paper', 'ink', 'olive', 'blue']
 const themeFor = (id: string) => ({ hse: 'paper', spbu: 'blue', lomonosov: 'olive', nto: 'ink' }[id] || themes[Array.from(id).reduce((sum, c) => sum + c.charCodeAt(0), 0) % themes.length])
 export default function Applications({ gmailSync, participation, onExplore, onOpen, onRemove, onUpdate }: Props) {
   const [filter, setFilter] = useState<'all' | 'current' | 'results'>('all')
+  const [codePromptId, setCodePromptId] = useState<string | null>(null)
+  const [inputCode, setInputCode] = useState('')
   const heading = useRef<HTMLHeadingElement>(null)
   useEffect(() => { heading.current?.focus({ preventScroll: true }) }, [])
   const entries = participation.filter(entry => filter === 'all' || (filter === 'results' ? verifiedTracking(entry).phase === 'results' : verifiedTracking(entry).phase !== 'results'))
   const verifiedCount = participation.filter(entry => !!verifiedTracking(entry).evidence).length
   return <section className="a-page"><header className="a-heading"><h1 ref={heading} tabIndex={-1}>Мои заявки</h1></header>
     <div className="a-sync-panels">
-      <ExtensionSync
+      <OlympiadTracker
         onUpdateEvidence={(id, evidence) => onUpdate(id, { syncEvidence: evidence })}
         verifiedCount={verifiedCount}
+        totalCount={participation.length}
       />
       <GmailConnection sync={gmailSync} />
     </div>
@@ -57,17 +60,67 @@ export default function Applications({ gmailSync, participation, onExplore, onOp
         </svg>}</div>
         <div className={`a-phase ${tracking.evidence ? 'is-verified' : 'is-pending'}`}><h3>{!supported && !tracking.evidence ? 'В твоём календаре' : tracking.label}</h3>{note && <p>{note}</p>}</div>
         {nextStage && <div className="a-calendar-line"><span>По календарю · {nextStage.title}</span><strong>{nextStage.dateLabel}</strong></div>}
-        <footer className="a-card-footer"><a className="a-action" href={item.source} target="_blank" rel="noreferrer">{action}<span><ArrowUpRight size={22} /></span></a>{tracking.evidence ? (
-          tracking.evidence.source?.startsWith('extension-') ? (
+        <footer className="a-card-footer">
+          <a className="a-action" href={item.source} target="_blank" rel="noreferrer">{action}<span><ArrowUpRight size={22} /></span></a>
+          {tracking.evidence ? (
             <a className="a-evidence a-evidence-cabinet" href={tracking.evidence.cabinetUrl || item.source} target="_blank" rel="noreferrer">
-              Личный кабинет {tracking.evidence.participantCode ? `(${tracking.evidence.participantCode})` : 'проверен'} <ArrowUpRight size={16} />
+              {tracking.evidence.participantCode ? `Шифр: ${tracking.evidence.participantCode}` : 'Подтверждено в реестре'} <ArrowUpRight size={16} />
             </a>
+          ) : codePromptId === entry.id ? (
+            <form className="a-code-form" onSubmit={(e) => {
+              e.preventDefault()
+              const code = inputCode.trim()
+              if (!code) return
+              const now = new Date().toISOString()
+              onUpdate(entry.id, {
+                status: 'registered',
+                stages: { registration: 'done' },
+                syncEvidence: {
+                  opportunityId: entry.id,
+                  messageId: `code-${entry.id}-${Date.now().toString(36)}`,
+                  receivedAt: now,
+                  phase: 'waiting-round',
+                  season: '2026/2027',
+                  source: `tracker-${entry.id}`,
+                  participantCode: code,
+                  portalName: item.organizer,
+                  cabinetUrl: item.source,
+                  details: `Регистрация подтверждена (шифр ${code})`,
+                }
+              })
+              setCodePromptId(null)
+              setInputCode('')
+            }}>
+              <input
+                type="text"
+                className="a-code-input"
+                placeholder="Шифр участника или № заявки"
+                value={inputCode}
+                onChange={e => setInputCode(e.target.value)}
+                autoFocus
+                maxLength={25}
+              />
+              <button type="submit" className="a-code-submit" title="Подтвердить">✓</button>
+              <button type="button" className="a-code-cancel" onClick={() => setCodePromptId(null)} title="Отмена">✕</button>
+            </form>
           ) : (
-            <a className="a-evidence" href={`https://mail.google.com/mail/u/0/#all/${encodeURIComponent(tracking.evidence.messageId)}`} target="_blank" rel="noreferrer">
-              Письмо-подтверждение <ArrowUpRight size={16} />
-            </a>
-          )
-        ) : <span className="a-local-note">{supported && gmailSync.state?.connected && !gmailSync.error && !gmailSync.state.error ? 'Проверяем подтверждения в расширении и Gmail' : supported ? 'Для подтверждений используй расширение или Gmail' : 'Пока доступен календарь организатора'}</span>}</footer>
+            <div className="a-unverified-row">
+              <span className="a-local-note">
+                {supported && gmailSync.state?.connected && !gmailSync.error && !gmailSync.state.error
+                  ? 'Проверяем подтверждения в почте и реестрах'
+                  : 'Календарь организатора активен'}
+              </span>
+              <button
+                type="button"
+                className="a-add-code-btn"
+                onClick={() => { setCodePromptId(entry.id); setInputCode('') }}
+                title="Указать номер или шифр участника для подтверждения"
+              >
+                + Указать шифр
+              </button>
+            </div>
+          )}
+        </footer>
       </article>
     })}</div> : <div className="a-empty"><span><ClipboardList size={32} /></span><h2>{participation.length ? 'В этой подборке пока тихо' : 'Первая заявка — начало большого пути'}</h2><p>{participation.length ? 'Переключись на все заявки или выбери новую олимпиаду.' : 'Выбери олимпиаду и нажми «Отслеживать». Здесь появится её отдельная карточка с этапами.'}</p><button onClick={participation.length ? () => setFilter('all') : onExplore}>{participation.length ? 'Все заявки' : 'Найти свою олимпиаду'}<ArrowRight size={18} /></button></div>}
 

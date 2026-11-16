@@ -45,7 +45,7 @@ export type TrackingEvidence = {
 export function providerForEvidence(evidence: TrackingEvidence) {
   // Old local HSE confirmations predate opportunityId; preserve them without accepting other IDs.
   const id = evidence.opportunityId || (evidence.source === 'gmail-hse' || !evidence.source ? 'hse' : undefined)
-  return trackingProviders.find(p => p.id === id && (!evidence.source || evidence.source === `gmail-${p.id}` || evidence.source === `extension-${p.id}`))
+  return trackingProviders.find(p => p.id === id && (!evidence.source || evidence.source === `gmail-${p.id}` || evidence.source === `extension-${p.id}` || evidence.source === `tracker-${p.id}`))
 }
 export const evidenceLabels: Record<EvidencePhase, string> = { 'account-created': 'Личный кабинет создан', submitted: 'Заявка подана', 'waiting-round': 'Регистрация подтверждена', 'round-submitted': 'Работа отправлена', admitted: 'Допуск к туру подтверждён', results: 'Результаты опубликованы' }
 
