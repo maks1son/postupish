@@ -156,17 +156,29 @@ export default function ProductApp() {
             onClick={() => setPlusModalOpen(true)}
             title="Тариф Поступишь+ активен — посмотреть привилегии"
           >
-            <Sparkles size={11} className="p-logo-plus-sparkle" aria-hidden="true" />
+            <Sparkles size={9} className="p-logo-plus-sparkle" aria-hidden="true" />
             <span>PLUS</span>
           </button>
         )}
       </div>
       <nav aria-label="Основные разделы">{navigation.map(({ title, icon: Icon }) => <button key={title} aria-current={section === title ? 'page' : undefined} className={section === title ? 'is-active' : ''} onClick={() => switchSection(title)}><Icon size={25} strokeWidth={1.65} /><span>{title}</span></button>)}</nav>
+      <div className="p-sidebar-art-card" aria-hidden="true">
+        <div className="p-sidebar-art-glow" />
+        <img
+          src={sitePath('/images/opportunities/olympiads-emblem.png')}
+          alt=""
+          className="p-sidebar-art-img"
+          width={96}
+          height={96}
+          loading="eager"
+        />
+        <div className="p-sidebar-art-title">Поступление 2026</div>
+      </div>
       {!devPremium && (
         <div className="p-sidebar-plus">
           <BorderTraceButton
-            label="Поступишь+"
-            icon={<Sparkles size={16} className="p-plus-icon" aria-hidden="true" />}
+            label="Поступишь-плюс"
+            icon={<Sparkles size={20} className="p-plus-icon" aria-hidden="true" />}
             onClick={() => {
               setPlusModalOpen(true)
               setMobileOpen(false)
@@ -175,53 +187,22 @@ export default function ProductApp() {
         </div>
       )}
       <div className={`p-sidebar-bottom ${devPremium ? 'is-plus-tier' : ''}`}>
-        {devPremium ? (
-          <button
-            type="button"
-            aria-current={section === 'Мой профиль' ? 'page' : undefined}
-            className={`p-sidebar-profile-btn is-plus-member ${section === 'Мой профиль' ? 'is-active' : ''}`}
-            onClick={() => switchSection('Мой профиль')}
-          >
-            <span className="p-profile-avatar-wrap">
-              <span className="p-profile-avatar">
-                {profile.name?.trim() ? (
-                  <span className="p-profile-avatar-letter">
-                    {profile.name.trim().charAt(0).toUpperCase()}
-                  </span>
-                ) : (
-                  <UserRound size={19} strokeWidth={1.8} />
-                )}
-              </span>
-              <span className="p-profile-jewel-badge" title="Поступишь+ активен">
-                <Sparkles size={8} className="p-profile-jewel-sparkle" aria-hidden="true" />
-              </span>
-            </span>
-            <span className="p-profile-info">
-              <span className="p-profile-name-row">
-                <span className="p-profile-name">
-                  {profile.name?.trim() || 'Мой профиль'}
-                </span>
-                <span className="p-profile-plus-badge">
-                  <span>PLUS</span>
-                </span>
-              </span>
-              <span className="p-profile-status-row">
-                <span className="p-profile-status-beacon" aria-hidden="true" />
-                <span className="p-profile-status-text">Поступишь+ активен</span>
-              </span>
-            </span>
-          </button>
-        ) : (
-          <button
-            type="button"
-            aria-current={section === 'Мой профиль' ? 'page' : undefined}
-            className={section === 'Мой профиль' ? 'is-active' : ''}
-            onClick={() => switchSection('Мой профиль')}
-          >
+        <button
+          type="button"
+          aria-current={section === 'Мой профиль' ? 'page' : undefined}
+          className={`p-sidebar-profile-btn ${section === 'Мой профиль' ? 'is-active' : ''} ${devPremium ? 'is-plus-profile' : ''}`}
+          onClick={() => switchSection('Мой профиль')}
+        >
+          <span className="p-profile-icon-wrap">
             <UserRound size={25} strokeWidth={1.65} />
-            <span>Мой профиль</span>
-          </button>
-        )}
+            {devPremium && (
+              <span className="p-profile-plus-sparkle" title="Поступишь+ активен">
+                <Sparkles size={10} aria-hidden="true" />
+              </span>
+            )}
+          </span>
+          <span>Мой профиль</span>
+        </button>
       </div>
     </aside>
     <div className="p-workspace">
@@ -230,8 +211,8 @@ export default function ProductApp() {
         <div className="p-topbar-mobile-plus">
           {!devPremium && (
             <BorderTraceButton
-              label="Поступишь+"
-              icon={<Sparkles size={14} className="p-plus-icon" aria-hidden="true" />}
+              label="Поступишь-плюс"
+              icon={<Sparkles size={16} className="p-plus-icon" aria-hidden="true" />}
               onClick={() => setPlusModalOpen(true)}
             />
           )}

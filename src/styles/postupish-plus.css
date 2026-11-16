@@ -443,10 +443,11 @@
 
 /* Sidebar & Mobile Placement for BorderTraceButton */
 .p-sidebar-plus {
-  margin-top: auto;
-  margin-bottom: 16px;
+  margin-top: 10px;
+  margin-bottom: 12px;
   display: flex;
   flex-direction: column;
+  width: 100%;
 }
 
 .p-sidebar-plus .bw-demo {
@@ -455,18 +456,26 @@
 
 .p-sidebar-plus .bw-button.bw-trace {
   width: 100%;
+  min-height: 58px;
+  border-radius: 14px;
 }
 
 .p-sidebar-plus .bw-button.bw-trace > span {
   width: 100%;
+  min-height: 58px;
   justify-content: center;
-  font-size: 0.94rem;
-  font-weight: 650;
-  padding: 12px 18px;
+  gap: 12px;
+  font-family: 'Golos Text', Arial, sans-serif;
+  font-size: 19px;
+  font-weight: 750;
+  letter-spacing: -0.04em;
+  color: #151515;
+  padding: 14px 18px;
+  white-space: nowrap;
 }
 
 .p-plus-icon {
-  color: #e05344;
+  color: #df382f;
   flex-shrink: 0;
 }
 
@@ -516,112 +525,177 @@
 .p-logo-plus-chip {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 3px 8px;
+  gap: 3.5px;
+  height: 18px;
+  padding: 0 6px;
   border-radius: 999px;
   background: linear-gradient(135deg, #242220 0%, #171514 100%);
   border: 1px solid rgba(224, 83, 68, 0.45);
   color: #ff5e4d;
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.09em;
+  font-size: 8.5px;
+  font-weight: 850;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  box-shadow: 0 2px 8px rgba(224, 83, 68, 0.16);
+  box-shadow: 0 1px 4px rgba(224, 83, 68, 0.16);
   user-select: none;
   flex-shrink: 0;
   cursor: pointer;
+  line-height: 1;
+  align-self: center;
+  margin-top: 1px;
   transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
 }
 
 .p-logo-plus-chip:hover {
   transform: translateY(-0.5px);
   border-color: rgba(224, 83, 68, 0.7);
-  box-shadow: 0 3px 12px rgba(224, 83, 68, 0.28);
+  box-shadow: 0 3px 10px rgba(224, 83, 68, 0.28);
 }
 
 .p-logo-plus-sparkle {
   color: #ff8577;
-  animation: p-pulse-sparkle 3s ease-in-out infinite;
+  flex-shrink: 0;
 }
 
-@keyframes p-pulse-sparkle {
-  0%, 100% { opacity: 0.8; transform: scale(1); }
-  50% { opacity: 1; transform: scale(1.18); }
-}
-
-/* 2. Exclusive Member Profile Row ("Мой профиль" топовый минимализм) */
-.p-sidebar-bottom.is-plus-tier {
+/* 1.5. Sidebar Decorative Admissions Art Card (занимает свободное место под кнопками) */
+.p-sidebar-art-card {
   margin-top: auto;
-  border-top: 1px solid rgba(0, 0, 0, 0.07);
-  padding-top: 14px;
-}
-
-.p-sidebar-profile-btn.is-plus-member {
+  margin-bottom: 12px;
+  padding: 16px 14px 14px;
+  border-radius: 18px;
+  background: linear-gradient(170deg, #ffffff 0%, #f6f5f2 100%);
+  border: 1px solid rgba(0, 0, 0, 0.07);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.035);
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 13px;
-  width: 100%;
-  min-height: 60px;
-  padding: 9px 12px;
-  border-radius: 16px;
-  border: 1px solid rgba(0, 0, 0, 0.08);
-  background: #ffffff;
-  text-align: left;
-  cursor: pointer;
-  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03), 0 2px 8px rgba(0, 0, 0, 0.02);
+  justify-content: center;
   position: relative;
   overflow: hidden;
+  text-align: center;
+  user-select: none;
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease;
 }
 
-.p-sidebar-profile-btn.is-plus-member:hover {
-  background: #ffffff;
-  border-color: rgba(224, 83, 68, 0.32);
-  box-shadow: 0 4px 16px rgba(224, 83, 68, 0.09), 0 1px 4px rgba(0, 0, 0, 0.04);
-  transform: translateY(-1px);
+.p-sidebar-art-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.07);
 }
 
-.p-sidebar-profile-btn.is-plus-member.is-active {
-  background: #ffffff;
-  border-color: rgba(223, 56, 47, 0.45);
-  box-shadow: 0 4px 18px rgba(223, 56, 47, 0.12);
-  border-left: 4px solid var(--p-red, #df382f);
-  padding-left: 9px;
-}
-
-/* Avatar Squircle */
-.p-profile-avatar-wrap {
-  position: relative;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.p-profile-avatar {
-  width: 38px;
-  height: 38px;
-  border-radius: 11px;
-  background: linear-gradient(145deg, #242220 0%, #151413 100%);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  box-shadow: 0 2px 7px rgba(0, 0, 0, 0.14), inset 0 1px 1px rgba(255, 255, 255, 0.2);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #f7f6f2;
-}
-
-.p-profile-avatar-letter {
-  font-size: 15px;
-  font-weight: 750;
-  color: #ffffff;
-  line-height: 1;
-}
-
-.p-profile-jewel-badge {
+.p-sidebar-art-glow {
   position: absolute;
-  bottom: -2px;
-  right: -2px;
+  top: 36%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(224, 83, 68, 0.12) 0%, rgba(24, 82, 201, 0.08) 55%, transparent 72%);
+  pointer-events: none;
+}
+
+.p-sidebar-art-img {
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.12));
+  position: relative;
+  z-index: 1;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.p-sidebar-art-card:hover .p-sidebar-art-img {
+  transform: scale(1.06) rotate(3deg);
+}
+
+.p-sidebar-art-title {
+  margin-top: 10px;
+  font-family: 'Golos Text', Arial, sans-serif;
+  font-size: 19px;
+  font-weight: 750;
+  letter-spacing: -0.04em;
+  color: #171615;
+  position: relative;
+  z-index: 1;
+  line-height: 1.1;
+}
+
+@media (max-height: 760px) {
+  .p-sidebar-art-card {
+    padding: 10px;
+    margin-bottom: 8px;
+  }
+  .p-sidebar-art-img {
+    width: 64px;
+    height: 64px;
+  }
+  .p-sidebar-art-title {
+    font-size: 16px;
+    margin-top: 6px;
+  }
+}
+
+/* 2. Sidebar Profile Button ("Мой профиль" — единый дизайн с премиальной рамочкой) */
+.p-sidebar-bottom button.p-sidebar-profile-btn {
+  display: flex;
+  gap: 19px;
+  align-items: center;
+  border: 0;
+  background: none;
+  text-align: left;
+  border-radius: 14px;
+  padding: 16px 17px;
+  font-size: 20px;
+  letter-spacing: -.045em;
+  font-family: 'Golos Text', Arial, sans-serif;
+  font-weight: 500;
+  min-height: 57px;
+  width: 100%;
+  cursor: pointer;
+  transition: background .18s, color .18s, border-color .18s, box-shadow .18s;
+}
+
+.p-sidebar-bottom button.p-sidebar-profile-btn:hover {
+  background: #eaeae7;
+}
+
+.p-sidebar-bottom button.p-sidebar-profile-btn.is-active {
+  background: #fae5e2;
+  color: var(--p-red, #df382f);
+}
+
+/* При включенном Поступишь+ — дизайн такой же, но с деликатной рамочкой и премиальным оформлением без мелкого текста */
+.p-sidebar-bottom button.p-sidebar-profile-btn.is-plus-profile {
+  border: 1.5px solid rgba(224, 83, 68, 0.35);
+  background: rgba(255, 255, 255, 0.7);
+  box-shadow: 0 2px 8px rgba(224, 83, 68, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.p-sidebar-bottom button.p-sidebar-profile-btn.is-plus-profile:hover {
+  background: #ffffff;
+  border-color: rgba(224, 83, 68, 0.65);
+  box-shadow: 0 4px 14px rgba(224, 83, 68, 0.12);
+}
+
+.p-sidebar-bottom button.p-sidebar-profile-btn.is-plus-profile.is-active {
+  background: #fae5e2;
+  color: var(--p-red, #df382f);
+  border-color: var(--p-red, #df382f);
+  box-shadow: 0 4px 16px rgba(223, 56, 47, 0.15);
+}
+
+.p-profile-icon-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.p-profile-plus-sparkle {
+  position: absolute;
+  top: -4px;
+  right: -6px;
   width: 14px;
   height: 14px;
   border-radius: 50%;
@@ -632,82 +706,6 @@
   align-items: center;
   justify-content: center;
   color: #ffffff;
-}
-
-.p-profile-jewel-sparkle {
-  color: #ffffff;
-}
-
-/* Profile Info Labels */
-.p-profile-info {
-  display: flex;
-  flex-direction: column;
-  gap: 2.5px;
-  text-align: left;
-  overflow: hidden;
-  min-width: 0;
-  flex: 1;
-}
-
-.p-profile-name-row {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-}
-
-.p-profile-name {
-  font-size: 14.5px;
-  font-weight: 700;
-  color: #171615;
-  letter-spacing: -0.025em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  line-height: 1.2;
-}
-
-.p-profile-plus-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 1.5px 5.5px;
-  border-radius: 5px;
-  background: #171615;
-  border: 1px solid rgba(224, 83, 68, 0.45);
-  color: #ff8577;
-  font-size: 9px;
-  font-weight: 850;
-  letter-spacing: 0.08em;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-  line-height: 1;
-  flex-shrink: 0;
-}
-
-.p-profile-status-row {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  min-width: 0;
-}
-
-.p-profile-status-beacon {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: #10b981;
-  box-shadow: 0 0 6px #10b981;
-  flex-shrink: 0;
-}
-
-.p-profile-status-text {
-  font-size: 11.5px;
-  font-weight: 550;
-  color: #78716c;
-  letter-spacing: -0.01em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  line-height: 1.2;
 }
 
 /* 4. Active Navigation Item Notch in Plus Mode */
