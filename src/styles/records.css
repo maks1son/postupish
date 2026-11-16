@@ -26,7 +26,7 @@
 .records-file { padding: 16px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 12px; }
 .records-file label { margin-top: 10px; max-width: 28rem; }
 .records-actions { display: flex; flex-wrap: wrap; gap: 7px; }
-.records-actions button:not(.records-primary), .records-download { display: inline-flex; align-items: center; gap: 6px; padding: 8px 10px; border-radius: 9px; background: #f0f1eb; font-size: 13px; text-align: left; overflow-wrap: anywhere; }
+.records-actions button:not(.records-primary), .records-download { display: inline-flex; align-items: center; gap: 6px; padding: 7px 9px; border-radius: 9px; background: #f0f1eb; font-size: 12px; text-align: left; white-space: nowrap; word-break: keep-all; overflow-wrap: normal; }
 .records-download { max-width: 100%; }
 .records-download svg { flex: none; }
 .records-error, .records-notice { margin-bottom: 12px; font-size: 14px; }
@@ -564,21 +564,23 @@
   margin-top: 8px;
   padding: 8px 14px;
   border-radius: 12px;
-  background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%);
+  background: #ffffff;
   border: 1px solid #fed7aa;
-  color: #c2410c;
-  font-size: 12px;
-  font-weight: 700;
+  color: #18181b;
+  font-size: 12.5px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
   cursor: pointer;
   transition: all 0.15s ease;
 }
 
 .records-card-open-modal-btn:hover {
-  background: #ea580c;
+  background: #dc2626;
   color: #ffffff;
-  border-color: #ea580c;
+  border-color: #dc2626;
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(234, 88, 12, 0.25);
+  box-shadow: 0 4px 14px rgba(220, 38, 38, 0.28);
 }
 
 .records-benefit-summary-pills {
@@ -1212,11 +1214,69 @@
   display: flex;
   flex-wrap: nowrap;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
+}
+
+.product-app .records-card-footer .records-actions button {
+  white-space: nowrap !important;
+  word-break: keep-all !important;
+  overflow-wrap: normal !important;
+  hyphens: none !important;
+  font-size: 11px !important;
+  font-weight: 550;
+  line-height: 1;
+  padding: 6px 7px !important;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  color: #334155;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.product-app .records-card-footer .records-actions button span {
+  white-space: nowrap !important;
+  word-break: keep-all !important;
+  overflow-wrap: normal !important;
+  hyphens: none !important;
+}
+
+.product-app .records-card-footer .records-actions button:hover:not(:disabled) {
+  background: #f1f5f9;
+  color: #0f172a;
+  border-color: #cbd5e1;
+}
+
+.product-app .records-card-footer .records-actions button svg {
+  flex-shrink: 0;
+  width: 12px;
+  height: 12px;
 }
 
 .product-app .records-card-footer .records-actions button:last-child {
+  flex: 0 0 30px;
+  width: 30px;
+  height: 28px;
+  padding: 0 !important;
   margin-left: auto;
+  color: #94a3b8;
+}
+
+.product-app .records-card-footer .records-actions button:last-child svg {
+  width: 15px;
+  height: 15px;
+}
+
+.product-app .records-card-footer .records-actions button:last-child:hover:not(:disabled) {
+  color: #ef4444;
+  background: #fef2f2;
+  border-color: #fecaca;
 }
 
 @media (prefers-reduced-motion: reduce) {

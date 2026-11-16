@@ -1,4 +1,5 @@
 import { readDiplomaFields, type DiplomaFields } from './diploma-fields'
+import { sitePath } from '@/lib/site-path'
 
 const maxPages = 8
 const maxPixels = 5_000_000
@@ -90,23 +91,39 @@ export async function inspectDiploma(file: File, progress: (message: string) => 
 
   try {
     if (/\.pdf$/i.test(file.name)) {
-      const [pdf, { default: pdfWorker }] = await Promise.all([
+      const [pdf, workerModule, { default: pdfWorker }] = await Promise.all([
         import('pdfjs-dist'),
+        import('pdfjs-dist/build/pdf.worker.min.mjs'),
         import('pdfjs-dist/build/pdf.worker.min.mjs?url'),
       ])
+      if (typeof window !== 'undefined') {
+        (window as any).pdfjsWorker = workerModule
+      }
       const workerUrl = typeof window !== 'undefined'
-        ? new URL(pdfWorker, window.location.origin).href
+        ? new URL(sitePath(pdfWorker), window.location.origin).href
         : pdfWorker
       pdf.GlobalWorkerOptions.workerSrc = workerUrl
-      const baseUrl = import.meta.env.BASE_URL || '/'
-      const rawWasm = baseUrl.endsWith('/') ? `${baseUrl}pdfjs-wasm/` : `${baseUrl}/pdfjs-wasm/`
+      const rawWasm = sitePath('pdfjs-wasm/')
       const wasmUrl = typeof window !== 'undefined'
         ? new URL(rawWasm, window.location.origin).href
         : rawWasm
+      const rawCmaps = sitePath('pdfjs-cmaps/')
+      const cMapUrl = typeof window !== 'undefined'
+        ? new URL(rawCmaps, window.location.origin).href
+        : rawCmaps
+      const rawFonts = sitePath('pdfjs-fonts/')
+      const standardFontDataUrl = typeof window !== 'undefined'
+        ? new URL(rawFonts, window.location.origin).href
+        : rawFonts
       const rawBuffer = await file.arrayBuffer()
       const loading = pdf.getDocument({
         data: new Uint8Array(rawBuffer.slice(0)),
         wasmUrl,
+        cMapUrl,
+        cMapPacked: true,
+        standardFontDataUrl,
+        stopAtErrors: false,
+        verbosity: 0,
       })
       try {
         const document = await loading.promise

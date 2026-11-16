@@ -441,10 +441,10 @@
   outline-offset: 3px;
 }
 
-/* Sidebar & Mobile Placement for BorderTraceButton */
+/* Sidebar Placement for BorderTraceButton (when Plus is OFF) */
 .p-sidebar-plus {
-  margin-top: 10px;
-  margin-bottom: 12px;
+  margin-top: auto;
+  margin-bottom: 16px;
   display: flex;
   flex-direction: column;
   width: 100%;
@@ -452,30 +452,26 @@
 
 .p-sidebar-plus .bw-demo {
   width: 100%;
+  display: flex;
 }
 
 .p-sidebar-plus .bw-button.bw-trace {
   width: 100%;
-  min-height: 58px;
-  border-radius: 14px;
+  border-radius: 9999px;
 }
 
 .p-sidebar-plus .bw-button.bw-trace > span {
   width: 100%;
-  min-height: 58px;
   justify-content: center;
-  gap: 12px;
-  font-family: 'Golos Text', Arial, sans-serif;
-  font-size: 19px;
-  font-weight: 750;
-  letter-spacing: -0.04em;
-  color: #151515;
-  padding: 14px 18px;
-  white-space: nowrap;
+  gap: 9px;
+  font-size: 0.95rem;
+  font-weight: 650;
+  padding: 12px 20px;
+  border-radius: 9999px;
 }
 
 .p-plus-icon {
-  color: #df382f;
+  color: #e05344;
   flex-shrink: 0;
 }
 
@@ -498,25 +494,30 @@
 .p-sidebar-header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 8px;
-  margin: 0 4px 32px;
+  margin: 0 4px 36px;
+  height: 32px;
 }
 
 .p-sidebar-header .p-logo {
   margin: 0;
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  flex: 1;
-  min-width: 0;
+  width: 172px;
+  flex-shrink: 0;
 }
 
 .p-sidebar-header .p-logo .brand-logo {
-  width: 182px;
+  width: 172px;
   max-width: 100%;
+  height: auto;
+  display: block;
 }
 
 @media (max-width: 1150px) {
+  .p-sidebar-header .p-logo {
+    width: 142px;
+  }
   .p-sidebar-header .p-logo .brand-logo {
     width: 142px;
   }
@@ -525,16 +526,16 @@
 .p-logo-plus-chip {
   display: inline-flex;
   align-items: center;
-  gap: 3.5px;
-  height: 18px;
-  padding: 0 6px;
+  gap: 3px;
+  height: 16px;
+  padding: 0 5px;
   border-radius: 999px;
   background: linear-gradient(135deg, #242220 0%, #171514 100%);
   border: 1px solid rgba(224, 83, 68, 0.45);
   color: #ff5e4d;
-  font-size: 8.5px;
+  font-size: 7px;
   font-weight: 850;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   box-shadow: 0 1px 4px rgba(224, 83, 68, 0.16);
   user-select: none;
@@ -557,102 +558,32 @@
   flex-shrink: 0;
 }
 
-/* 1.5. Sidebar Decorative Admissions Art Card (занимает свободное место под кнопками) */
-.p-sidebar-art-card {
+/* 2. Sidebar Profile Button ("Мой профиль" — единый дизайн без смещения) */
+.p-sidebar-bottom {
   margin-top: auto;
-  margin-bottom: 12px;
-  padding: 16px 14px 14px;
-  border-radius: 18px;
-  background: linear-gradient(170deg, #ffffff 0%, #f6f5f2 100%);
-  border: 1px solid rgba(0, 0, 0, 0.07);
-  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.035);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  overflow: hidden;
-  text-align: center;
-  user-select: none;
-  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease;
+  border-top: 1px solid var(--p-line, #dededc);
+  padding-top: 12px;
 }
 
-.p-sidebar-art-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.07);
-}
-
-.p-sidebar-art-glow {
-  position: absolute;
-  top: 36%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 120px;
-  height: 120px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(224, 83, 68, 0.12) 0%, rgba(24, 82, 201, 0.08) 55%, transparent 72%);
-  pointer-events: none;
-}
-
-.p-sidebar-art-img {
-  width: 96px;
-  height: 96px;
-  object-fit: contain;
-  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.12));
-  position: relative;
-  z-index: 1;
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.p-sidebar-art-card:hover .p-sidebar-art-img {
-  transform: scale(1.06) rotate(3deg);
-}
-
-.p-sidebar-art-title {
-  margin-top: 10px;
-  font-family: 'Golos Text', Arial, sans-serif;
-  font-size: 19px;
-  font-weight: 750;
-  letter-spacing: -0.04em;
-  color: #171615;
-  position: relative;
-  z-index: 1;
-  line-height: 1.1;
-}
-
-@media (max-height: 760px) {
-  .p-sidebar-art-card {
-    padding: 10px;
-    margin-bottom: 8px;
-  }
-  .p-sidebar-art-img {
-    width: 64px;
-    height: 64px;
-  }
-  .p-sidebar-art-title {
-    font-size: 16px;
-    margin-top: 6px;
-  }
-}
-
-/* 2. Sidebar Profile Button ("Мой профиль" — единый дизайн с премиальной рамочкой) */
 .p-sidebar-bottom button.p-sidebar-profile-btn {
   display: flex;
   gap: 19px;
   align-items: center;
-  border: 0;
-  background: none;
+  border: 1.5px solid transparent;
+  background: transparent;
   text-align: left;
   border-radius: 14px;
-  padding: 16px 17px;
+  padding: 14.5px 15.5px;
   font-size: 20px;
   letter-spacing: -.045em;
   font-family: 'Golos Text', Arial, sans-serif;
   font-weight: 500;
   min-height: 57px;
+  box-sizing: border-box;
   width: 100%;
   cursor: pointer;
-  transition: background .18s, color .18s, border-color .18s, box-shadow .18s;
+  color: var(--p-ink, #151515);
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
 .p-sidebar-bottom button.p-sidebar-profile-btn:hover {
@@ -664,24 +595,24 @@
   color: var(--p-red, #df382f);
 }
 
-/* При включенном Поступишь+ — дизайн такой же, но с деликатной рамочкой и премиальным оформлением без мелкого текста */
+/* При включенном Поступишь+ — дизайн такой же, но с аккуратной рамочкой и легкой премиальностью */
 .p-sidebar-bottom button.p-sidebar-profile-btn.is-plus-profile {
-  border: 1.5px solid rgba(224, 83, 68, 0.35);
-  background: rgba(255, 255, 255, 0.7);
-  box-shadow: 0 2px 8px rgba(224, 83, 68, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  border-color: rgba(224, 83, 68, 0.4);
+  background: rgba(255, 255, 255, 0.65);
+  box-shadow: 0 2px 8px rgba(224, 83, 68, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
 .p-sidebar-bottom button.p-sidebar-profile-btn.is-plus-profile:hover {
   background: #ffffff;
-  border-color: rgba(224, 83, 68, 0.65);
-  box-shadow: 0 4px 14px rgba(224, 83, 68, 0.12);
+  border-color: rgba(224, 83, 68, 0.7);
+  box-shadow: 0 4px 14px rgba(224, 83, 68, 0.14);
 }
 
 .p-sidebar-bottom button.p-sidebar-profile-btn.is-plus-profile.is-active {
   background: #fae5e2;
   color: var(--p-red, #df382f);
   border-color: var(--p-red, #df382f);
-  box-shadow: 0 4px 16px rgba(223, 56, 47, 0.15);
+  box-shadow: 0 4px 16px rgba(223, 56, 47, 0.16);
 }
 
 .p-profile-icon-wrap {
@@ -694,25 +625,18 @@
 
 .p-profile-plus-sparkle {
   position: absolute;
-  top: -4px;
-  right: -6px;
-  width: 14px;
-  height: 14px;
+  top: -3px;
+  right: -5px;
+  width: 13px;
+  height: 13px;
   border-radius: 50%;
   background: linear-gradient(135deg, #ff5c47 0%, #df3525 100%);
-  border: 2px solid #ffffff;
+  border: 1.5px solid #ffffff;
   box-shadow: 0 1px 4px rgba(223, 53, 37, 0.45);
   display: flex;
   align-items: center;
   justify-content: center;
   color: #ffffff;
-}
-
-/* 4. Active Navigation Item Notch in Plus Mode */
-.is-plus-active .p-sidebar nav button.is-active {
-  border-left: 3.5px solid var(--p-red, #e05344);
-  padding-left: 13.5px;
-  box-shadow: inset 4px 0 12px -4px rgba(224, 83, 68, 0.2);
 }
 
 /* 5. Topbar Member Pill (Desktop & Mobile) */
@@ -825,9 +749,10 @@
 }
 
 .records-card-open-modal-btn.is-premium-member-btn {
-  background: linear-gradient(135deg, #fff3f0 0%, #fee6e2 100%);
-  border-color: #fca5a5;
-  color: #b91c1c;
+  background: #ffffff;
+  border-color: #fed7aa;
+  color: #18181b;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
 }
 
 .records-card-open-modal-btn.is-premium-member-btn:hover {
@@ -839,8 +764,10 @@
 
 .records-card-plus-sparkle {
   color: #ef4444;
+  transition: color 0.15s ease;
 }
 
+.records-card-open-modal-btn:hover .records-card-plus-sparkle,
 .records-card-open-modal-btn.is-premium-member-btn:hover .records-card-plus-sparkle {
   color: #ffffff;
 }

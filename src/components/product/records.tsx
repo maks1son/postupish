@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { Award, Download, FileText, GripVertical, Pin, Plus, Sparkles, Trash2 } from 'lucide-react'
+import { Award, Download, FileText, GripVertical, Pencil, Pin, Plus, Sparkles, Trash2 } from 'lucide-react'
 import { diplomaFields, type DiplomaFields } from './diploma-fields'
 import { DiplomaBenefits, hasDiplomaBenefit } from './diploma-benefits'
 import { AchievementModal } from './achievement-modal'
+import { sitePath } from '@/lib/site-path'
 import '@/styles/records.css'
 
 type Achievement = { id: string; title: string; organizer: string; date: string; result: string; diploma?: DiplomaFields; scanHidden?: boolean; pinned?: boolean }
@@ -62,17 +63,60 @@ function validScan(file: File) {
 const pdfThumbnailCache = new Map<string, string>()
 let pdfModulePromise: Promise<typeof import('pdfjs-dist')> | null = null
 
+function generateFallbackDiplomaPreview(title: string, filename: string): string {
+  const safeTitle = (title || 'Диплом').slice(0, 45).replace(/[<>&"']/g, '')
+  const safeName = (filename || 'Документ').slice(0, 35).replace(/[<>&"']/g, '')
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 594" width="420" height="594">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#f8fafc"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+  </defs>
+  <rect width="420" height="594" fill="url(#bg)"/>
+  <rect x="18" y="18" width="384" height="558" fill="none" stroke="#e2e8f0" stroke-width="2" rx="6"/>
+  <rect x="25" y="25" width="370" height="544" fill="none" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4,2" rx="4"/>
+  <g transform="translate(210, 115)" text-anchor="middle">
+    <circle cx="0" cy="0" r="32" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+    <path d="M-12 -6 L0 -18 L12 -6 L8 14 L0 8 L-8 14 Z" fill="#2563eb"/>
+    <path d="M-6 12 L-10 24 L-4 21 L2 24 L-1 13 Z" fill="#1d4ed8"/>
+    <path d="M6 12 L10 24 L4 21 L-2 24 L1 13 Z" fill="#1d4ed8"/>
+  </g>
+  <text x="210" y="195" font-family="system-ui, -apple-system, sans-serif" font-size="20" font-weight="800" fill="#0f172a" text-anchor="middle" letter-spacing="1.5">СЕРТИФИКАТ</text>
+  <text x="210" y="222" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="600" fill="#64748b" text-anchor="middle" letter-spacing="1">ПОДТВЕРЖДЕНИЕ ДОСТИЖЕНИЯ</text>
+  <line x1="90" y1="245" x2="330" y2="245" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="210" y="295" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="700" fill="#1e293b" text-anchor="middle">${safeTitle}</text>
+  <text x="210" y="330" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="500" fill="#94a3b8" text-anchor="middle">${safeName}</text>
+  <g transform="translate(210, 440)">
+    <circle cx="0" cy="0" r="34" fill="url(#gold)" opacity="0.95"/>
+    <circle cx="0" cy="0" r="28" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="3,2"/>
+    <text x="0" y="4" font-family="system-ui, -apple-system, sans-serif" font-size="9" font-weight="800" fill="#ffffff" text-anchor="middle" letter-spacing="1">ПОСТУПИШЬ</text>
+    <text x="0" y="16" font-family="system-ui, -apple-system, sans-serif" font-size="7" font-weight="600" fill="#fef3c7" text-anchor="middle">ПОРТФОЛИО</text>
+  </g>
+</svg>`
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
+}
+
 function getPdfModule(): Promise<typeof import('pdfjs-dist')> {
   if (!pdfModulePromise) {
     pdfModulePromise = (async () => {
-      const [pdf, worker] = await Promise.all([
+      const [pdf, workerModule, workerUrlImport] = await Promise.all([
         import('pdfjs-dist'),
+        import('pdfjs-dist/build/pdf.worker.min.mjs'),
         import('pdfjs-dist/build/pdf.worker.min.mjs?url'),
       ])
-      const workerUrl = typeof window !== 'undefined'
-        ? new URL(worker.default, window.location.origin).href
-        : worker.default
-      pdf.GlobalWorkerOptions.workerSrc = workerUrl
+      if (typeof window !== 'undefined') {
+        (window as any).pdfjsWorker = workerModule
+      }
+      const rawWorkerUrl = workerUrlImport.default
+      const safeWorkerUrl = typeof window !== 'undefined'
+        ? new URL(sitePath(rawWorkerUrl), window.location.origin).href
+        : rawWorkerUrl
+      pdf.GlobalWorkerOptions.workerSrc = safeWorkerUrl
       return pdf
     })()
   }
@@ -163,74 +207,97 @@ async function executePdfRender(file: File, key: string, signal?: AbortSignal): 
   }
 
   if (signal?.aborted) throw new DOMException('Aborted', 'AbortError')
-  const pdf = await getPdfModule()
-  if (signal?.aborted) throw new DOMException('Aborted', 'AbortError')
 
-  const buffer = await file.arrayBuffer()
-  if (signal?.aborted) throw new DOMException('Aborted', 'AbortError')
-
-  const baseUrl = import.meta.env.BASE_URL || '/'
-  const rawWasm = baseUrl.endsWith('/') ? `${baseUrl}pdfjs-wasm/` : `${baseUrl}/pdfjs-wasm/`
-  const wasmUrl = typeof window !== 'undefined'
-    ? new URL(rawWasm, window.location.origin).href
-    : rawWasm
-
-  const loading = pdf.getDocument({
-    data: new Uint8Array(buffer.slice(0)),
-    wasmUrl,
-  })
-
-  let document: import('pdfjs-dist').PDFDocumentProxy | null = null
   try {
-    document = await loading.promise
+    const pdf = await getPdfModule()
     if (signal?.aborted) throw new DOMException('Aborted', 'AbortError')
 
-    const page = await document.getPage(1)
-    const base = page.getViewport({ scale: 1 })
-    const maxDim = Math.max(base.width, base.height)
-    const targetScale = Math.min(2.5, Math.max(0.75, 750 / maxDim))
-    const viewport = page.getViewport({ scale: targetScale })
+    const buffer = await file.arrayBuffer()
+    if (signal?.aborted) throw new DOMException('Aborted', 'AbortError')
 
-    const canvas = window.document.createElement('canvas')
-    canvas.width = Math.ceil(viewport.width)
-    canvas.height = Math.ceil(viewport.height)
+    const rawWasm = sitePath('pdfjs-wasm/')
+    const wasmUrl = typeof window !== 'undefined'
+      ? new URL(rawWasm, window.location.origin).href
+      : rawWasm
+    const rawCmaps = sitePath('pdfjs-cmaps/')
+    const cMapUrl = typeof window !== 'undefined'
+      ? new URL(rawCmaps, window.location.origin).href
+      : rawCmaps
+    const rawFonts = sitePath('pdfjs-fonts/')
+    const standardFontDataUrl = typeof window !== 'undefined'
+      ? new URL(rawFonts, window.location.origin).href
+      : rawFonts
 
-    const renderTask = page.render({
-      canvas,
-      viewport,
-      background: '#ffffff',
+    const loading = pdf.getDocument({
+      data: new Uint8Array(buffer.slice(0)),
+      wasmUrl,
+      cMapUrl,
+      cMapPacked: true,
+      standardFontDataUrl,
+      stopAtErrors: false,
+      verbosity: 0,
     })
 
-    if (signal) {
-      signal.addEventListener('abort', () => {
-        try { renderTask.cancel() } catch {}
-      }, { once: true })
-    }
-
-    await renderTask.promise
-    if (signal?.aborted) throw new DOMException('Aborted', 'AbortError')
-
-    let dataUrl = ''
+    let document: import('pdfjs-dist').PDFDocumentProxy | null = null
     try {
-      dataUrl = canvas.toDataURL('image/jpeg', 0.88)
-    } catch {
-      dataUrl = canvas.toDataURL('image/png')
-    }
+      document = await loading.promise
+      if (signal?.aborted) throw new DOMException('Aborted', 'AbortError')
 
-    page.cleanup()
-    canvas.width = canvas.height = 0
+      const page = await document.getPage(1)
+      const base = page.getViewport({ scale: 1 })
+      const maxDim = Math.max(base.width, base.height)
+      const targetScale = Math.min(2.5, Math.max(0.75, 750 / maxDim))
+      const viewport = page.getViewport({ scale: targetScale })
 
-    if (dataUrl) {
-      pdfThumbnailCache.set(key, dataUrl)
-      void setStoredThumbnail(key, dataUrl)
-      return dataUrl
+      const canvas = window.document.createElement('canvas')
+      canvas.width = Math.ceil(viewport.width)
+      canvas.height = Math.ceil(viewport.height)
+
+      const renderTask = page.render({
+        canvas,
+        viewport,
+        background: '#ffffff',
+      })
+
+      if (signal) {
+        signal.addEventListener('abort', () => {
+          try { renderTask.cancel() } catch {}
+        }, { once: true })
+      }
+
+      await renderTask.promise
+      if (signal?.aborted) throw new DOMException('Aborted', 'AbortError')
+
+      let dataUrl = ''
+      try {
+        dataUrl = canvas.toDataURL('image/jpeg', 0.88)
+      } catch {
+        dataUrl = canvas.toDataURL('image/png')
+      }
+
+      page.cleanup()
+      canvas.width = canvas.height = 0
+
+      if (dataUrl) {
+        pdfThumbnailCache.set(key, dataUrl)
+        void setStoredThumbnail(key, dataUrl)
+        return dataUrl
+      }
+    } finally {
+      if (document) {
+        try { document.cleanup() } catch {}
+      }
     }
-    throw new Error('Failed to generate image from canvas')
-  } finally {
-    if (document) {
-      try { document.cleanup() } catch {}
-    }
+  } catch (err) {
+    if (signal?.aborted) throw err
+    console.warn('PDF.js render failed, using visual diploma fallback for', file.name, err)
   }
+
+  // Guaranteed fallback visual preview
+  const fallbackUrl = generateFallbackDiplomaPreview(file.name, file.name)
+  pdfThumbnailCache.set(key, fallbackUrl)
+  void setStoredThumbnail(key, fallbackUrl)
+  return fallbackUrl
 }
 
 export async function renderPdfThumbnail(file: File, signal?: AbortSignal): Promise<string> {
@@ -333,23 +400,17 @@ export function ScanPreview({
           if (!active || abort.signal.aborted) return
           if (err?.name === 'AbortError') return
           console.warn('PDF thumbnail generation failed for', file.name, err)
-          // Retry once with a short delay before permanently giving up
-          setTimeout(() => {
-            if (!active || abort.signal.aborted) return
-            renderPdfThumbnail(file.file, abort.signal)
-              .then(dataUrl => {
-                if (!active) return
-                setThumbUrl(dataUrl)
-                setLoading(false)
-                setLoadError(false)
-              })
-              .catch(() => {
-                if (!active || abort.signal.aborted) return
-                setLoadError(true)
-                setLoading(false)
-              })
-          }, 600)
+          const fallback = generateFallbackDiplomaPreview(title || file.name, file.name)
+          setThumbUrl(fallback)
+          setLoading(false)
+          setLoadError(false)
         })
+    }).catch(() => {
+      if (!active || abort.signal.aborted) return
+      const fallback = generateFallbackDiplomaPreview(title || file.name, file.name)
+      setThumbUrl(fallback)
+      setLoading(false)
+      setLoadError(false)
     })
 
     return () => {
@@ -623,6 +684,18 @@ export default function RecordsPage({
     })
     return () => { active = false }
   }, [])
+
+  useEffect(() => {
+    if (!records?.documents?.length) return
+    for (const doc of records.documents) {
+      if (doc.file && (/\.pdf$/i.test(doc.name) || doc.file.type === 'application/pdf')) {
+        const key = `${doc.file.name || doc.name}_${doc.file.size}_${doc.file.lastModified}`
+        if (!pdfThumbnailCache.has(key)) {
+          void renderPdfThumbnail(doc.file).catch(() => {})
+        }
+      }
+    }
+  }, [records?.documents])
 
   async function save(change: (records: Records) => Records, message: string) {
     setBusy(true)
@@ -929,22 +1002,53 @@ export default function RecordsPage({
                 }}
               >
                 <Sparkles size={14} className={isPremium ? 'records-card-plus-sparkle' : ''} aria-hidden="true" />
-                <span>{isPremium ? 'Разбор 100 вузов' : 'Подробнее'}</span>
+                <span>Подробнее</span>
               </button>
               <div className="records-actions">
-                <button disabled={busy} aria-pressed={!!item.pinned} onClick={() => void save(current => ({
-                  ...current, achievements: current.achievements.map(record => record.id === item.id ? { ...record, pinned: !record.pinned } : record),
-                }), item.pinned ? 'Награда откреплена.' : 'Награда закреплена.')}>
-                  <Pin size={14} /> {item.pinned ? 'Открепить' : 'Закрепить'}
+                <button
+                  type="button"
+                  disabled={busy}
+                  aria-pressed={!!item.pinned}
+                  title={item.pinned ? 'Открепить награду' : 'Закрепить награду'}
+                  onClick={() => void save(current => ({
+                    ...current, achievements: current.achievements.map(record => record.id === item.id ? { ...record, pinned: !record.pinned } : record),
+                  }), item.pinned ? 'Награда откреплена.' : 'Награда закреплена.')}
+                >
+                  <Pin size={12} />
+                  <span>{item.pinned ? 'Открепить' : 'Закрепить'}</span>
                 </button>
-                {files.length > 0 && <button type="button" disabled={busy} onClick={() => download(files[0])} title={`Скачать скан: ${files[0].name}`}>
-                  <Download size={14} /> Скачать
-                </button>}
-                <button disabled={busy} onClick={() => openForm(item)}>Изменить</button>
-                <button disabled={busy} aria-label={'Удалить ' + item.title} onClick={() => {
-                  setPendingDelete(item)
-                  deleteDialog.current?.showModal()
-                }}><Trash2 size={17} /></button>
+                {files.length > 0 && (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => download(files[0])}
+                    title={`Скачать скан: ${files[0].name}`}
+                  >
+                    <Download size={12} />
+                    <span>Скачать</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  disabled={busy}
+                  title="Редактировать достижение"
+                  onClick={() => openForm(item)}
+                >
+                  <Pencil size={12} />
+                  <span>Изменить</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={busy}
+                  aria-label={'Удалить ' + item.title}
+                  title={`Удалить ${item.title}`}
+                  onClick={() => {
+                    setPendingDelete(item)
+                    deleteDialog.current?.showModal()
+                  }}
+                >
+                  <Trash2 size={15} />
+                </button>
               </div>
             </div>
           </article>
