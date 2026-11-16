@@ -1,7 +1,7 @@
 import RaexUniversities from './raex-universities'
 import { sitePath } from '@/lib/site-path'
 import { useEffect, useRef, useState } from 'react'
-import { ArrowLeft, ArrowRight, ArrowUpRight, Bookmark, Check, ChevronLeft, ChevronRight, Grid2X2, List, MapPin, Palette, BookOpen, Search, SlidersHorizontal, Sparkles, Plus, X, Clock, Atom, Cpu, Layers, Music, Brush, Sigma } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUpRight, Award, Bookmark, Check, ChevronLeft, ChevronRight, Clock, Compass, Grid2X2, List, MapPin, Palette, BookOpen, Search, SlidersHorizontal, Sparkles, Sun, Plus, X, Atom, Cpu, Layers, Music, Brush, Sigma } from 'lucide-react'
 import { checkedAt, opportunities, type Category, type Opportunity } from './opportunities-data'
 import '@/styles/opportunities.css'
 import { compareUpcoming, opportunityTiming } from './opportunity-timing'
@@ -9,9 +9,9 @@ import { compareUpcoming, opportunityTiming } from './opportunity-timing'
 type Props = { savedIds: string[]; onSave: (id: string) => void; initialItemId?: string; trackedIds: string[]; onTrack: (id: string) => void; onViewOverview: () => void }
 const categories: Category[] = ['Все', 'Олимпиады', 'Конкурсы', 'Программы', 'Гранты']
 const stories = [
-  { id: 'spbu', kicker: 'Олимпиада · СПбГУ', title: <>Олимпиада<br /><em>СПбГУ.</em></>, subtitle: '20+ предметов от точных наук до медиа · I уровень РСОШ', label: 'Подать заявку до 1 декабря', theme: 'campus' },
-  { id: 'nto', kicker: 'Технологии · НТО', title: <>Технологии.<br />Команда. <em>НТО.</em></>, subtitle: 'Роботы, код и настоящая команда.', label: 'Познакомиться с олимпиадой', theme: 'tech' },
-  { id: 'sirius-art', kicker: 'Программы · Сириус', title: <>Твоя смена<br /><em>в Сириусе.</em></>, subtitle: 'Искусство, наука и новые открытия в Сочи · 24 дня', label: 'Выбрать программу смены', theme: 'art' },
+  { id: 'spbu', kicker: 'Олимпиада · СПбГУ', theme: 'campus' },
+  { id: 'nto', kicker: 'Технологии · НТО', theme: 'tech' },
+  { id: 'sirius-art', kicker: 'Программы · Сириус', theme: 'art' },
 ]
 function Mark({ item }: { item: Opportunity }) { return <span className={`o-mark o-${item.tone}`} aria-hidden="true">{item.mark}</span> }
 function SaveButton({ item, ids, onSave }: { item: Opportunity; ids: string[]; onSave: (id: string) => void }) {
@@ -127,69 +127,162 @@ export default function Opportunities({ savedIds, onSave, initialItemId, tracked
       </button>
 
       <div key={story.id} className="o-story-content">
-        <div className="o-story-copy">
-          <span className="o-story-kicker"><span />{story.kicker}</span>
-          <h2>{story.title}</h2>
-          <p>{story.subtitle}</p>
-          <button
-            className="o-story-action"
-            onClick={() => openDetail(opportunities.find(o => o.id === story.id)!)}
-            onPointerDown={(e) => e.stopPropagation()}
-          >
-            {story.label}<span><ArrowUpRight size={22} /></span>
-          </button>
-        </div>
-        <div className={`o-story-visual o-visual-${story.theme}`} aria-hidden="true">
-          {story.theme === 'campus' ? (
-            <>
-              <div className="o-campus-watermark">1724</div>
-              <div className="o-photo-frame">
-                <img src={sitePath('/images/campus/spbu.jpg')} alt="" />
-                <span className="o-photo-badge">Перечень РСОШ</span>
-                <span className="o-photo-label"><MapPin size={11} /> Санкт-Петербург · В.О.</span>
+        {story.theme === 'campus' ? (
+          <>
+            <div className="o-story-copy">
+              <div className="o-editorial-kicker">
+                <span className="o-kicker-beacon" />
+                <span className="o-kicker-text">Олимпиада школьников · СПбГУ</span>
+                <span className="o-kicker-badge o-badge-rsosh">I УРОВЕНЬ РСОШ</span>
               </div>
-            </>
-          ) : story.theme === 'tech' ? (
-            <div className="o-tech-window">
-              <div className="o-tech-header">
-                <div className="o-tech-dots">
-                  <span className="dot-red" />
-                  <span className="dot-yellow" />
-                  <span className="dot-green" />
+              <h2 className="o-editorial-title">Олимпиада<br /><em>СПбГУ.</em></h2>
+              <p className="o-editorial-lead">
+                23 профиля от точных наук до медиа. Диплом победителя даёт БВИ или 100 баллов ЕГЭ в 100+ ведущих вузов России.
+              </p>
+              <div className="o-story-chips">
+                <div className="o-story-chip">
+                  <Award size={14} className="o-chip-glyph o-glyph-gold" />
+                  <div>
+                    <strong>I уровень РСОШ</strong>
+                    <small>БВИ и 100 баллов</small>
+                  </div>
                 </div>
-                <span className="o-tech-title">nto_mission.ts</span>
-                <span className="o-tech-chip">Команда</span>
-              </div>
-              <div className="o-tech-body">
-                <div className="o-tech-code">
-                  <div><span className="tk-kw">import</span> {'{ Team }'} <span className="tk-kw">from</span> <span className="tk-str">'@nto/core'</span></div>
-                  <div><span className="tk-kw">const</span> team = <span className="tk-fn">assemble</span>({'{ members: 4 }'})</div>
-                  <div><span className="tk-kw">await</span> team.<span className="tk-fn">buildPrototype</span>({'ai, robotics'})</div>
-                  <div className="o-tech-highlight"><span className="tk-ret">yield</span> <span className="tk-str">'🏆 100 баллов ЕГЭ / БВИ'</span></div>
+                <div className="o-story-chip">
+                  <Compass size={14} className="o-chip-glyph o-glyph-blue" />
+                  <div>
+                    <strong>Онлайн-отбор</strong>
+                    <small>Бесплатно из любого города</small>
+                  </div>
+                </div>
+                <div className="o-story-chip">
+                  <Clock size={14} className="o-chip-glyph o-glyph-red" />
+                  <div>
+                    <strong>До 1 декабря</strong>
+                    <small>Открыта регистрация</small>
+                  </div>
                 </div>
               </div>
-              <div className="o-tech-footer">
-                <span className="o-tech-tag">🤖 ИИ и роботы</span>
-                <span className="o-tech-tag">41 профиль</span>
-                <span className="o-tech-tag">Финал</span>
+              <button
+                className="o-story-action"
+                onClick={() => openDetail(opportunities.find(o => o.id === story.id)!)}
+                onPointerDown={(e) => e.stopPropagation()}
+              >
+                Подать заявку до 1 декабря<span><ArrowUpRight size={20} /></span>
+              </button>
+            </div>
+            <div className="o-story-visual o-visual-campus" aria-hidden="true">
+              <div className="o-campus-showcase">
+                <div className="o-campus-frame">
+                  <img src={sitePath('/images/campus/spbu.jpg')} alt="" />
+                  <div className="o-glass-pill o-pill-top">
+                    <MapPin size={12} />
+                    <span>Санкт-Петербург · Университетская наб.</span>
+                  </div>
+                  <div className="o-glass-card o-stat-card">
+                    <div className="o-stat-num">100+</div>
+                    <div className="o-stat-label">Вузов принимают<br /><strong>без экзаменов (БВИ)</strong></div>
+                  </div>
+                  <div className="o-glass-dock">
+                    <span className="o-dock-pill">Математика</span>
+                    <span className="o-dock-pill">Информатика</span>
+                    <span className="o-dock-pill">Химия</span>
+                    <span className="o-dock-pill">Право</span>
+                    <span className="o-dock-pill">Медицина</span>
+                  </div>
+                </div>
               </div>
             </div>
-          ) : (
-            <div className="o-art-visual-wrap">
-              <div className="o-art-watermark">Аа</div>
-              <div className="o-photo-frame">
-                <img src={sitePath('/images/contests/constellation.jpg')} alt="" />
-                <span className="o-photo-badge">Бесплатные смены</span>
-                <span className="o-photo-label"><Sparkles size={11} /> Сочи · Сириус «Созвездие»</span>
-              </div>
-              <div className="o-art-tags">
-                <span>🎨 Живопись</span>
-                <span>🎻 Музыка</span>
-                <span>✍️ Литература</span>
+          </>
+        ) : story.theme === 'tech' ? (
+          <>
+            <div className="o-story-copy">
+              <span className="o-story-kicker"><span />Технологии · НТО</span>
+              <h2>Технологии.<br />Команда. <em>НТО.</em></h2>
+              <p>Роботы, код и настоящая команда.</p>
+              <button
+                className="o-story-action"
+                onClick={() => openDetail(opportunities.find(o => o.id === story.id)!)}
+                onPointerDown={(e) => e.stopPropagation()}
+              >
+                Познакомиться с олимпиадой<span><ArrowUpRight size={22} /></span>
+              </button>
+            </div>
+            <div className="o-story-visual o-visual-tech" aria-hidden="true">
+              <div className="o-code-art">
+                <span>idea → prototype</span>
+                <div>create<span>( )</span></div>
+                <div className="o-code-orbit">
+                  <i>код</i><i>команда</i><i>проект</i>
+                </div>
               </div>
             </div>
-          )}
-        </div>
+          </>
+        ) : (
+          <>
+            <div className="o-story-copy">
+              <div className="o-editorial-kicker o-sirius-kicker">
+                <Sparkles size={13} className="o-sirius-sparkle" />
+                <span className="o-kicker-text">ОБРАЗОВАТЕЛЬНЫЙ ЦЕНТР · СИРИУС</span>
+                <span className="o-kicker-badge o-badge-gold">ГРАНТ 100%</span>
+              </div>
+              <h2 className="o-editorial-title o-sirius-title">Твоя смена<br /><em>в Сириусе.</em></h2>
+              <p className="o-editorial-lead o-sirius-lead">
+                24 дня в Сочи на берегу Чёрного моря. Интенсивные программы и мастер-классы от признанных мэтров страны — полностью за счёт гранта.
+              </p>
+              <div className="o-story-chips">
+                <div className="o-story-chip o-sirius-chip">
+                  <Sun size={14} className="o-chip-glyph o-glyph-sun" />
+                  <div>
+                    <strong>0 ₽ всё включено</strong>
+                    <small>Проезд, кампус и питание</small>
+                  </div>
+                </div>
+                <div className="o-story-chip o-sirius-chip">
+                  <MapPin size={14} className="o-chip-glyph o-glyph-coral" />
+                  <div>
+                    <strong>24 дня в Сочи</strong>
+                    <small>Олимпийский парк у моря</small>
+                  </div>
+                </div>
+                <div className="o-story-chip o-sirius-chip">
+                  <Sparkles size={14} className="o-chip-glyph o-glyph-gold" />
+                  <div>
+                    <strong>Мастера страны</strong>
+                    <small>Профессора МГУ, ВШЭ и консерваторий</small>
+                  </div>
+                </div>
+              </div>
+              <button
+                className="o-story-action o-sirius-action"
+                onClick={() => openDetail(opportunities.find(o => o.id === story.id)!)}
+                onPointerDown={(e) => e.stopPropagation()}
+              >
+                Выбрать программу смены<span><ArrowUpRight size={20} /></span>
+              </button>
+            </div>
+            <div className="o-story-visual o-visual-art" aria-hidden="true">
+              <div className="o-sirius-showcase">
+                <div className="o-sirius-frame">
+                  <img src={sitePath('/images/contests/constellation.jpg')} alt="" />
+                  <div className="o-glass-pill o-sirius-glass-pill o-pill-top">
+                    <Sun size={12} />
+                    <span>Сочи · Федеральная территория «Сириус»</span>
+                  </div>
+                  <div className="o-glass-card o-sirius-stat-card">
+                    <div className="o-stat-num">0 ₽</div>
+                    <div className="o-stat-label">Бесплатный грант<br /><strong>на обучение и проезд</strong></div>
+                  </div>
+                  <div className="o-glass-dock o-sirius-dock">
+                    <span className="o-dock-pill">🎨 Живопись</span>
+                    <span className="o-dock-pill">🎻 Музыка</span>
+                    <span className="o-dock-pill">✍️ Литература</span>
+                    <span className="o-dock-pill">🔬 Наука и ИИ</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </>
+        )}
       </div>
 
       <div className="o-story-bottom">
@@ -213,7 +306,6 @@ export default function Opportunities({ savedIds, onSave, initialItemId, tracked
         </div>
         <div className="o-story-status">
           {isHolding && <span className="o-story-hold-pill">Пауза</span>}
-          <span className="o-story-counter">0{slide + 1} / 0{stories.length}</span>
         </div>
       </div>
     </section>
