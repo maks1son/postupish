@@ -14,10 +14,12 @@ const normalize = (text: string) => text.toLowerCase().replaceAll('ё', 'е').re
 
 const favoriteKey = 'postupish:raex-favorites'
 const campusPhotos: Partial<Record<number, string[]>> = {
-  1: ['msu.jpg', 'msu-aerial.jpg', 'msu-summer.jpg'],
+  1: ['msu-1.jpg', 'msu-2.jpg', 'msu-3.jpg'],
   2: ['bauman.jpg'],
-  4: ['spbu.jpg', 'spbu-staircase.jpg'],
-  6: ['hse.jpg', 'hse-atrium-wide.jpg', 'hse-pokrovka.jpg'],
+  4: ['spbu-1.jpg'],
+  6: ['hse-1.jpg', 'hse-2.jpg', 'hse-3.jpg'],
+  7: ['mgimo-1.jpg', 'mgimo-2.jpg', 'mgimo-3.jpg'],
+  14: ['rudn-1.jpg', 'rudn-2.jpg', 'rudn-3.jpg'],
 }
 
 const miptBviNumbers = [38, 11, 35, 30, 58, 26, 52]

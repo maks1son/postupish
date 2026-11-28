@@ -79,10 +79,10 @@ type Props = {
 }
 
 const campusCovers: Partial<Record<string, string>> = {
-  hse: 'hse-atrium-wide.jpg',
-  'hse-code': 'hse-atrium-wide.jpg',
-  spbu: 'spbu-staircase.jpg',
-  lomonosov: 'msu.jpg',
+  hse: 'hse-1.jpg',
+  'hse-code': 'hse-2.jpg',
+  spbu: 'spbu-1.jpg',
+  lomonosov: 'msu-2.jpg',
 }
 
 const coverPatterns: Record<string, string> = {

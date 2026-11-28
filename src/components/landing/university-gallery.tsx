@@ -5,10 +5,12 @@ import { TiltedGridHero } from '@/components/ui/tilted-grid-hero'
 import credits from '../../../public/images/campus/credits.json'
 
 const campusImages = [
-  { src: sitePath('/images/campus/msu-aerial.jpg'), alt: 'Панорамный вид главного здания МГУ и зелёного кампуса' },
-  { src: sitePath('/images/campus/hse-atrium-wide.jpg'), alt: 'Светлый центральный атриум НИУ ВШЭ на Покровке' },
-  { src: sitePath('/images/campus/innopolis-modern.jpg'), alt: 'Современный учебный корпус Университета Иннополис' },
-  { src: sitePath('/images/campus/hse-walkways.jpg'), alt: 'Стеклянные галереи и лестницы кампуса НИУ ВШЭ' },
+  { src: sitePath('/images/campus/msu-1.jpg'), alt: 'Панорамный вид главного здания МГУ на закате' },
+  { src: sitePath('/images/campus/hse-1.jpg'), alt: 'Главный корпус НИУ ВШЭ на Покровке' },
+  { src: sitePath('/images/campus/spbu-1.jpg'), alt: 'Здание Двенадцати коллегий СПбГУ' },
+  { src: sitePath('/images/campus/innopolis-1.jpg'), alt: 'Современный кампус Университета Иннополис' },
+  { src: sitePath('/images/campus/rudn-1.jpg'), alt: 'Главный корпус и фонтан РУДН' },
+  { src: sitePath('/images/campus/mgimo-1.jpg'), alt: 'Главный вход МГИМО МИД России' },
 ]
 
 export default function UniversityGallery() {

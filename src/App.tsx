@@ -120,13 +120,13 @@ export default function App() {
             <h2 id="closing-heading">Твой <span>вуз</span> ближе,<br />когда есть план.</h2>
             <div className="closing-cards">
               <article className="closing-card">
-                <img className="closing-photo" src={sitePath('/images/campus/msu-aerial.jpg')} alt="" loading="lazy" />
+                <img className="closing-photo" src={sitePath('/images/campus/msu-1.jpg')} alt="" loading="lazy" />
                 <h3>Найди свою возможность</h3>
                 <ul><li>Олимпиады, конкурсы, гранты и смены</li><li>Выбор по твоим интересам и целям</li><li>Условия из официальных источников</li></ul>
                 <button className="closing-cta" onClick={() => openProduct()}>Найти возможность <span><ArrowUpRight size={20} /></span></button>
               </article>
               <article className="closing-card">
-                <img className="closing-photo" src={sitePath('/images/campus/hse-walkways.jpg')} alt="" loading="lazy" />
+                <img className="closing-photo" src={sitePath('/images/campus/hse-1.jpg')} alt="" loading="lazy" />
                 <h3>Собери свой маршрут</h3>
                 <ul><li>Понятные шаги к большой цели</li><li>Заявки и важные даты в одном месте</li><li>Достижения и документы под рукой</li></ul>
                 <button className="closing-cta" onClick={() => openProduct()}>Построить маршрут <span><ArrowUpRight size={20} /></span></button>

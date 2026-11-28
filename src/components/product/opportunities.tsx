@@ -15,11 +15,13 @@ const stories = [
   { id: 'sirius-art', kicker: 'Программы · Сириус', theme: 'art' },
 ]
 const raexShowcaseUniversities = [
-  { rank: 1, name: 'МГУ', city: 'Москва', place: '#1 RAEX', photo: '/images/campus/msu-aerial.jpg' },
+  { rank: 1, name: 'МГУ', city: 'Москва', place: '#1 RAEX', photo: '/images/campus/msu-1.jpg' },
   { rank: 2, name: 'МГТУ им. Баумана', city: 'Москва', place: '#2 RAEX', photo: '/images/campus/bauman.jpg' },
-  { rank: 4, name: 'СПбГУ', city: 'Санкт-Петербург', place: '#4 RAEX', photo: '/images/campus/spbu.jpg' },
-  { rank: 6, name: 'НИУ ВШЭ', city: 'Москва', place: '#6 RAEX', photo: '/images/campus/hse-atrium-wide.jpg' },
-  { rank: 0, name: 'Иннополис', city: 'Иннополис', place: 'ИТ-кампус', photo: '/images/campus/innopolis-modern.jpg' },
+  { rank: 4, name: 'СПбГУ', city: 'Санкт-Петербург', place: '#4 RAEX', photo: '/images/campus/spbu-1.jpg' },
+  { rank: 6, name: 'НИУ ВШЭ', city: 'Москва', place: '#6 RAEX', photo: '/images/campus/hse-1.jpg' },
+  { rank: 7, name: 'МГИМО', city: 'Москва', place: '#7 RAEX', photo: '/images/campus/mgimo-1.jpg' },
+  { rank: 14, name: 'РУДН', city: 'Москва', place: '#14 RAEX', photo: '/images/campus/rudn-1.jpg' },
+  { rank: 0, name: 'Иннополис', city: 'Иннополис', place: 'ИТ-кампус', photo: '/images/campus/innopolis-1.jpg' },
 ]
 const raexShowcaseImages = raexShowcaseUniversities.map(u => ({ src: sitePath(u.photo), alt: u.name }))
 function Mark({ item }: { item: Opportunity }) { return <span className={`o-mark o-${item.tone}`} aria-hidden="true">{item.mark}</span> }
@@ -182,7 +184,7 @@ export default function Opportunities({ savedIds, onSave, initialItemId, tracked
             <div className="o-story-visual o-visual-campus" aria-hidden="true">
               <div className="o-campus-showcase">
                 <div className="o-campus-frame">
-                  <img src={sitePath('/images/campus/spbu.jpg')} alt="" />
+                  <img src={sitePath('/images/campus/spbu-1.jpg')} alt="" />
                   <div className="o-glass-pill o-pill-top">
                     <MapPin size={12} />
                     <span>Санкт-Петербург · Университетская наб.</span>
