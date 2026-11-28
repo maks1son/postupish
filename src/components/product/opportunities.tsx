@@ -1,4 +1,5 @@
 import RaexUniversities from './raex-universities'
+import { TiltedGridHero } from '@/components/ui/tilted-grid-hero'
 import { sitePath } from '@/lib/site-path'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, ArrowUpRight, Award, Bookmark, Check, ChevronLeft, ChevronRight, Clock, Compass, Grid2X2, List, MapPin, Palette, BookOpen, Search, SlidersHorizontal, Sparkles, Sun, Plus, X, Atom, Cpu, Layers, Music, Brush, Sigma } from 'lucide-react'
@@ -13,6 +14,14 @@ const stories = [
   { id: 'nto', kicker: 'Технологии · НТО', theme: 'tech' },
   { id: 'sirius-art', kicker: 'Программы · Сириус', theme: 'art' },
 ]
+const raexShowcaseUniversities = [
+  { rank: 1, name: 'МГУ', city: 'Москва', place: '#1 RAEX', photo: '/images/campus/msu-aerial.jpg' },
+  { rank: 2, name: 'МГТУ им. Баумана', city: 'Москва', place: '#2 RAEX', photo: '/images/campus/bauman.jpg' },
+  { rank: 4, name: 'СПбГУ', city: 'Санкт-Петербург', place: '#4 RAEX', photo: '/images/campus/spbu.jpg' },
+  { rank: 6, name: 'НИУ ВШЭ', city: 'Москва', place: '#6 RAEX', photo: '/images/campus/hse-atrium-wide.jpg' },
+  { rank: 0, name: 'Иннополис', city: 'Иннополис', place: 'ИТ-кампус', photo: '/images/campus/innopolis-modern.jpg' },
+]
+const raexShowcaseImages = raexShowcaseUniversities.map(u => ({ src: sitePath(u.photo), alt: u.name }))
 function Mark({ item }: { item: Opportunity }) { return <span className={`o-mark o-${item.tone}`} aria-hidden="true">{item.mark}</span> }
 function SaveButton({ item, ids, onSave }: { item: Opportunity; ids: string[]; onSave: (id: string) => void }) {
   const selected = ids.includes(item.id)
@@ -309,9 +318,61 @@ export default function Opportunities({ savedIds, onSave, initialItemId, tracked
         </div>
       </div>
     </section>
-    <button className="raex-entry" onClick={() => { feedScroll.current = window.scrollY; setUniversityRank(0); setView('universities') }}>
-      <span><small>RAEX · 2026</small><strong>Выбери свой вуз</strong><span>Топ-100 вузов России · Олимпиады и льготы</span></span><ArrowUpRight size={24} aria-hidden="true" />
-    </button>
+    <section className="raex-entry-showcase" aria-labelledby="raex-showcase-title">
+      <button
+        type="button"
+        className="raex-entry-head"
+        onClick={() => { feedScroll.current = window.scrollY; setUniversityRank(0); setView('universities') }}
+      >
+        <span className="raex-entry-copy">
+          <small>RAEX · 2026</small>
+          <strong id="raex-showcase-title">Выбери свой вуз</strong>
+          <span>Топ-100 вузов России · Олимпиады и льготы</span>
+        </span>
+        <span className="raex-entry-arrow" aria-hidden="true">
+          <ArrowUpRight size={22} />
+        </span>
+      </button>
+      <div className="raex-entry-film">
+        <TiltedGridHero
+          className="raex-curved-film"
+          images={raexShowcaseImages}
+          speed={6.5}
+          tileHeight={76}
+          axis={50}
+          aspectRatio={1.55}
+          curve={56}
+          fade={9}
+          getImageClassName={() => 'raex-film-surface'}
+          onImageClick={(image) => {
+            const match = raexShowcaseUniversities.find(u => u.name === image.alt)
+            feedScroll.current = window.scrollY
+            setUniversityRank(match?.rank ?? 0)
+            setView('universities')
+          }}
+          renderImageOverlay={(image) => {
+            const match = raexShowcaseUniversities.find(u => u.name === image.alt)
+            return (
+              <div className="raex-film-caption">
+                {match?.place && <span className="raex-film-rank">{match.place}</span>}
+                <div className="raex-film-meta">
+                  <small>{match?.city}</small>
+                  <strong>{image.alt}</strong>
+                </div>
+              </div>
+            )
+          }}
+        />
+      </div>
+      <button
+        type="button"
+        className="raex-entry-footer"
+        onClick={() => { feedScroll.current = window.scrollY; setUniversityRank(0); setView('universities') }}
+      >
+        <span>Нажми на любой вуз, чтобы посмотреть олимпиады и льготы</span>
+        <span className="raex-entry-footer-cta">Открыть Топ-100 <ArrowRight size={14} /></span>
+      </button>
+    </section>
     <div className="o-dashboard-pair">
       <section className="o-panel o-olympiads">
         <div className="o-panel-heading">
