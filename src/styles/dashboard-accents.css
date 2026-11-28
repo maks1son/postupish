@@ -39,9 +39,9 @@
 .product-app .v-tracking-title .v-event-mark{background:#1e3a8a!important;color:#fff;border-radius:10px;width:36px;height:36px;font-size:13px;flex-shrink:0}
 .product-app .v-tracking-card:nth-child(2n) .v-event-mark{background:#dc2626!important}
 .product-app .v-tracking-title small{font-size:13px;color:#64748b;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.product-app .v-tracking-title h3{font-size:18px;font-weight:650;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}
+.product-app .v-tracking-title h3{font-size:16.5px;font-weight:650;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}
 .product-app .v-tracking-controls{display:flex;align-items:center;gap:4px;flex-shrink:0}
-.product-app .v-auto-status{background:#eef2ff;color:#3730a3;border:1px solid #c7d2fe;font-weight:600;padding:4px 10px;border-radius:999px;font-size:13px;white-space:nowrap}
+.product-app .v-auto-status{background:#eef2ff;color:#3730a3;border:1px solid #c7d2fe;font-weight:600;padding:3px 9px;border-radius:999px;font-size:12px;white-space:nowrap}
 .product-app .v-status-dot.v-status-registered,.product-app .v-status-dot.v-status-active{background:#10b981}
 .product-app .v-status-dot.v-status-waiting{background:#4f46e5}
 .product-app .v-active-stage{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#ffffff;border:1px solid #e2e8f0;border-radius:10px;padding:7px 11px;cursor:pointer;transition:border-color .15s}
@@ -229,8 +229,8 @@
 .product-app .v-season-tabs button{font-size:14px;padding:6px 13px}
 .product-app .v-add-event{font-size:14.5px}
 .product-app .v-tracking-title small{font-size:13px}
-.product-app .v-tracking-title h3{font-size:18px}
-.product-app .v-auto-status{font-size:13px}
+.product-app .v-tracking-title h3{font-size:16.5px}
+.product-app .v-auto-status{font-size:12px}
 .product-app .v-stage strong{font-size:17px}
 .product-app .v-stage small,.product-app .v-stage-state{font-size:15px}
 .product-app .v-tracking-note{font-size:14px}
