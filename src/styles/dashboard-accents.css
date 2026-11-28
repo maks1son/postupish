@@ -202,3 +202,75 @@
 @media(max-width:760px){.product-app .o-project-glyph{width:54px;height:54px;right:20px;top:86px}.product-app .o-category-glyph{width:32px;height:32px}}
 .product-app .a-card:after{top:89px;height:7px}
 .product-app .u-dashboard-empty{background:#f8fafc;border-color:#dbeafe;box-shadow:inset 4px 0 0 #2563eb}.product-app .u-dashboard-empty>svg:first-child{color:#2563eb}.product-app .u-dashboard-empty small{color:#64748b}.product-app .u-dashboard-empty:hover{background:#eff6ff}
+
+/* Dashboard typography +5pt scale across Обзор and Возможности */
+.product-app .v-eyebrow{font-size:14px}
+.product-app .v-summary{font-size:16px}
+.product-app .v-countdown .v-count-label{font-size:16px}
+.product-app .v-countdown .v-count-event h2{font-size:28px;line-height:1.15}
+.product-app .v-countdown .v-count-event>span{font-size:17px}
+.product-app .v-countdown .v-count-action{font-size:16px}
+.product-app .v-registrations .v-block-heading h2{font-size:28px}
+.product-app .v-registration-copy strong{font-size:18px}
+.product-app .v-registration-copy small{font-size:15px}
+.product-app .v-registration-copy>span{font-size:15px}
+.product-app .v-registration-footer,.product-app .v-registration-footer button{font-size:15px}
+.product-app .v-season .v-section-heading h2{font-size:32px}
+.product-app .v-season-tabs button{font-size:16px;padding:8px 16px}
+.product-app .v-add-event{font-size:15px}
+.product-app .v-tracking-title small{font-size:15px}
+.product-app .v-tracking-title h3{font-size:24px}
+.product-app .v-auto-status{font-size:15px}
+.product-app .v-stage strong{font-size:17px}
+.product-app .v-stage small,.product-app .v-stage-state{font-size:15px}
+.product-app .v-tracking-note{font-size:14px}
+.product-app .v-matching .v-block-heading h2{font-size:26px}
+.product-app .v-matching-grid button strong{font-size:18px}
+.product-app .v-matching-grid button small{font-size:14.5px}
+.product-app .v-matching-more{font-size:16px}
+.product-app .u-board-tabs button{font-size:15px}
+.product-app .u-agenda-item strong,.product-app .u-compact-board button strong{font-size:17px}
+.product-app .u-agenda-item small,.product-app .u-compact-board button small{font-size:14.5px}
+.product-app .v-news-top{font-size:15px}
+.product-app .v-news h3{font-size:31px}
+.product-app .v-news p{font-size:16.5px}
+.product-app .v-bookmarks .v-block-heading h2,.product-app .v-personal-interests .v-block-heading h2{font-size:24px}
+.product-app .v-bookmarks button>span{font-size:17px}
+.product-app .v-bookmarks small{font-size:14.5px}
+.product-app .v-personal-interests .v-interest-tags>span{font-size:15.5px;padding:8px 14px}
+.product-app .v-personal-interests>button{font-size:16px}
+
+.product-app .o-olympiads .o-eyebrow,.product-app .o-projects .o-eyebrow{font-size:14px}
+.product-app .o-olympiads .o-panel-heading h2,.product-app .o-projects .o-panel-heading h2{font-size:28px}
+.product-app .o-olympiad-tag-pill,.product-app .o-project-tag-pill{font-size:13.5px}
+.product-app .o-olympiads .o-row-idx{font-size:14px;min-width:34px;height:28px}
+.product-app .o-olympiads .o-row-main-title{font-size:17px}
+.product-app .o-olympiads .o-row-sub{font-size:13.5px}
+.product-app .o-olympiads .o-row-date{font-size:13.5px}
+.product-app .o-olympiads .o-panel-more,.product-app .o-projects .o-panel-more{font-size:16px!important}
+.product-app .o-project-label{font-size:13px}
+.product-app .o-project-badge-sirius,.product-app .o-project-badge-stage{font-size:13px}
+.product-app .o-project-desc{font-size:15px}
+.product-app .o-project-bottom{font-size:15px}
+.product-app .o-project-mini-content strong{font-size:16px}
+.product-app .o-project-mini-content small{font-size:13.5px}
+.product-app .o-project-mini-date{font-size:13px}
+.product-app .o-discover-lead{font-size:16px}
+.product-app .o-interest-card-body strong{font-size:16.5px}
+.product-app .o-interest-card-body small{font-size:13.5px}
+.product-app .o-program-subheading{font-size:15px}
+.product-app .o-program-label{font-size:13.5px}
+.product-app .o-program-card-content h3{font-size:24px}
+.product-app .o-program-card-tags{font-size:14.5px}
+.product-app .o-program-free-tag{font-size:13.5px}
+.product-app .o-program-action-btn{font-size:14.5px}
+.product-app .o-grants .o-eyebrow{font-size:14px}
+.product-app .o-grants h2,.product-app .o-everything h2{font-size:28px}
+.product-app .o-grants>span:last-child,.product-app .o-everything>span:last-child{font-size:16px}
+
+@media(max-width:760px){
+  .product-app .o-olympiads .o-panel-heading h2,.product-app .o-projects .o-panel-heading h2{font-size:23px}
+  .product-app .o-olympiads .o-row-main-title{font-size:15.5px}
+  .product-app .v-countdown .v-count-event h2{font-size:24px}
+  .product-app .v-season .v-section-heading h2{font-size:27px}
+}
