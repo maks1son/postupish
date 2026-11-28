@@ -115,8 +115,8 @@
 .product-app .o-project-bottom{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;width:100%;padding-top:10px;border-top:1px solid rgba(255,255,255,0.18);font-size:11px;font-weight:600;color:#ffffff}
 .product-app .o-project-arrow-pill{width:28px;height:28px;border-radius:50%;background:#ffdb65;color:#282f25;display:inline-flex;align-items:center;justify-content:center;transition:transform .2s,background .2s}
 .product-app .o-feature-project:hover .o-project-arrow-pill{transform:scale(1.1);background:#fff}
-.product-app .o-project-mini{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
-.product-app .o-project-mini-card{background:rgba(255,255,255,0.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,0.92);border-radius:12px;padding:11px 12px;display:flex;align-items:center;gap:10px;text-align:left;transition:transform .2s,box-shadow .2s,background .2s;box-shadow:0 4px 12px rgba(120,90,20,0.06);cursor:pointer}
+.product-app .o-project-mini{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:12px}
+.product-app .o-project-mini-card{background:rgba(255,255,255,0.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,0.92);border-radius:12px;padding:11px 12px;display:flex;align-items:center;gap:10px;text-align:left;transition:transform .2s,box-shadow .2s,background .2s;box-shadow:0 4px 12px rgba(120,90,20,0.06);cursor:pointer;min-width:0;width:100%;overflow:hidden}
 .product-app .o-project-mini-card:hover{background:#ffffff;transform:translateY(-2px);box-shadow:0 8px 18px rgba(120,90,20,0.14)}
 .product-app .o-project-thumb{width:44px;height:44px;border-radius:8px;object-fit:cover;flex-shrink:0;border:1px solid rgba(0,0,0,0.08)}
 .product-app .o-project-mini-content{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
@@ -130,19 +130,20 @@
 .product-app .o-projects .o-panel-more{color:#423616;border-color:rgba(115,96,43,0.22);background:rgba(255,255,255,0.35);border-radius:10px;padding:12px 14px;margin-top:10px;font-size:12px!important;font-weight:600;transition:background .2s}
 .product-app .o-projects .o-panel-more:hover{background:rgba(255,255,255,0.65);color:#211b08}
 
-.product-app .o-discover{display:grid;grid-template-columns:1fr 1.6fr;gap:28px;padding:26px 28px;border-radius:18px;margin:26px 0;background:linear-gradient(145deg,#f8f9f5 0%,#edf2e8 100%);border:1px solid #cedac5;box-shadow:0 10px 28px -10px rgba(55,80,50,0.1),inset 0 1px 0 rgba(255,255,255,0.85);align-items:stretch}
-.product-app .o-discover-intro{display:flex;flex-direction:column;justify-content:space-between;gap:16px;position:relative}
-.product-app .o-discover-text h2{font-size:28px;font-weight:600;letter-spacing:-.04em;margin:6px 0 10px;color:#1e281d}
+.product-app .o-discover{display:grid;grid-template-columns:1.05fr 1.45fr;gap:28px;padding:28px 30px;border-radius:20px;margin:26px 0;background:linear-gradient(145deg,#f8f9f5 0%,#edf2e8 100%);border:1px solid #cedac5;box-shadow:0 10px 28px -10px rgba(55,80,50,0.1),inset 0 1px 0 rgba(255,255,255,0.85);align-items:stretch}
+.product-app .o-discover-intro{display:flex;flex-direction:column;justify-content:space-between;gap:14px;position:relative}
+.product-app .o-discover .o-eyebrow{font-size:14px;font-weight:650;letter-spacing:.04em}
+.product-app .o-discover-text h2{font-size:clamp(34px,3.2vw,42px);font-weight:650;letter-spacing:-.045em;margin:6px 0 12px;color:#1e281d;line-height:1.05}
 .product-app .o-discover-text h2 span{color:#2e6939}
-.product-app .o-discover-lead{font-size:12px;line-height:1.55;color:#556350;margin:0;letter-spacing:-.015em;max-width:340px}
-.product-app .o-discover-art{display:flex;align-items:center;justify-content:flex-start;margin-top:auto;padding-top:10px}
-.product-app .o-interests-compass-img{width:115px;height:115px;object-fit:contain;filter:drop-shadow(0 12px 24px rgba(46,89,62,0.22));transition:transform .4s ease}
-.product-app .o-discover:hover .o-interests-compass-img{transform:scale(1.06) rotate(3deg)}
-.product-app .o-discover-tags-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.product-app .o-interest-card{background:rgba(255,255,255,0.88);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid #d9e3d2;border-radius:12px;padding:12px 14px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;gap:8px;transition:transform .2s,box-shadow .2s,border-color .2s,background .2s;box-shadow:0 2px 8px rgba(50,75,45,0.04);cursor:pointer}
+.product-app .o-discover-lead{font-size:17px;line-height:1.52;color:#4a5846;margin:0;letter-spacing:-.015em;max-width:420px}
+.product-app .o-discover-art{flex:1;display:flex;align-items:center;justify-content:center;width:100%;padding-top:8px}
+.product-app .o-interests-compass-img{width:100%;max-width:340px;height:auto;max-height:310px;object-fit:contain;filter:drop-shadow(0 16px 32px rgba(46,89,62,0.18));transition:transform .4s ease}
+.product-app .o-discover:hover .o-interests-compass-img{transform:scale(1.04) translateY(-3px)}
+.product-app .o-discover-tags-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.product-app .o-interest-card{background:rgba(255,255,255,0.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid #d9e3d2;border-radius:14px;padding:15px 17px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;gap:10px;transition:transform .2s,box-shadow .2s,border-color .2s,background .2s;box-shadow:0 2px 8px rgba(50,75,45,0.04);cursor:pointer;min-width:0}
 .product-app .o-interest-card:hover{transform:translateY(-2px);background:#ffffff;box-shadow:0 6px 16px rgba(50,75,45,0.1);border-color:#387345}
 .product-app .o-interest-card-head{display:flex;align-items:center;justify-content:space-between;width:100%}
-.product-app .o-interest-icon-wrap{width:32px;height:32px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center}
+.product-app .o-interest-icon-wrap{width:38px;height:38px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center}
 .product-app .o-interest-math .o-interest-icon-wrap{background:#e8f0fe;color:#1a56db}
 .product-app .o-interest-science .o-interest-icon-wrap{background:#e6f6ee;color:#0d824d}
 .product-app .o-interest-tech .o-interest-icon-wrap{background:#e6f4fa;color:#0284c7}
@@ -265,9 +266,9 @@
 .product-app .o-project-mini-content strong{font-size:16px}
 .product-app .o-project-mini-content small{font-size:13.5px}
 .product-app .o-project-mini-date{font-size:13px}
-.product-app .o-discover-lead{font-size:16px}
-.product-app .o-interest-card-body strong{font-size:16.5px}
-.product-app .o-interest-card-body small{font-size:13.5px}
+.product-app .o-discover-lead{font-size:17px}
+.product-app .o-interest-card-body strong{font-size:18.5px;line-height:1.2}
+.product-app .o-interest-card-body small{font-size:14px}
 .product-app .o-program-subheading{font-size:15px}
 .product-app .o-program-label{font-size:13.5px}
 .product-app .o-program-card-content h3{font-size:24px}
@@ -278,40 +279,36 @@
 .product-app .o-grants h2,.product-app .o-everything h2{font-size:28px}
 .product-app .o-grants>span:last-child,.product-app .o-everything>span:last-child{font-size:16px}
 
-/* Opportunities: RAEX "Выбери свой вуз" dark showcase with smooth TiltedGridHero strip */
-.product-app .raex-entry-showcase{position:relative;margin-block-start:clamp(16px,2.4vw,26px);background:radial-gradient(ellipse at 14% 0%,rgba(235,84,58,.22),transparent 52%),radial-gradient(ellipse at 86% 12%,rgba(244,188,72,.16),transparent 48%),linear-gradient(155deg,#16181d 0%,#1d2129 55%,#111318 100%);border:1px solid rgba(255,255,255,.12);border-radius:25px;box-shadow:0 18px 42px -14px rgba(12,16,24,.48),inset 0 1px 0 rgba(255,255,255,.12);overflow:hidden}
-.product-app .raex-entry-head{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;padding:clamp(20px,3vw,28px) clamp(20px,3vw,30px) 8px;background:transparent;border:0;text-align:left;color:#fff;cursor:pointer}
-.product-app .raex-entry-head:focus-visible,.product-app .raex-entry-footer:focus-visible{outline:2px solid #f69d88;outline-offset:-3px}
-.product-app .raex-entry-copy small{display:inline-block;font-size:11px;font-weight:750;letter-spacing:.12em;color:#f69d88;text-transform:uppercase}
-.product-app .raex-entry-copy strong{display:block;margin-block:5px 4px;font-size:clamp(25px,3.6vw,38px);line-height:1.08;letter-spacing:-.045em;font-weight:700;color:#fff}
-.product-app .raex-entry-copy>span{display:block;font-size:clamp(13.5px,1.5vw,15.5px);color:rgba(235,238,245,.74)}
-.product-app .raex-entry-arrow{width:42px;height:42px;border-radius:50%;background:#fff;color:#16181d;display:grid;place-items:center;flex-shrink:0;box-shadow:0 6px 16px rgba(0,0,0,.28);transition:transform .25s cubic-bezier(.2,.8,.2,1),background .2s}
-.product-app .raex-entry-head:hover .raex-entry-arrow{transform:scale(1.08) translate(1px,-1px);background:#fff3f0}
+/* Opportunities: RAEX "Выбери свой вуз" clean white showcase with smooth TiltedGridHero strip */
+.product-app .raex-entry-showcase{position:relative;margin-block-start:clamp(16px,2.4vw,26px);background:#ffffff;border:1px solid #e2e4df;border-radius:25px;box-shadow:0 14px 34px -16px rgba(20,24,32,.1);overflow:hidden;padding-bottom:18px}
+.product-app .raex-entry-head{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;padding:clamp(20px,3vw,28px) clamp(20px,3vw,30px) 10px;background:transparent;border:0;text-align:left;color:#181a1f;cursor:pointer}
+.product-app .raex-entry-head:focus-visible{outline:2px solid #d55335;outline-offset:-3px}
+.product-app .raex-entry-copy strong{display:block;margin-block:0 4px;font-size:clamp(26px,3.6vw,40px);line-height:1.08;letter-spacing:-.045em;font-weight:700;color:#181a1f}
+.product-app .raex-entry-copy>span{display:block;font-size:clamp(14px,1.5vw,16px);color:#5c616a}
+.product-app .raex-entry-cta-pill{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:999px;background:#181a1f;color:#ffffff;font-size:14.5px;font-weight:650;white-space:nowrap;flex-shrink:0;box-shadow:0 6px 16px rgba(24,26,31,.16);transition:transform .22s cubic-bezier(.2,.8,.2,1),background .2s}
+.product-app .raex-entry-head:hover .raex-entry-cta-pill{transform:translateY(-1px);background:#d55335}
 .product-app .raex-entry-film{position:relative;width:100%;overflow:hidden;margin-block:2px 0}
 .product-app .raex-curved-film{height:230px;isolation:isolate;mask-image:linear-gradient(180deg,transparent,#000 7%,#000 92%,transparent);-webkit-mask-image:linear-gradient(180deg,transparent,#000 7%,#000 92%,transparent)}
 .product-app .raex-curved-film img{transition:filter .28s ease}
 .product-app .raex-film-surface{translate:0 0;scale:1;transition:translate .3s cubic-bezier(.2,.8,.2,1),scale .3s cubic-bezier(.2,.8,.2,1)}
 @media(hover:hover) and (pointer:fine){
   .product-app .raex-curved-film [data-campus-tile]:hover .raex-film-surface{translate:0 -4px;scale:1.015}
-  .product-app .raex-curved-film [data-campus-tile]:hover img{filter:brightness(1.08) saturate(1.06)}
+  .product-app .raex-curved-film [data-campus-tile]:hover img{filter:brightness(1.06) saturate(1.05)}
 }
-.product-app .raex-film-caption{position:relative;height:100%;display:flex;flex-direction:column;justify-content:space-between;padding:12px 14px;background:linear-gradient(180deg,rgba(12,14,18,.18) 0%,rgba(12,14,18,0) 35%,rgba(12,14,18,.84) 100%);color:#fff}
-.product-app .raex-film-rank{align-self:flex-start;font-size:10px;font-weight:700;letter-spacing:.04em;padding:4px 9px;border-radius:999px;background:rgba(18,20,26,.72);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(8px);color:#fde68a}
-.product-app .raex-film-meta small{display:block;font-size:10.5px;color:rgba(255,255,255,.82);line-height:1.25;margin-bottom:2px}
+.product-app .raex-film-caption{position:relative;height:100%;display:flex;flex-direction:column;justify-content:flex-end;padding:12px 14px;background:linear-gradient(180deg,rgba(12,14,18,0) 40%,rgba(12,14,18,.82) 100%);color:#fff}
+.product-app .raex-film-meta small{display:block;font-size:10.5px;color:rgba(255,255,255,.85);line-height:1.25;margin-bottom:2px}
 .product-app .raex-film-meta strong{display:block;font-size:18px;font-weight:700;letter-spacing:-.03em;line-height:1.15;color:#fff}
-.product-app .raex-entry-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:12px clamp(20px,3vw,30px) 16px;border:0;border-top:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.025);color:rgba(235,238,245,.74);font-size:13px;text-align:left;cursor:pointer;transition:background .2s,color .2s}
-.product-app .raex-entry-footer:hover{background:rgba(255,255,255,.06);color:#fff}
-.product-app .raex-entry-footer-cta{display:inline-flex;align-items:center;gap:6px;font-weight:650;color:#fff;white-space:nowrap;flex-shrink:0}
 @media(prefers-reduced-motion:reduce){
-  .product-app .raex-film-surface,.product-app .raex-curved-film img,.product-app .raex-entry-arrow{transition:none}
+  .product-app .raex-film-surface,.product-app .raex-curved-film img,.product-app .raex-entry-cta-pill{transition:none}
   .product-app .raex-curved-film [data-campus-tile]:hover .raex-film-surface{translate:0 0;scale:1}
 }
 
 @media(max-width:760px){
+  .product-app .raex-entry-head{flex-wrap:wrap;gap:12px}
+  .product-app .raex-entry-cta-pill{padding:9px 14px;font-size:13px}
   .product-app .raex-curved-film{height:185px}
   .product-app .raex-film-meta strong{font-size:15px}
   .product-app .raex-film-meta small{font-size:9.5px}
-  .product-app .raex-entry-footer{flex-direction:column;align-items:flex-start;gap:6px;font-size:12px}
   .product-app .o-olympiads .o-panel-heading h2,.product-app .o-projects .o-panel-heading h2{font-size:23px}
   .product-app .o-olympiads .o-row-main-title{font-size:15.5px}
   .product-app .v-countdown .v-count-event h2{font-size:24px}

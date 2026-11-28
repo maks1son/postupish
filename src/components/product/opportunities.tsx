@@ -327,12 +327,12 @@ export default function Opportunities({ savedIds, onSave, initialItemId, tracked
         onClick={() => { feedScroll.current = window.scrollY; setUniversityRank(0); setView('universities') }}
       >
         <span className="raex-entry-copy">
-          <small>RAEX · 2026</small>
           <strong id="raex-showcase-title">Выбери свой вуз</strong>
-          <span>Топ-100 вузов России · Олимпиады и льготы</span>
+          <span>Откроется Топ-100 вузов России · Олимпиады и льготы</span>
         </span>
-        <span className="raex-entry-arrow" aria-hidden="true">
-          <ArrowUpRight size={22} />
+        <span className="raex-entry-cta-pill">
+          <span>Топ-100 вузов</span>
+          <ArrowUpRight size={18} aria-hidden="true" />
         </span>
       </button>
       <div className="raex-entry-film">
@@ -340,7 +340,7 @@ export default function Opportunities({ savedIds, onSave, initialItemId, tracked
           className="raex-curved-film"
           images={raexShowcaseImages}
           speed={6.5}
-          tileHeight={76}
+          tileHeight={78}
           axis={50}
           aspectRatio={1.55}
           curve={56}
@@ -356,7 +356,6 @@ export default function Opportunities({ savedIds, onSave, initialItemId, tracked
             const match = raexShowcaseUniversities.find(u => u.name === image.alt)
             return (
               <div className="raex-film-caption">
-                {match?.place && <span className="raex-film-rank">{match.place}</span>}
                 <div className="raex-film-meta">
                   <small>{match?.city}</small>
                   <strong>{image.alt}</strong>
@@ -366,14 +365,6 @@ export default function Opportunities({ savedIds, onSave, initialItemId, tracked
           }}
         />
       </div>
-      <button
-        type="button"
-        className="raex-entry-footer"
-        onClick={() => { feedScroll.current = window.scrollY; setUniversityRank(0); setView('universities') }}
-      >
-        <span>Нажми на любой вуз, чтобы посмотреть олимпиады и льготы</span>
-        <span className="raex-entry-footer-cta">Открыть Топ-100 <ArrowRight size={14} /></span>
-      </button>
     </section>
     <div className="o-dashboard-pair">
       <section className="o-panel o-olympiads">
@@ -385,12 +376,6 @@ export default function Opportunities({ savedIds, onSave, initialItemId, tracked
               <span className="o-olympiad-tag-pill">Перечень РСОШ</span>
               <span className="o-olympiad-tag-pill">Льготы БВИ</span>
             </div>
-          </div>
-          <div className="o-panel-head-art">
-            <img className="o-olympiads-emblem" src={sitePath('/images/opportunities/olympiads-emblem.png')} alt="" aria-hidden="true" />
-            <button aria-label="Открыть все олимпиады" onClick={() => openCatalog('Олимпиады')}>
-              <ArrowUpRight size={22} />
-            </button>
           </div>
         </div>
         <div className="o-short-list">
@@ -478,7 +463,7 @@ export default function Opportunities({ savedIds, onSave, initialItemId, tracked
           <p className="o-discover-lead">Не нужно ограничивать себя чем-то одним. Выбирай свои любимые сферы — олимпиады и программы сгруппированы по предметам и индустриям.</p>
         </div>
         <div className="o-discover-art" aria-hidden="true">
-          <img className="o-interests-compass-img" src={sitePath('/images/opportunities/interests-compass.png')} alt="" />
+          <img className="o-interests-compass-img" src={sitePath('/images/opportunities/interests-world.png')} alt="" />
         </div>
       </div>
       <div className="o-discover-tags-grid">
