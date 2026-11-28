@@ -81,8 +81,8 @@
   height: 100%;
   object-fit: cover;
   object-position: center 47%;
-  filter: saturate(.92) contrast(1.05);
-  z-index: -2;
+  filter: saturate(.95) contrast(1.04);
+  z-index: 0;
 }
 .a-cover-campus::after {
   inset: 0;
@@ -90,7 +90,38 @@
   height: auto;
   border-radius: 0;
   filter: none;
-  background: linear-gradient(180deg, #111813d9 0%, #11181308 37%, #11181320 48%, #111813f5 100%);
+  z-index: 1;
+  background: linear-gradient(180deg, #111813c4 0%, #11181312 38%, #11181326 50%, #111813eb 100%);
+}
+.a-phase-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #475569;
+  border: 1px solid #e2e8f0;
+}
+.a-phase.is-verified .a-phase-pill {
+  background: #ecfdf5;
+  color: #047857;
+  border-color: #a7f3d0;
+}
+.a-phase.is-phase-round-submitted {
+  background: linear-gradient(180deg, #f8faff 0%, #ffffff 100%) !important;
+  border-top: 2px solid #e0e7ff !important;
+}
+.a-phase.is-phase-round-submitted .a-phase-pill {
+  background: #eef2ff;
+  color: #4338ca;
+  border-color: #c7d2fe;
+}
+.a-phase.is-phase-round-submitted h3 {
+  color: #1e1b4b;
 }
 .product-app .a-cover-campus .a-card-top > span:nth-child(2),
 .product-app .a-cover-campus .a-emblem { color: white; }

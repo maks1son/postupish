@@ -482,7 +482,7 @@ export default function Opportunities({ savedIds, onSave, initialItemId, tracked
               </div>
               <div className="o-program-visual-wrap" onClick={() => openDetail(item)}>
                 {imgSrc ? (
-                  <img className="o-program-3d-img" src={sitePath(imgSrc)} alt={item.title} loading="lazy" />
+                  <img className="o-program-3d-img" src={sitePath(imgSrc)} alt={item.title} loading="eager" decoding="async" />
                 ) : (
                   <Mark item={item} />
                 )}

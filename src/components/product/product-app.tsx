@@ -21,7 +21,7 @@ import { readParticipation, type Participation } from './season-data'
 import { interestOptions, opportunities } from './opportunities-data'
 
 type Section = 'Обзор' | 'Возможности' | 'Подготовка' | 'Мои заявки' | 'Календарь' | 'Портфолио' | 'Документы' | 'Мой профиль'
-export type Profile = { name: string; grade: string; region: string; interests: string[]; universityIds: string[]; goal: string; format: string; complete: boolean }
+export type Profile = { name: string; grade: string; region: string; interests: string[]; universityIds: string[]; goal: string; format: string; complete: boolean; avatar?: string }
 type Task = { id: string; title: string; date: string; done: boolean }
 type Saved = { profile: Profile; tasks: Task[] }
 const sections: Section[] = ['Обзор', 'Возможности', 'Подготовка', 'Мои заявки', 'Календарь', 'Портфолио', 'Документы', 'Мой профиль']
@@ -42,7 +42,7 @@ function shouldOpenPlusFromUrl(): boolean {
   return params.has('plus') || hash.includes('plus')
 }
 const key = 'postupish.workspace.v1'
-const emptyProfile: Profile = { name: '', grade: '', region: '', interests: [], universityIds: [], goal: '', format: '', complete: false }
+const emptyProfile: Profile = { name: '', grade: '', region: '', interests: [], universityIds: [], goal: '', format: '', complete: false, avatar: '' }
 const subjects = interestOptions
 const navigation = [
   { title: 'Обзор', icon: House },
@@ -56,7 +56,7 @@ function readSaved(): Saved {
   try {
     const value = JSON.parse(localStorage.getItem(key) || 'null')
     if (value?.profile && typeof value.profile.name === 'string' && Array.isArray(value.profile.interests) && value.profile.interests.every((v: unknown) => typeof v === 'string') && Array.isArray(value.tasks)) {
-      return { profile: { ...emptyProfile, ...Object.fromEntries(['name', 'grade', 'region', 'goal', 'format'].map(field => [field, typeof value.profile[field] === 'string' ? value.profile[field] : ''])), interests: [...new Set<string>(value.profile.interests)], complete: value.profile.complete === true, universityIds: readUniversityIds(value.profile.universityIds) }, tasks: value.tasks.filter((t: Task) => typeof t?.id === 'string' && typeof t.title === 'string' && typeof t.date === 'string' && typeof t.done === 'boolean') }
+      return { profile: { ...emptyProfile, ...Object.fromEntries(['name', 'grade', 'region', 'goal', 'format', 'avatar'].map(field => [field, typeof value.profile[field] === 'string' ? value.profile[field] : ''])), interests: [...new Set<string>(value.profile.interests)], complete: value.profile.complete === true, universityIds: readUniversityIds(value.profile.universityIds) }, tasks: value.tasks.filter((t: Task) => typeof t?.id === 'string' && typeof t.title === 'string' && typeof t.date === 'string' && typeof t.done === 'boolean') }
     }
   } catch { /* A fresh workspace remains usable when storage is unavailable. */ }
   return { profile: emptyProfile, tasks: [] }
@@ -182,7 +182,11 @@ export default function ProductApp() {
           onClick={() => switchSection('Мой профиль')}
         >
           <span className="p-profile-icon-wrap">
-            <UserRound size={25} strokeWidth={1.65} />
+            {profile.avatar ? (
+              <img src={profile.avatar} alt="" className="p-profile-avatar-mini" />
+            ) : (
+              <UserRound size={25} strokeWidth={1.65} />
+            )}
             {devPremium && (
               <span className="p-profile-plus-sparkle" title="Поступишь+ активен">
                 <Sparkles size={9} aria-hidden="true" />
