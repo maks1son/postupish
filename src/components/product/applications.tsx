@@ -10,7 +10,7 @@ import { verifiedTracking } from './tracking-state'
 import GmailConnection, { type GmailSync } from './gmail-sync'
 
 export type ApplicationPhaseOption = {
-  id: 'planned' | 'registration' | 'waiting-round' | 'round' | 'waiting-results' | 'results' | 'finished'
+  id: 'documents' | 'registration' | 'waiting-round' | 'round' | 'waiting-results' | 'results' | 'finished'
   title: string
   note: string
   badge: string
@@ -19,7 +19,7 @@ export type ApplicationPhaseOption = {
 
 export const applicationPhaseOptions: ApplicationPhaseOption[] = [
   {
-    id: 'planned',
+    id: 'documents',
     title: 'Планирую участие',
     note: 'В твоём календаре · следи за датами регистрации',
     badge: 'В календаре',
@@ -155,7 +155,7 @@ function getEntryPhase(entry: Participation) {
     note: null,
     badge: 'В календаре',
     isVerified: false,
-    phaseId: 'planned',
+    phaseId: 'documents',
     Icon: Clock,
   }
 }
@@ -414,7 +414,7 @@ export default function Applications({
                       const isSelected =
                         editingEntry.applicationPhase === opt.id ||
                         (!editingEntry.applicationPhase &&
-                          (editingEntry.status === opt.status || (!editingEntry.status && opt.id === 'planned')))
+                          (editingEntry.status === opt.status || (!editingEntry.status && opt.id === 'documents')))
 
                       return (
                         <button
@@ -427,7 +427,7 @@ export default function Applications({
                             onUpdate(editingEntry.id, {
                               applicationPhase: opt.id,
                               status: opt.status,
-                              stages: opt.id !== 'planned' ? { registration: 'done' } : {},
+                              stages: opt.id !== 'documents' ? { registration: 'done' } : {},
                             })
                             setEditingEntry(null)
                           }}
