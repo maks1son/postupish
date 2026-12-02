@@ -120,15 +120,83 @@ export default function App() {
             <h2 id="closing-heading">Твой <span>вуз</span> ближе,<br />когда есть план.</h2>
             <div className="closing-cards">
               <article className="closing-card">
-                <img className="closing-photo" src={sitePath('/images/campus/msu-1.jpg')} alt="" loading="lazy" />
+                <div className="closing-card-header">
+                  <img className="closing-photo" src={sitePath('/images/campus/msu-1.jpg')} alt="" loading="lazy" />
+                  <span className="closing-card-badge">Пример возможности</span>
+                </div>
                 <h3>Найди свою возможность</h3>
-                <ul><li>Олимпиады, конкурсы, гранты и смены</li><li>Выбор по твоим интересам и целям</li><li>Условия из официальных источников</li></ul>
+                <ol className="closing-steps">
+                  <li className="closing-step-item">
+                    <span className="closing-step-num">1</span>
+                    <div className="closing-step-body">
+                      <strong>Каталог 55+ направлений</strong> — олимпиады РСОШ, хакатоны, гранты и научные смены
+                    </div>
+                  </li>
+                  <li className="closing-step-item">
+                    <span className="closing-step-num">2</span>
+                    <div className="closing-step-body">
+                      <strong>Точные льготы приёма 2026</strong> — поступление БВИ, 100 баллов ЕГЭ и до +10 баллов ИД
+                    </div>
+                  </li>
+                  <li className="closing-step-item">
+                    <span className="closing-step-num">3</span>
+                    <div className="closing-step-body">
+                      <strong>Персональные фильтры</strong> — быстрый подбор по классам (9–11), предметам и вузам мечты
+                    </div>
+                  </li>
+                  <li className="closing-step-item">
+                    <span className="closing-step-num">4</span>
+                    <div className="closing-step-body">
+                      <strong>Официальные источники</strong> — проверенные правила организаторов и прямые регламенты
+                    </div>
+                  </li>
+                  <li className="closing-step-item">
+                    <span className="closing-step-num">5</span>
+                    <div className="closing-step-body">
+                      <strong>Автоматический трекинг</strong> — напоминания о регистрации, подтверждение шифров и туров
+                    </div>
+                  </li>
+                </ol>
                 <button className="closing-cta" onClick={() => openProduct()}>Найти возможность <span><ArrowUpRight size={20} /></span></button>
               </article>
               <article className="closing-card">
-                <img className="closing-photo" src={sitePath('/images/campus/hse-1.jpg')} alt="" loading="lazy" />
+                <div className="closing-card-header">
+                  <img className="closing-photo" src={sitePath('/images/campus/hse-1.jpg')} alt="" loading="lazy" />
+                  <span className="closing-card-badge">Пример маршрута</span>
+                </div>
                 <h3>Собери свой маршрут</h3>
-                <ul><li>Понятные шаги к большой цели</li><li>Заявки и важные даты в одном месте</li><li>Достижения и документы под рукой</li></ul>
+                <ol className="closing-steps">
+                  <li className="closing-step-item">
+                    <span className="closing-step-num">1</span>
+                    <div className="closing-step-body">
+                      <strong>Целевые университеты</strong> — выбор факультетов и программ в твоём персональном списке
+                    </div>
+                  </li>
+                  <li className="closing-step-item">
+                    <span className="closing-step-num">2</span>
+                    <div className="closing-step-body">
+                      <strong>Личный календарь сезона</strong> — расписание отборочных туров, дедлайнов и финалов
+                    </div>
+                  </li>
+                  <li className="closing-step-item">
+                    <span className="closing-step-num">3</span>
+                    <div className="closing-step-body">
+                      <strong>Единый трекер заявок</strong> — контроль регистрации, отправки работ и публикации списков
+                    </div>
+                  </li>
+                  <li className="closing-step-item">
+                    <span className="closing-step-num">4</span>
+                    <div className="closing-step-body">
+                      <strong>Портфолио достижений</strong> — надёжное хранение сканов грамот, дипломов и подтверждений
+                    </div>
+                  </li>
+                  <li className="closing-step-item">
+                    <span className="closing-step-num">5</span>
+                    <div className="closing-step-body">
+                      <strong>Финальный комплект</strong> — готовая доказательная база для зачисления в вуз мечты
+                    </div>
+                  </li>
+                </ol>
                 <button className="closing-cta" onClick={() => openProduct()}>Построить маршрут <span><ArrowUpRight size={20} /></span></button>
               </article>
             </div>
