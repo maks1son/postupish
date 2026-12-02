@@ -220,8 +220,8 @@
 
 .plus-col-price-row {
   display: flex;
-  align-items: baseline;
-  gap: 12px;
+  align-items: center;
+  gap: 14px;
 }
 
 .plus-col-amount {
@@ -232,12 +232,35 @@
   line-height: 1;
 }
 
+.plus-col-title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
 .plus-col-title {
   margin: 0;
-  font-size: 1.55rem;
+  font-size: 1.45rem;
   font-weight: 800;
   color: #2e2b27;
   letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.plus-col-period {
+  font-size: 0.95rem;
+  font-weight: 650;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+
+.plus-period-free {
+  color: #726c62;
+}
+
+.plus-period-pro {
+  color: #ff7f70;
+  font-weight: 750;
 }
 
 .plus-col-list {
@@ -281,9 +304,9 @@
   padding-top: 10px;
 }
 
-/* Right Column: Vivid, High-Impact Plus Mode */
+/* Right Column: Vivid, High-Impact Plus Mode — Minimalist Solid Obsidian with Signature Coral Rim */
 .plus-col-pro {
-  background: radial-gradient(ellipse at 85% 0%, rgba(224, 83, 68, 0.35), transparent 70%), #141311;
+  background: #151412;
   border: 2px solid #e05344;
   border-radius: 20px;
   padding: 22px 24px;
@@ -291,15 +314,14 @@
   flex-direction: column;
   justify-content: space-between;
   gap: 16px;
-  box-shadow: 0 16px 45px rgba(224, 83, 68, 0.25), 0 2px 8px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14), 0 2px 6px rgba(0, 0, 0, 0.08);
   position: relative;
 }
 
 .plus-tag-pro {
   background: #e05344;
   color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  box-shadow: 0 2px 10px rgba(224, 83, 68, 0.45);
+  border: none;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -334,7 +356,6 @@
   color: #ffffff;
   flex-shrink: 0;
   margin-top: 1px;
-  box-shadow: 0 2px 8px rgba(224, 83, 68, 0.4);
 }
 
 .plus-icon-good {
@@ -348,11 +369,11 @@
 
 .plus-hypo-pill {
   display: inline-flex;
-  background: rgba(224, 83, 68, 0.2);
-  border: 1px solid rgba(224, 83, 68, 0.45);
-  color: #ff988a;
-  font-size: 0.95rem;
-  font-weight: 750;
+  background: #23211e;
+  border: 1px solid #36332d;
+  color: #eae5dc;
+  font-size: 0.92rem;
+  font-weight: 700;
   padding: 4px 12px;
   border-radius: 999px;
   letter-spacing: 0.01em;

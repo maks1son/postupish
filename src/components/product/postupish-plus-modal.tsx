@@ -46,7 +46,10 @@ export function PostupishPlusModal({ open, onClose, isPlus = false }: PostupishP
                   <span className="plus-col-tag plus-tag-muted">Базовый режим</span>
                   <div className="plus-col-price-row">
                     <span className="plus-col-amount">0 ₽</span>
-                    <h3 className="plus-col-title">Без подписки</h3>
+                    <div className="plus-col-title-wrap">
+                      <h3 className="plus-col-title">Без подписки</h3>
+                      <span className="plus-col-period plus-period-free">бесплатно</span>
+                    </div>
                   </div>
                 </div>
 
@@ -78,8 +81,11 @@ export function PostupishPlusModal({ open, onClose, isPlus = false }: PostupishP
                     {isPlus ? 'Твой тариф активен' : 'Полный автопилот'}
                   </span>
                   <div className="plus-col-price-row">
-                    <span className="plus-col-amount plus-amount-pro">299 ₽</span>
-                    <h3 className="plus-col-title plus-title-pro">Поступишь+</h3>
+                    <span className="plus-col-amount plus-amount-pro">497 ₽</span>
+                    <div className="plus-col-title-wrap">
+                      <h3 className="plus-col-title plus-title-pro">Поступишь+</h3>
+                      <span className="plus-col-period plus-period-pro">в месяц</span>
+                    </div>
                   </div>
                 </div>
 

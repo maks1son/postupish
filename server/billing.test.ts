@@ -13,7 +13,7 @@ test('billing service reports blocker and demo state when credentials are unset'
   assert.equal(status.configured, false)
   assert.equal(status.provider, 'yookassa')
   assert.match(status.blocker ?? '', /отсутствуют shopId и secretKey/i)
-  assert.equal(status.plan.priceRub, 299)
+  assert.equal(status.plan.priceRub, 497)
   assert.equal(status.plan.recurring, false)
   assert.equal(status.plan.isPreliminaryHypothesis, true)
 })
@@ -32,7 +32,7 @@ test('buildPaymentPayload constructs valid YooKassa v3 payload for one-off 30-da
   const { idempotenceKey, payload } = service.buildPaymentPayload('user_456', 'https://shchmirv.gitverse.site/postupish/app/')
 
   assert.ok(idempotenceKey && idempotenceKey.length > 10)
-  assert.equal(payload.amount.value, '299.00')
+  assert.equal(payload.amount.value, '497.00')
   assert.equal(payload.amount.currency, 'RUB')
   assert.equal(payload.capture, true)
   assert.equal(payload.confirmation.type, 'redirect')
@@ -60,7 +60,7 @@ test('webhook handler rejects forged or incomplete notifications', async () => {
       id: 'pay_cancel_1',
       status: 'canceled',
       paid: false,
-      amount: { value: '299.00', currency: 'RUB' },
+      amount: { value: '497.00', currency: 'RUB' },
       created_at: new Date().toISOString()
     }
   }
@@ -100,7 +100,7 @@ test('webhook handler grants exactly 30 days access on valid payment.succeeded',
       id: 'pay_valid_1',
       status: 'succeeded',
       paid: true,
-      amount: { value: '299.00', currency: 'RUB' },
+      amount: { value: '497.00', currency: 'RUB' },
       created_at: new Date().toISOString(),
       metadata: {
         userId,
@@ -128,5 +128,5 @@ test('webhook handler grants exactly 30 days access on valid payment.succeeded',
 test('plan strictly prohibits recurring auto-renewal in MVP', () => {
   assert.equal(POSTUPISH_PLUS_MONTHLY_PLAN.recurring, false)
   assert.equal(POSTUPISH_PLUS_MONTHLY_PLAN.periodDays, 30)
-  assert.equal(POSTUPISH_PLUS_MONTHLY_PLAN.priceRub, 299)
+  assert.equal(POSTUPISH_PLUS_MONTHLY_PLAN.priceRub, 497)
 })

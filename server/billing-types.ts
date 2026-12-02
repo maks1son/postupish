@@ -4,7 +4,7 @@
  */
 
 export interface YooKassaAmount {
-  value: string // e.g. "299.00"
+  value: string // e.g. "497.00"
   currency: 'RUB'
 }
 
@@ -78,7 +78,7 @@ export interface BillingPlan {
 export const POSTUPISH_PLUS_MONTHLY_PLAN: BillingPlan = {
   id: 'postupish_plus_30d',
   name: 'Поступишь+ на 30 дней',
-  priceRub: 299,
+  priceRub: 497,
   periodDays: 30,
   isPreliminaryHypothesis: true,
   recurring: false, // Strictly non-recurring one-off payment for MVP
