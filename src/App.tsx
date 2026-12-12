@@ -24,7 +24,7 @@ const faqs = [
 ]
 
 export default function App() {
-  const openProduct = () => window.location.assign(sitePath('app'))
+  const openProduct = () => window.location.assign(sitePath('app/'))
   const [openFaq, setOpenFaq] = useState<number | null>(0)
   const pageRef = useRef<HTMLDivElement>(null)
 

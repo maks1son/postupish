@@ -16,8 +16,8 @@ fi
 
 project_command="${1:-dev}"
 case "$project_command" in
-  install|dev|build|preview|test) ;;
-  *) printf '%s\n' 'Использование: ./scripts/project.sh [install|dev|build|preview|test]' >&2; exit 1 ;;
+  install|dev|build|build:pages|preview|test) ;;
+  *) printf '%s\n' 'Использование: ./scripts/project.sh [install|dev|build|build:pages|preview|test]' >&2; exit 1 ;;
 esac
 shift "$(( $# > 0 ? 1 : 0 ))"
 
