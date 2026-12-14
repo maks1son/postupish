@@ -7,7 +7,11 @@ export function applyMailEvidence(entries: Participation[], events: TrackingEvid
     if (!provider || event.season !== '2026/2027') continue
     const entry = result.find(p => p.id === provider.id)
     if (!entry && ['results','round-submitted','admitted'].includes(event.phase)) continue
-    if (entry?.syncEvidence && isTrackingEvidence(entry.syncEvidence) && Date.parse(event.receivedAt) <= Date.parse(entry.syncEvidence.receivedAt)) continue
+    // A cabinet is not an application. A late welcome email must not undo the
+    // student's mark or block an earlier submission found on a later sync.
+    if (event.phase === 'account-created' && entry && entry.status !== 'planned') continue
+    const supersedesAccount = entry?.syncEvidence?.phase === 'account-created' && event.phase !== 'account-created'
+    if (!supersedesAccount && entry?.syncEvidence && isTrackingEvidence(entry.syncEvidence) && Date.parse(event.receivedAt) <= Date.parse(entry.syncEvidence.receivedAt)) continue
     if (entry?.syncEvidence && event.phase === 'account-created' && entry.syncEvidence.phase !== 'account-created') continue
     if (entry?.syncEvidence && ['submitted','waiting-round'].includes(event.phase) && ['admitted','results','round-submitted'].includes(entry.syncEvidence.phase)) continue
     const syncEvidence: TrackingEvidence = { messageId: event.messageId, receivedAt: event.receivedAt, phase: event.phase, season: event.season, opportunityId: provider.id, source: `gmail-${provider.id}` }

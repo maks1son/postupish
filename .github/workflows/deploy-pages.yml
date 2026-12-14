@@ -43,7 +43,7 @@ jobs:
       - name: Prepare SPA routes and .nojekyll
         run: |
           mkdir -p dist/app dist/concept
-          cp dist/index.html dist/app/index.html
+          test -s dist/app/index.html
           cp dist/index.html dist/concept/index.html
           cp dist/index.html dist/404.html
           touch dist/.nojekyll

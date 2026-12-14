@@ -1,14 +1,25 @@
 import { newOlympiadSchedules, newRegistrationWindows } from './olympiad-catalog.ts'
 
 import { opportunities } from './opportunities-data.ts'
+import { withSeasonSchedules, withSeasonWindows } from './season-catalog.ts'
 import type { TrackingEvidence } from './tracking-providers'
+import { verifiedTracking } from './tracking-state.ts'
 
 export type Stage = { id: string; title: string; start?: string; end?: string; closesAt?: string; dateLabel: string; kind: 'registration' | 'round' | 'results' | 'final' }
 export type StageState = 'active' | 'done'
 export type ParticipationStatus = 'planned' | 'registered' | 'active' | 'waiting' | 'finished'
-export type Participation = { id: string; status: ParticipationStatus; stages: Record<string, StageState>; syncEvidence?: TrackingEvidence; applicationPhase?: 'documents' | 'registration' | 'waiting-round' | 'round' | 'waiting-results' | 'results' | 'finished' }
+export type Participation = {
+  id: string
+  status: ParticipationStatus
+  stages: Record<string, StageState>
+  syncEvidence?: TrackingEvidence
+  applicationPhase?: 'documents' | 'registration' | 'waiting-round' | 'round' | 'waiting-results' | 'results' | 'finished'
+  /** A prior explicit submission, only while the student waits for its result.
+   * Keep this reversible hint separate from independently completed stages. */
+  submittedRound?: string
+}
 export const participationLabels: Record<ParticipationStatus, string> = { planned: 'Планирую', registered: 'Заявка подана', active: 'Участвую', waiting: 'Жду результат', finished: 'Завершено' }
-export const schedules: Record<string, Stage[]> = {
+export const schedules: Record<string, Stage[]> = withSeasonSchedules({
   ...newOlympiadSchedules,
   hse: [
     { id: 'registration', title: 'Регистрация', end: '2026-09-22', dateLabel: 'До 22 сентября', kind: 'registration' },
@@ -17,6 +28,10 @@ export const schedules: Record<string, Stage[]> = {
     { id: 'final', title: 'Финал', start: '2027-02-05', end: '2027-02-15', dateLabel: '5–15 февраля 2027', kind: 'final' },
   ],
   'hse-code': [{ id: 'registration', title: 'Регистрация', end: '2026-11-02', dateLabel: 'До 2 ноября', kind: 'registration' }],
+  constellation: [
+    { id: 'qualifying', title: 'Отборочный этап · по допуску', start: '2027-01-15', end: '2027-01-25', dateLabel: '15–25 января 2027', kind: 'round' },
+    { id: 'final', title: 'Заключительный этап · по допуску', start: '2027-04-04', end: '2027-04-11', dateLabel: '4–11 апреля 2027', kind: 'final' },
+  ],
   spbu: [
     { id: 'registration', title: 'Регистрация', start: '2026-10-10', end: '2026-12-01', dateLabel: 'До 1 декабря', kind: 'registration' },
     { id: 'qualifying', title: 'Отборочный этап', start: '2026-10-20', end: '2026-12-01', dateLabel: '20 окт. — 1 дек.', kind: 'round' },
@@ -28,15 +43,15 @@ export const schedules: Record<string, Stage[]> = {
     { id: 'qualifying', title: 'Отборочный этап', dateLabel: 'Октябрь — декабрь', kind: 'round' },
     { id: 'final', title: 'Финал', dateLabel: 'Февраль — апрель 2027', kind: 'final' },
   ],
-}
+})
 export type RegistrationWindow = { id: string; start?: string; end: string; closesAt?: string; label: string }
-export const registrationWindows: RegistrationWindow[] = [
+export const registrationWindows: RegistrationWindow[] = withSeasonWindows([
   ...newRegistrationWindows,
   { id: 'hse-code', end: '2026-11-02', label: 'Промышленное программирование' },
   { id: 'spbu', start: '2026-10-10', end: '2026-12-01', label: 'Регистрация на отборочный этап' },
   { id: 'constellation', end: '2026-11-25', label: 'Заявка с видеозаписью' },
   { id: 'talent', end: '2027-04-15', label: 'Загрузка достижений' },
-]
+])
 // Date-only arithmetic: no invented hour or organizer timezone.
 export function calendarDay(date: Date) { return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) }
 export function daysUntil(date: string, now = new Date()) { return Math.round((Date.parse(`${date}T00:00:00Z`) - calendarDay(now)) / 86400000) }
@@ -58,10 +73,65 @@ export function nextCalendarEvents(ids: string[], now: Date, completed: Record<s
 export function nextCalendarEvent(ids: string[], now: Date, completed: Record<string, string[]> = {}) {
   return nextCalendarEvents(ids, now, completed)[0]
 }
+
+// Old local lists can have a subscription plan and a separate, later entry
+// for the same event. Keep the actual evidence; a welcome email only records
+// that an account exists. Never use a date in the public schedule as proof.
+function priority(entry: Participation, proof?: TrackingEvidence) {
+  if (proof && proof.phase !== 'account-created') {
+    return proof.phase === 'submitted' ? 6 : proof.phase === 'waiting-round' ? 7 : 8
+  }
+  return { planned: proof ? 1 : 0, registered: 2, active: 3, waiting: 4, finished: 5 }[entry.status]
+}
+
+function mergeParticipation(a: Participation, b: Participation): Participation {
+  const first = verifiedTracking(a).evidence
+  const second = verifiedTracking(b).evidence
+  const rank = priority(b, second) - priority(a, first)
+  const newer = second && first && Date.parse(second.receivedAt) > Date.parse(first.receivedAt)
+  const preferB = rank > 0 || (rank === 0 && (newer || (!a.applicationPhase && !!b.applicationPhase && !first)))
+  const [main, other] = preferB ? [b, a] : [a, b]
+  const stages = { ...main.stages }
+  for (const [id, state] of Object.entries(other.stages)) {
+    if (stages[id] !== 'done') stages[id] = state
+  }
+  const combined = { ...other, ...main, stages }
+  // Do not mix an old phase into a newer status (e.g. active is not proof
+  // that the student submitted their work). Preserve a real account notice.
+  if (!main.applicationPhase) delete combined.applicationPhase
+  if (!main.submittedRound) delete combined.submittedRound
+  const account = first?.phase === 'account-created' ? first : second?.phase === 'account-created' ? second : undefined
+  if (!main.syncEvidence && !account) delete combined.syncEvidence
+  else if (!verifiedTracking(main).evidence && account) combined.syncEvidence = account
+  return combined
+}
+
+export function participationFrom(value: unknown): Participation[] {
+  if (!Array.isArray(value)) return []
+  const known = new Set(opportunities.filter(o => o.category !== 'Программы').map(o => o.id))
+  const entries = new Map<string, Participation>()
+  for (const item of value) {
+    if (!item || !known.has(item.id) || typeof item.status !== 'string' || !Object.hasOwn(participationLabels, item.status)) continue
+    // Earlier plans have a status but no individual stage marks yet.
+    const raw = item.stages ?? {}
+    if (typeof raw !== 'object' || Array.isArray(raw)) continue
+    const stages: Participation['stages'] = {}
+    for (const [id, state] of Object.entries(raw)) {
+      if ((state === 'active' || state === 'done') && (id === 'registration' || schedules[item.id]?.some(s => s.id === id))) stages[id] = state
+    }
+    const entry: Participation = { ...item, stages }
+    if (entry.applicationPhase !== 'waiting-results' || typeof entry.submittedRound !== 'string' ||
+      !schedules[entry.id]?.some(stage => stage.kind === 'round' && stage.id === entry.submittedRound)) {
+      delete entry.submittedRound
+    }
+    const previous = entries.get(entry.id)
+    entries.set(entry.id, previous ? mergeParticipation(previous, entry) : entry)
+  }
+  return [...entries.values()]
+}
+
 export function readParticipation(): Participation[] {
   try {
-    const value: unknown = JSON.parse(localStorage.getItem('postupish.participation.v1') || '[]')
-    if (!Array.isArray(value)) return []
-    return value.filter((p): p is Participation => p && typeof p.id === 'string' && opportunities.some(o => o.id === p.id && o.category === 'Олимпиады') && typeof p.status === 'string' && Object.hasOwn(participationLabels, p.status) && p.stages && typeof p.stages === 'object' && !Array.isArray(p.stages)).filter((p, index, entries) => entries.findIndex(candidate => candidate.id === p.id) === index).map(p => ({ ...p, stages: Object.fromEntries(Object.entries(p.stages).filter(([stage, state]) => schedules[p.id]?.some(s => s.id === stage) && (state === 'active' || state === 'done'))) }))
+    return participationFrom(JSON.parse(localStorage.getItem('postupish.participation.v1') || '[]'))
   } catch { return [] }
 }

@@ -1,0 +1,392 @@
+/* On a handset the next step shares a spread with the object. Opening the
+   story gives the object its own row. Keep the WebGL viewport unobscured. */
+@container season (width < 660px) {
+  .orbit-root .season-page .season-premiere:not([data-story]) > .season-premiere-stage {
+    grid-template:
+      "edition edition" auto
+      "title title" auto
+      "lead lead" auto
+      "actions art" auto
+      "controls controls" auto / minmax(0, 1fr) minmax(0, 1.04fr);
+    gap: 0 6px;
+    padding-block: clamp(8px, 1.65svh, 18px) 6px;
+  }
+  .orbit-root .season-premiere:not([data-story]) .season-premiere-copy { display: contents; }
+  .orbit-root .season-premiere-copy .season-premiere-edition { grid-area: edition; }
+  .orbit-root .season-premiere-copy h1 { grid-area: title; }
+  .orbit-root .season-premiere-copy .season-premiere-lede { grid-area: lead; }
+  .orbit-root .season-page .season-premiere:not([data-story]) .season-premiere-actions {
+    grid-area: actions;
+    grid-template-columns: minmax(0, 1fr);
+    margin-block: 8px 0;
+    row-gap: 2px;
+  }
+  .orbit-root .season-premiere:not([data-story]) .season-premiere-actions .season-secondary {
+    justify-content: start;
+    padding-inline: 0;
+  }
+  .orbit-root .season-page .season-premiere:not([data-story]) .season-premiere-art {
+    height: clamp(104px, min(38cqi, 50svh - 16rem), 184px);
+    margin-block-start: 6px;
+  }
+  .orbit-root .season-page .season-premiere[data-story] .season-premiere-copy {
+    display: grid;
+    grid-template:
+      "edition actions" auto
+      "title title" auto
+      "lead lead" auto / minmax(0, 1.3fr) minmax(0, 1fr);
+    column-gap: 8px;
+  }
+  .orbit-root .season-page .season-premiere[data-story] .season-premiere-actions {
+    grid-area: actions; position: static; justify-self: end; align-self: center;
+  }
+  .orbit-root .season-page .season-premiere[data-story] .season-premiere-edition button {
+    text-align: left;
+    text-wrap: balance;
+  }
+  .orbit-root .season-page .season-premiere-frame strong { text-wrap: balance; }
+}
+
+/* In a temporary subject the way back belongs beside its name and search.
+   Keep the same reading and tab order. Long names can use a second line. */
+@container season (width < 940px) {
+  .orbit-root .season-page .season-desk .season-filters:has(.season-scope-reset:only-child) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 clamp(4px, 1.3cqi, 18px);
+  }
+  .orbit-root .season-filters:has(.season-scope-reset:only-child) .season-filter-actions { display: contents; }
+  .orbit-root .season-page .season-desk .season-filters:has(.season-scope-reset:only-child) .season-search {
+    flex: 1 1 4.25rem;
+    min-width: min(32%, 4.25rem);
+    max-width: 42%;
+    gap: 4px;
+    width: auto;
+  }
+  .orbit-root .season-scope-summary:has(.season-scope-reset:only-child) { margin-left: auto; }
+  .orbit-root .season-scope-summary .season-scope-reset { gap: 4px; }
+  .orbit-root .season-page .season-desk .season-filters:has(.season-scope-reset:only-child) .season-topic-button {
+    font-size: clamp(16px, 4.2cqi, 20px);
+    gap: 4px;
+  }
+  .orbit-root .season-filters:has(.season-scope-reset:only-child) > :is(#season-subjects, #season-filter-tools, .season-filter-row) {
+    flex: 1 0 100%;
+    min-width: 0;
+  }
+}
+
+/* Whole lines are touch targets, but the count belongs next to its label.
+   A selected interval retains its full underline and heavier text. */
+@container season (width < 780px) {
+  .orbit-root .season-page .season-desk .season-entry-calendar { margin-bottom: 0; }
+}
+/* Even in three columns the middle column can be quite narrow. Move the
+   qualifier as a unit rather than splitting a range at its dash. */
+.orbit-root .season-page .season-entry-main .season-grade-range {
+  display: inline-block;
+  max-inline-size: 100%;
+  margin-inline-start: .25em;
+  text-wrap: balance;
+}
+@media (any-pointer: coarse) {
+  @container season (width >= 620px) {
+    .orbit-root .season-page .season-facts-open a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      max-inline-size: 100%;
+    }
+    .orbit-root .season-page .season-facts-open p + ul { margin-top: 4px; gap: 0; }
+  }
+}
+@container season (width < 620px) {
+  .orbit-root .season-page .season-desk .season-filters { margin-top: 0; }
+  /* Reserve the native clear button only once a query exists. Let the
+     query grow before moving the return action onto the next line. */
+  .orbit-root .season-page .season-search input:placeholder-shown::-webkit-search-cancel-button { display: none; }
+  .orbit-root .season-page .season-search:has(input:not(:placeholder-shown)) svg { display: none; }
+  .orbit-root .season-page .season-desk .season-filters:has(.season-scope-reset:only-child)
+    .season-search:is(:focus-within, :has(input:not(:placeholder-shown))) { flex-basis: min(38%, 8.125rem); }
+  .orbit-root .season-page .season-desk .season-search { flex: 0 1 38%; min-width: min(34%, 5.5rem); }
+  .orbit-root .season-page .season-desk .season-topic-button { flex: 0 0 auto; max-width: calc(100% - min(34%, 5.5rem) - 12px); }
+  .orbit-root .season-page .season-desk .season-status-options { grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); }
+  .orbit-root .season-page .season-desk .season-status-options button[aria-pressed="true"] { font-weight: 700; }
+  .orbit-root .season-page .season-desk .season-desk-head { flex-wrap: wrap; gap: 0 6px; }
+  .orbit-root .season-page .season-desk .season-desk-head h2 { flex: none; }
+  .orbit-root .season-page .season-desk .season-desk-head > div { margin-left: auto; }
+  .orbit-root .season-page .season-desk .season-desk-head .season-filters-toggle { padding-inline: 1px; gap: 4px; }
+  .orbit-root .season-page .season-desk :is(.season-filter-row, .season-status-options) button {
+    justify-content: start;
+    gap: 7px;
+    text-align: left;
+  }
+  .orbit-root .season-page .season-desk .season-entry { padding-block-start: 10px; }
+  .orbit-root .season-page .season-desk .season-entry-actions { margin-top: 9px; }
+}
+@container season (width < 380px) {
+  .orbit-root .season-page .season-premiere:not([data-story]) > .season-premiere-stage {
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  }
+  .orbit-root .season-page .season-premiere:not([data-story]) .season-jump svg { display: none; }
+  .orbit-root .season-page .season-premiere .season-premiere-controls .season-read { padding-inline: 0; }
+  .orbit-root .season-page .season-desk .season-entry-main > p { font-size: .875rem; }
+  .orbit-root .season-page .season-desk .season-entry-actions .season-primary { padding-inline: 3px; gap: 2px; }
+  .orbit-root .season-page .season-desk .season-status-options button { font-size: .8125rem; }
+  .orbit-root .season-page .season-desk .season-desk-head .season-filters-toggle svg { display: none; }
+  .orbit-root .season-page .season-desk :is(.season-filter-row, .season-status-options) button { gap: 5px; }
+  .orbit-root .season-page .season-desk [data-period] small { gap: 4px; }
+}
+
+@media (width < 22.25em) {
+  .orbit-root .season-page .season-facts:has(button:nth-child(4)) button { justify-content: start; }
+  .orbit-root .season-page .season-facts:has(button:nth-child(4)) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (width < 20em) {
+  .orbit-root .season-page .season-desk :is(.season-filter-row, .season-status-options) button {
+    display: block;
+    text-wrap: balance;
+  }
+  .orbit-root .season-page .season-desk [data-period] small { margin-inline-start: .35em; }
+  .orbit-root .season-page .season-desk .season-desk-head h2 { font-size: 1.125rem; }
+}
+@media (width < 20em) and (max-height: 650px) {
+  .orbit-root .season-page .season-premiere[data-story] .season-premiere-art { height: 23svh; }
+}
+@media (min-height: 700px) {
+  @container season (width < 660px) {
+    .orbit-root .season-page .season-premiere[data-story] .season-premiere-art {
+      width: calc(100% + 2 * var(--orb-gap));
+      margin-inline: calc(-1 * var(--orb-gap));
+      height: min(76cqi, 38svh, 390px);
+    }
+  }
+}
+
+/* On short landscape screens let the chapter titles and the scene occupy
+   opposite pages. When type grows, natural flow wins over sticky motion. */
+@media (min-width: 540px) and (max-width: 1080px) and (max-height: 529px) {
+  .orbit-root .season-page .season-premiere:not([data-story]) > .season-premiere-stage {
+    grid-template:
+      "copy art" auto
+      "copy controls" auto / minmax(0, 1.1fr) minmax(0, 1fr);
+    column-gap: 12px;
+    padding-block: 8px;
+  }
+  .orbit-root .season-page .season-premiere:not([data-story]) .season-premiere-copy { display: block; padding-block: 0; }
+  .orbit-root .season-page .season-premiere:not([data-story]) .season-premiere-actions {
+    display: flex;
+    margin-top: 8px;
+    gap: 0 10px;
+  }
+  .orbit-root .season-page .season-premiere:not([data-story]) .season-premiere-art {
+    height: clamp(126px, 41svh, 204px);
+    margin: 0;
+  }
+  .orbit-root .season-page .season-premiere[data-story] > .season-premiere-stage {
+    grid-template:
+      "edition art" auto
+      "title art" auto
+      "lead art" auto
+      "actions controls" auto
+      "frames frames" auto / minmax(0, 1fr) minmax(0, 1.12fr);
+    gap: 0 14px;
+    padding-block: 4px max(5px, env(safe-area-inset-bottom));
+  }
+  .orbit-root .season-page .season-premiere[data-story] .season-premiere-copy { display: contents; }
+  .orbit-root .season-page .season-premiere-copy .season-premiere-edition { grid-area: edition; }
+  .orbit-root .season-page .season-premiere .season-premiere-copy h1 {
+    grid-area: title;
+    margin: 0;
+    font-size: min(5.1cqi, 2.5rem);
+  }
+  .orbit-root .season-page .season-premiere .season-premiere-copy h1[data-long] { font-size: min(4.1cqi, 2.125rem); }
+  .orbit-root .season-page .season-premiere-copy .season-premiere-lede {
+    grid-area: lead;
+    font-size: .875rem;
+    line-height: 1.3;
+  }
+  .orbit-root .season-page .season-premiere[data-story] .season-premiere-actions {
+    position: static;
+    grid-area: actions;
+    justify-self: start;
+    margin: 0;
+  }
+  .orbit-root .season-page .season-premiere[data-story] .season-premiere-actions button {
+    padding-inline: 0;
+    background: none;
+    color: var(--orb-action);
+  }
+  .orbit-root .season-page .season-premiere[data-story] .season-premiere-art {
+    height: clamp(110px, 100svh - var(--orb-head) - 9rem, 312px);
+    margin: 0;
+  }
+  .orbit-root .season-page .season-premiere[data-story] .season-premiere-frames {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 16px;
+    margin-top: 4px;
+  }
+  .orbit-root .season-page .season-premiere-frame button { display: flex; padding-block: 4px; align-items: flex-start; }
+  .orbit-root .season-page .season-premiere-frame small { font-size: .6875rem; }
+  .orbit-root .season-page .season-premiere-frame strong { font-size: .875rem; text-wrap: balance; }
+  .orbit-root .season-page .season-desk { padding-block-start: 6px; }
+  .orbit-root .season-page .season-desk .season-desk-head { column-gap: 12px; }
+  .orbit-root .season-page .season-desk .season-desk-head h2 { font-size: clamp(22px, 3.6vw, 28px); }
+  .orbit-root .season-page .season-desk .season-filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    margin-top: 0;
+    gap: 0 18px;
+  }
+  .orbit-root .season-page .season-desk .season-filter-row button { min-height: 44px; font-size: .875rem; }
+  .orbit-root .season-cal-page .season-cal-layout { grid-template-columns: minmax(280px, 1.22fr) minmax(0, 1fr); }
+}
+@media (min-width: 540px) and (max-width: 675px) and (max-height: 529px) {
+  .orbit-root .season-page .season-premiere:not([data-story]) > .season-premiere-stage {
+    grid-template-areas: "copy art" "controls controls";
+  }
+  .orbit-root .season-page .season-premiere:not([data-story]) .season-premiere-controls {
+    justify-content: center;
+    gap: 10px;
+  }
+  .orbit-root .season-page .season-premiere:not([data-story]) .season-premiere-art { height: min(50svh, 190px); }
+  .orbit-root .season-page .season-desk .season-filter-row { column-gap: 14px; }
+  .orbit-root .season-page .season-desk .season-filter-row button { font-size: .8125rem; }
+}
+
+/* At large text sizes, pay for the extra line with the margins, not with
+   smaller type or smaller chapter targets. */
+@media (min-width: 540px) and (max-width: 1080px) and (max-height: 17em) {
+  .orbit-root .season-page .season-premiere[data-story] > .season-premiere-stage {
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    padding-block: 0 max(5px, env(safe-area-inset-bottom));
+  }
+  .orbit-root .season-page .season-premiere[data-story] .season-premiere-lede { line-height: 1.15; }
+  .orbit-root .season-page .season-premiere[data-story] .season-premiere-frames { margin-top: 1px; column-gap: 12px; }
+  .orbit-root .season-page .season-premiere[data-story] .season-premiere-frame button { padding-block: 4px 0; }
+  .orbit-root .season-page .season-premiere[data-story] .season-premiere-frame :is(small, strong) { line-height: 1.15; }
+}
+
+/* Give the last row of choices its own space. The optional catalogue of
+   all interests keeps its pinned action while pupils search the long list. */
+@media (max-width: 1080px) and (max-height: 704px), (width < 20em) {
+  .orbit-root .p-welcome:is(.p-step-2, .p-step-3):not(:has(.orbit-interest-search)) .p-welcome-actions {
+    position: static;
+  }
+}
+@media (min-width: 701px) and (max-width: 1080px) and (max-height: 529px) {
+  .orbit-root .orb-ledger .orb-desk-head { padding-bottom: 10px; }
+}
+
+/* A filled register still has two directions: add and go to my dates. */
+@media (max-width: 700px) {
+  .orbit-root .orb-ledger:not([data-empty]) .orb-ledger-actions .orb-desk-link {
+    display: inline-flex;
+    font-size: .875rem;
+  }
+}
+@media (width < 540px), (max-width: 700px) and (min-height: 530px) {
+  .orbit-root .orb-ledger:not([data-empty]) .orb-desk-titles { display: contents; }
+  .orbit-root .orb-ledger:not([data-empty]) .orb-desk-object { grid-area: 1 / 2; height: clamp(90px, 24vw, 132px); }
+  .orbit-root .orb-ledger:not([data-empty]) .orb-ledger-actions {
+    grid-column: 1 / -1;
+    justify-content: space-between;
+    gap: 10px;
+    margin-block: 3px 6px;
+  }
+  .orbit-root .orb-ledger:not([data-empty]) .orb-ledger-actions .orb-desk-link { flex: none; }
+}
+@media (max-width: 380px) {
+  .orbit-root .orb-ledger:not([data-empty]) .orb-ledger-actions .orb-desk-link { font-size: .8125rem; }
+  .orbit-root .orb-ledger:not([data-empty]) .orb-ledger-actions .orb-desk-link svg { display: none; }
+}
+
+@media (min-width: 540px) and (max-width: 700px) and (max-height: 529px) {
+  .orbit-root .orb-ledger:not([data-empty]) .orb-desk-head {
+    grid-template-columns: minmax(0, 1fr) clamp(118px, 23vw, 170px);
+    column-gap: 16px;
+  }
+  .orbit-root .orb-ledger:not([data-empty]) .orb-desk-object { height: 110px; }
+  .orbit-root .orb-ledger:not([data-empty]) .orb-ledger-actions { column-gap: 12px; }
+  .orbit-root .orb-ledger[data-empty] .orb-desk-head {
+    grid-template-columns: minmax(0, 1fr) clamp(118px, 30vw, 198px);
+    gap: 8px 12px;
+    padding-block: 12px;
+  }
+  .orbit-root .orb-ledger[data-empty] .orb-desk-titles { display: grid; }
+  .orbit-root .orb-ledger[data-empty] .orbit-title { font-size: 1.75rem; max-width: none; }
+  .orbit-root .orb-ledger[data-empty] .orb-desk-object { height: 142px; }
+}
+@media (min-width: 540px) and (width < 32em) and (max-height: 529px) {
+  .orbit-root .orb-ledger .orb-ledger-actions .a-add { font-size: .8125rem; padding-inline: 8px; }
+  .orbit-root .orb-ledger:not([data-empty]) .orb-ledger-actions .orb-desk-link svg { display: none; }
+}
+
+/* Native selects size to the chosen subject, not a fraction of the phone.
+   A long selection can use a line of its own instead of ending in “…”. */
+@media (max-width: 1080px) {
+  .orbit-root .ex-page .ex-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 8px;
+  }
+  .orbit-root .ex-page .ex-filters .ex-choose {
+    flex: 1 1 max-content;
+    min-inline-size: min(100%, 6.25rem);
+    max-inline-size: 100%;
+  }
+  .orbit-root .ex-page .ex-filters .ex-choose:first-child {
+    flex-grow: 1.55;
+    width: auto;
+    min-inline-size: min(100%, max(9rem, min(48%, 11rem)));
+  }
+  .orbit-root .ex-page .ex-filters .ex-open-filter {
+    flex: 1.5 0 auto;
+    min-width: min(100%, 6.5rem);
+    justify-content: start;
+  }
+  .orbit-root .ex-page .ex-filters select {
+    width: auto;
+    max-inline-size: 100%;
+    flex: 1 1 auto;
+    field-sizing: content;
+    padding-inline: 8px 27px;
+  }
+  .orbit-root .ex-page .ex-filters .ex-choose > svg { right: 5px; }
+  .orbit-root .ex-page .ex-filters .ex-sort select { padding-inline: 4px 23px; }
+  .orbit-root .ex-page .ex-filters .ex-sort > svg { right: 1px; }
+}
+@media (max-width: 540px) {
+  .orbit-root .ex-page .ex-filters .ex-open-filter { min-inline-size: min(40%, 12.5rem); }
+}
+
+/* On a horizontal phone put search beside the lens so that a first result
+   is visible beneath the catalogue filters, not on the next screen. */
+@media (min-width: 540px) and (max-width: 1080px) and (max-height: 529px) {
+  .orbit-root .ex-page:is(.ex-feed, .ex-catalog) { padding-top: 6px; }
+  .orbit-root .ex-page .ex-intro {
+    grid-template-columns: minmax(0, 1fr) clamp(128px, 24vw, 218px);
+    grid-template-areas: 'title lens' 'query lens';
+    column-gap: 18px;
+  }
+  .orbit-root .ex-page .ex-intro-title {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0 8px;
+    align-items: center;
+  }
+  .orbit-root .ex-page .ex-intro-title .orbit-title {
+    grid-area: 2 / 1 / 3 / -1;
+    font-size: clamp(26px, 4.8vw, 42px);
+  }
+  .orbit-root .ex-page .ex-intro-title :is(.ex-back, .ex-marked) { margin: 0; }
+  .orbit-root .ex-page .ex-intro-title .ex-marked { justify-self: end; }
+  .orbit-root .ex-page .ex-lens { height: clamp(110px, 32svh, 162px); }
+  .orbit-root .ex-page .ex-query { margin: 0; min-height: 48px; padding-block: 2px; }
+  .orbit-root .ex-page .ex-filters { margin-top: 8px; }
+  .orbit-root .ex-page .ex-filters .ex-sort { flex-grow: 0; margin-inline-start: auto; }
+  .orbit-root .ex-page :is(.ex-filter-summary, .ex-jumps) { margin-block: 0 6px; }
+}

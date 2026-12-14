@@ -11,10 +11,12 @@ const articleAliases: Partial<Record<number, string>> = {
 type CampusPhoto = { thumbnail: { source: string }; pageimage: string }
 
 export default function RaexCampusPhoto({ rank, name }: { rank: number; name: string }) {
+  const [requested, setRequested] = useState(false)
   const [photo, setPhoto] = useState<CampusPhoto>()
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
+    if (!requested) return
     const controller = new AbortController()
     const title = articleAliases[rank] ?? name.replace(/ \(национальный исследовательский университет\)$/i, '')
     const params = new URLSearchParams({
@@ -41,11 +43,12 @@ export default function RaexCampusPhoto({ rank, name }: { rank: number; name: st
       .catch(() => {})
       .finally(() => { if (!controller.signal.aborted) setLoading(false) })
     return () => controller.abort()
-  }, [rank, name])
+  }, [rank, name, requested])
 
+  if (!requested) return <button type="button" className="ex-link" onClick={() => setRequested(true)}>Найти фото в Википедии</button>
   if (loading) return <p className="raex-photo-status" role="status">Ищем фото вуза…</p>
   if (!photo) return <p className="raex-photo-status">Фото вуза пока недоступно.</p>
-  return <div className="raex-campus raex-campus-single">
+  return <div className="ex-supplement ex-wiki">
     <img src={photo.thumbnail.source} alt={name} decoding="async" referrerPolicy="no-referrer" onError={() => setPhoto(undefined)} />
     <a href={`https://commons.wikimedia.org/wiki/File:${encodeURIComponent(photo.pageimage)}`} target="_blank" rel="noreferrer">Фото, автор и лицензия ↗</a>
   </div>

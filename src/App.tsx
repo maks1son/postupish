@@ -1,6 +1,6 @@
 import { sitePath } from '@/lib/site-path'
 import { useEffect, useRef, useState } from 'react'
-import { ArrowDown, ArrowUpRight, CalendarDays, Check, FileText, FolderOpen, GraduationCap, Plus, ScanLine, Search, ShieldCheck, Sparkles } from 'lucide-react'
+import { ArrowDown, ArrowUpRight, CalendarDays, FileText, FolderOpen, GraduationCap, Plus, ScanLine, Search, ShieldCheck } from 'lucide-react'
 import { BrandLogo } from '@/components/ui/brand-logo'
 import { OriginButton } from '@/components/ui/origin-button'
 import AgencyHeroSection from '@/components/ui/hero-01'
@@ -78,14 +78,17 @@ export default function App() {
         <section id="how-it-works" className="journey-section page-width">
           <div className="section-heading reveal"><div><p className="eyebrow">04 — От интереса к действию</p><h2>Твой следующий шаг.</h2></div><p>Большие планы начинаются<br />с маленького «попробую».</p></div>
           <div className="journey-grid">
-            <button className="journey-card journey-find reveal" onClick={() => openProduct()}>
-              <div className="journey-visual"><div className="visual-label">Возможности / пример интерфейса</div><div className="search-sticker"><Search size={19} /><span>То самое, что тебе интересно</span></div><div className="mini-opportunity mini-first"><span>Олимпиада</span><Sparkles size={30} /><strong>А если<br />попробовать?</strong><small>Вымышленный пример</small></div><div className="mini-opportunity mini-second"><span>Образовательная смена</span><GraduationCap size={32} /><strong>Найти<br />своих.</strong><small>Вымышленный пример</small></div><span className="floating-star">✳</span></div>
-              <div className="journey-caption"><h3>Найди то, что откликается</h3><ArrowUpRight size={22} /></div><p>По интересам, направлению и твоим планам.</p>
-            </button>
-            <button className="journey-card journey-plan reveal" onClick={() => openProduct()}>
-              <div className="journey-visual"><div className="visual-label">Мои заявки / пример интерфейса</div><div className="mini-board"><div className="mini-board-top"><span className="tiny-logo"><BrandLogo /></span><span>Мой маршрут</span></div><h4>Одна цель.<br />Понятные шаги.</h4><div className="mini-task done"><Check size={15} /><span>Выбрать возможность</span></div><div className="mini-task done"><Check size={15} /><span>Проверить требования</span></div><div className="mini-task"><span className="empty-check" /><span>Рассказать о себе</span><span className="task-status">В процессе</span></div><div className="mini-board-footer"><span>Пример подготовки</span><span>02 / 03</span></div></div><div className="goal-sticker"><ArrowUpRight size={26} /><span>Всё получится.</span></div></div>
-              <div className="journey-caption"><h3>Двигайся к своей цели</h3><ArrowUpRight size={22} /></div><p>Задачи, документы и этапы — перед глазами.</p>
-            </button>
+            {[
+              { id: 'season', section: 'Весь сезон', title: 'Выбери свой предмет', text: 'Собери олимпиады по своему направлению и следи за ближайшими этапами.', alt: 'Пример расписания по экономике, финграму и предпринимательству' },
+              { id: 'calendar', section: 'Календарь', title: 'Сверься с календарём', text: 'Посмотри, когда заканчивается регистрация и в какие дни пройдут туры.', alt: 'Пример календаря с датами олимпиад и событиями выбранного дня' },
+            ].map(({ id, section, title, text, alt }) => (
+              <button key={id} className={`journey-card journey-${id} reveal`} onClick={() => window.location.assign(sitePath('app/') + '#section=' + encodeURIComponent(section))}>
+                <div className="journey-visual journey-screen">
+                  <img src={sitePath('images/landing/' + id + '.jpg')} alt={alt} width="1728" height="1216" loading="lazy" />
+                </div>
+                <div className="journey-caption"><h3>{title}</h3><ArrowUpRight size={22} /></div><p>{text}</p>
+              </button>
+            ))}
           </div>
         </section>
 

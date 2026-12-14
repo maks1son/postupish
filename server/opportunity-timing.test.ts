@@ -24,7 +24,7 @@ test('ended registration is not first in the upcoming catalog', () => {
   assert.equal(opportunityTiming(item('hse-code'), now).rank, 2)
 })
 test('an ongoing range sorts by its remaining boundary, not its past start', () => {
-  assert.equal(opportunityTiming(item('mos-arabic'), now).date, '2026-11-09')
+  assert.equal(opportunityTiming(item('mos-arabic'), now).date, '2026-11-16')
   assert.equal(opportunityTiming(item('mos-arabic'), now).status, 'Этап идёт')
 })
 test('after the registration deadline the next round is shown', () => {

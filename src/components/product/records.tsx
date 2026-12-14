@@ -1,14 +1,17 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { Award, Download, FileText, GripVertical, Pencil, Pin, Plus, Sparkles, Trash2 } from 'lucide-react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type DragEvent, type FormEvent } from 'react'
+import { ArrowLeft, ArrowRight, ArrowUpRight, Award, Check, ChevronDown, ChevronRight, Download, FileText, GripVertical, Pencil, Pin, Plus, Search, Trash2, Upload, X } from 'lucide-react'
 import { diplomaFields, type DiplomaFields } from './diploma-fields'
 import { DiplomaBenefits, hasDiplomaBenefit } from './diploma-benefits'
 import { AchievementModal } from './achievement-modal'
+import {
+  documentIndex, fileCount, folderMark, inRecentYears, matchesAward, matchingFiles, moveDocument, RecordConflict,
+  rememberedFolder, removeRecord,
+  saveAchievement, schoolGrades, searchTerm, type Achievement, type Records, type StoredDocument,
+} from './orbit/records-model'
+import { LiveObject } from './orbit/live-object'
+import { RecordsSheet } from './orbit/records-sheet'
 import { sitePath } from '@/lib/site-path'
-import '@/styles/records.css'
 
-type Achievement = { id: string; title: string; organizer: string; date: string; result: string; diploma?: DiplomaFields; scanHidden?: boolean; pinned?: boolean }
-type StoredDocument = { id: string; name: string; file: File; achievementId: string }
-type Records = { achievements: Achievement[]; documents: StoredDocument[] }
 const empty: Records = { achievements: [], documents: [] }
 
 function openRecords(): Promise<IDBDatabase> {
@@ -61,45 +64,11 @@ function validScan(file: File) {
 }
 
 const pdfThumbnailCache = new Map<string, string>()
-let pdfModulePromise: Promise<typeof import('pdfjs-dist')> | null = null
-
-function generateFallbackDiplomaPreview(title: string, filename: string): string {
-  const safeTitle = (title || 'Диплом').slice(0, 45).replace(/[<>&"']/g, '')
-  const safeName = (filename || 'Документ').slice(0, 35).replace(/[<>&"']/g, '')
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 594" width="420" height="594">
-  <defs>
-    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#ffffff"/>
-      <stop offset="100%" stop-color="#f8fafc"/>
-    </linearGradient>
-    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#f59e0b"/>
-      <stop offset="100%" stop-color="#d97706"/>
-    </linearGradient>
-  </defs>
-  <rect width="420" height="594" fill="url(#bg)"/>
-  <rect x="18" y="18" width="384" height="558" fill="none" stroke="#e2e8f0" stroke-width="2" rx="6"/>
-  <rect x="25" y="25" width="370" height="544" fill="none" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4,2" rx="4"/>
-  <g transform="translate(210, 115)" text-anchor="middle">
-    <circle cx="0" cy="0" r="32" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
-    <path d="M-12 -6 L0 -18 L12 -6 L8 14 L0 8 L-8 14 Z" fill="#2563eb"/>
-    <path d="M-6 12 L-10 24 L-4 21 L2 24 L-1 13 Z" fill="#1d4ed8"/>
-    <path d="M6 12 L10 24 L4 21 L-2 24 L1 13 Z" fill="#1d4ed8"/>
-  </g>
-  <text x="210" y="195" font-family="system-ui, -apple-system, sans-serif" font-size="20" font-weight="800" fill="#0f172a" text-anchor="middle" letter-spacing="1.5">СЕРТИФИКАТ</text>
-  <text x="210" y="222" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="600" fill="#64748b" text-anchor="middle" letter-spacing="1">ПОДТВЕРЖДЕНИЕ ДОСТИЖЕНИЯ</text>
-  <line x1="90" y1="245" x2="330" y2="245" stroke="#e2e8f0" stroke-width="1"/>
-  <text x="210" y="295" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="700" fill="#1e293b" text-anchor="middle">${safeTitle}</text>
-  <text x="210" y="330" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="500" fill="#94a3b8" text-anchor="middle">${safeName}</text>
-  <g transform="translate(210, 440)">
-    <circle cx="0" cy="0" r="34" fill="url(#gold)" opacity="0.95"/>
-    <circle cx="0" cy="0" r="28" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="3,2"/>
-    <text x="0" y="4" font-family="system-ui, -apple-system, sans-serif" font-size="9" font-weight="800" fill="#ffffff" text-anchor="middle" letter-spacing="1">ПОСТУПИШЬ</text>
-    <text x="0" y="16" font-family="system-ui, -apple-system, sans-serif" font-size="7" font-weight="600" fill="#fef3c7" text-anchor="middle">ПОРТФОЛИО</text>
-  </g>
-</svg>`
-  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
+function cacheThumbnail(key: string, preview: string) {
+  pdfThumbnailCache.set(key, preview)
+  if (pdfThumbnailCache.size > 48) pdfThumbnailCache.delete(pdfThumbnailCache.keys().next().value!)
 }
+let pdfModulePromise: Promise<typeof import('pdfjs-dist')> | null = null
 
 function getPdfModule(): Promise<typeof import('pdfjs-dist')> {
   if (!pdfModulePromise) {
@@ -197,12 +166,12 @@ function processRenderQueue() {
 }
 
 async function executePdfRender(file: File, key: string, signal?: AbortSignal): Promise<string> {
-  const inMem = pdfThumbnailCache.get(key)
+  const inMem = key && pdfThumbnailCache.get(key)
   if (inMem) return inMem
 
-  const stored = await getStoredThumbnail(key)
-  if (stored) {
-    pdfThumbnailCache.set(key, stored)
+  const stored = key && await getStoredThumbnail(key)
+  if (stored && !stored.startsWith('data:image/svg+xml')) {
+    cacheThumbnail(key, stored)
     return stored
   }
 
@@ -246,7 +215,7 @@ async function executePdfRender(file: File, key: string, signal?: AbortSignal): 
       const page = await document.getPage(1)
       const base = page.getViewport({ scale: 1 })
       const maxDim = Math.max(base.width, base.height)
-      const targetScale = Math.min(2.5, Math.max(0.75, 750 / maxDim))
+      const targetScale = Math.min(2.5, 750 / maxDim)
       const viewport = page.getViewport({ scale: targetScale })
 
       const canvas = window.document.createElement('canvas')
@@ -279,29 +248,31 @@ async function executePdfRender(file: File, key: string, signal?: AbortSignal): 
       canvas.width = canvas.height = 0
 
       if (dataUrl) {
-        pdfThumbnailCache.set(key, dataUrl)
-        void setStoredThumbnail(key, dataUrl)
+        if (key) {
+          cacheThumbnail(key, dataUrl)
+          void setStoredThumbnail(key, dataUrl)
+        }
         return dataUrl
       }
     } finally {
-      if (document) {
-        try { document.cleanup() } catch {}
-      }
+      await loading.destroy()
     }
   } catch (err) {
     if (signal?.aborted) throw err
-    console.warn('PDF.js render failed, using visual diploma fallback for', file.name, err)
   }
 
-  // Guaranteed fallback visual preview
-  const fallbackUrl = generateFallbackDiplomaPreview(file.name, file.name)
-  pdfThumbnailCache.set(key, fallbackUrl)
-  void setStoredThumbnail(key, fallbackUrl)
-  return fallbackUrl
+  // Never show a made-up certificate when PDF.js could not read the page.
+  return ''
 }
 
-export async function renderPdfThumbnail(file: File, signal?: AbortSignal): Promise<string> {
-  const cacheKey = `${file.name}_${file.size}_${file.lastModified}`
+// Only saved documents are allowed to leave a thumbnail in IndexedDB.
+// A scan inspected in the editor and then discarded stays in memory.
+export async function renderPdfThumbnail(file: File, signal?: AbortSignal, staged = false): Promise<string> {
+  // A phone can export two different scans with identical names, sizes
+  // and timestamps. Do not serve one document's thumbnail for another.
+  const hash = !staged && globalThis.crypto?.subtle && await crypto.subtle.digest('SHA-256', await file.arrayBuffer())
+  if (signal?.aborted) throw new DOMException('Aborted', 'AbortError')
+  const cacheKey = hash ? Array.from(new Uint8Array(hash), byte => byte.toString(16).padStart(2, '0')).join('') : ''
   const cached = pdfThumbnailCache.get(cacheKey)
   if (cached) return cached
 
@@ -311,251 +282,232 @@ export async function renderPdfThumbnail(file: File, signal?: AbortSignal): Prom
   })
 }
 
-export function ScanPreview({
-  file,
-  title,
-  index,
-  total,
-}: {
-  file: StoredDocument
-  title?: string
-  index?: number
-  total?: number
-}) {
-  const [thumbUrl, setThumbUrl] = useState<string>('')
-  const [loading, setLoading] = useState(true)
-  const [loadError, setLoadError] = useState(false)
-  const [ratio, setRatio] = useState<number>()
-  const originalUrl = useRef<string>('')
+const fieldOrder = ['title', 'result', 'profile', 'kind', 'grade', 'degree', 'year']
+const editFields = [...diplomaFields].sort((a, b) => fieldOrder.indexOf(a.key) - fieldOrder.indexOf(b.key))
 
-  const isPdf = /\.pdf$/i.test(file.name) || (file.file && file.file.type === 'application/pdf')
-  const fileId = file.id
-  const fileName = file.name
-  const fileSize = file.file?.size ?? 0
-  const fileModified = file.file?.lastModified ?? 0
+function scanSize(file: File) {
+  return file.size < 1024 * 1024
+    ? sizeFormat.format(file.size / 1024) + ' КБ'
+    : sizeFormat.format(file.size / (1024 * 1024)) + ' МБ'
+}
+
+/** Decode the real file only when it approaches the viewport. */
+export function ScanPreview({ file, alt, openOriginal = false, label = false, staged = false }: {
+  file: File
+  alt: string
+  openOriginal?: boolean
+  label?: boolean
+  staged?: boolean
+}) {
+  const box = useRef<HTMLDivElement>(null)
+  const [near, setNear] = useState(openOriginal)
+  const [preview, setPreview] = useState<string | null>(null)
+  const [original, setOriginal] = useState('')
+  const pdf = /\.pdf$/i.test(file.name) || file.type === 'application/pdf'
+  const extension = file.name.split('.').at(-1)?.toLowerCase() ?? ''
+  const types: Record<string, string> = { pdf: 'application/pdf', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp' }
+  const mime = file.type || types[extension]
 
   useEffect(() => {
-    let active = true
-    const abort = new AbortController()
+    if (near) return
+    if (!box.current || !('IntersectionObserver' in window)) { setNear(true); return }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) { setNear(true); observer.disconnect() }
+    }, { rootMargin: '240px' })
+    observer.observe(box.current)
+    return () => observer.disconnect()
+  }, [near])
 
-    if (!file?.file) {
-      setLoading(false)
-      setLoadError(true)
-      return
+  useEffect(() => {
+    if (!near) return
+    const job = new AbortController()
+    const url = URL.createObjectURL(!file.type && mime ? file.slice(0, file.size, mime) : file)
+    setOriginal(url)
+    if (!pdf) {
+      setPreview(url)
+    } else {
+      setPreview(null)
+      void renderPdfThumbnail(file, job.signal, staged).then(value => {
+        if (!job.signal.aborted) setPreview(value)
+      }).catch(() => {
+        if (!job.signal.aborted) setPreview('')
+      })
     }
-
-    if (!originalUrl.current) {
-      try {
-        originalUrl.current = URL.createObjectURL(file.file)
-      } catch {
-        setLoadError(true)
-        setLoading(false)
-        return
-      }
-    }
-
-    if (!isPdf) {
-      const imgUrl = URL.createObjectURL(file.file)
-      setThumbUrl(imgUrl)
-      setLoading(false)
-      setLoadError(false)
-      return () => {
-        abort.abort()
-        URL.revokeObjectURL(imgUrl)
-      }
-    }
-
-    const actualFileName = file.file?.name || file.name
-    const key = `${actualFileName}_${fileSize}_${fileModified}`
-    const cached = pdfThumbnailCache.get(key)
-    if (cached) {
-      setThumbUrl(cached)
-      setLoading(false)
-      setLoadError(false)
-      return
-    }
-
-    // Check persistent IDB storage before queueing render
-    getStoredThumbnail(key).then(stored => {
-      if (!active) return
-      if (stored) {
-        pdfThumbnailCache.set(key, stored)
-        setThumbUrl(stored)
-        setLoading(false)
-        setLoadError(false)
-        return
-      }
-
-      setLoading(true)
-      setLoadError(false)
-
-      renderPdfThumbnail(file.file, abort.signal)
-        .then(dataUrl => {
-          if (!active) return
-          setThumbUrl(dataUrl)
-          setLoading(false)
-          setLoadError(false)
-        })
-        .catch(err => {
-          if (!active || abort.signal.aborted) return
-          if (err?.name === 'AbortError') return
-          console.warn('PDF thumbnail generation failed for', file.name, err)
-          const fallback = generateFallbackDiplomaPreview(title || file.name, file.name)
-          setThumbUrl(fallback)
-          setLoading(false)
-          setLoadError(false)
-        })
-    }).catch(() => {
-      if (!active || abort.signal.aborted) return
-      const fallback = generateFallbackDiplomaPreview(title || file.name, file.name)
-      setThumbUrl(fallback)
-      setLoading(false)
-      setLoadError(false)
-    })
-
     return () => {
-      active = false
-      abort.abort()
+      job.abort()
+      URL.revokeObjectURL(url)
     }
-  }, [fileId, fileName, fileSize, fileModified, isPdf])
+  }, [file, near, pdf, mime, staged])
 
-  useEffect(() => () => {
-    if (originalUrl.current) {
-      URL.revokeObjectURL(originalUrl.current)
-      originalUrl.current = ''
-    }
-  }, [])
-
-  const href = originalUrl.current || undefined
-
-  return (
-    <div className="records-preview" style={ratio ? { aspectRatio: ratio } : undefined}>
-      {href ? (
-        <a
-          href={href}
-          target="_blank"
-          rel="noreferrer"
-          title={`Открыть оригинал: ${file.name}`}
-          aria-label={`Открыть оригинал скана: ${file.name}`}
-        >
-          {loading && !thumbUrl ? (
-            <div className="records-preview-loading" aria-label="Загрузка скана…">
-              <span className="records-preview-spinner" />
-              <small>Загрузка скана…</small>
-            </div>
-          ) : thumbUrl ? (
-            <img
-              src={thumbUrl}
-              alt={title ? `Скан: ${title}` : `Скан документа ${file.name}`}
-              draggable={false}
-              onLoad={e => {
-                const img = e.currentTarget
-                if (img.naturalHeight && img.naturalWidth) {
-                  setRatio(img.naturalWidth / img.naturalHeight)
-                }
-              }}
-              onError={() => {
-                if (!isPdf) setLoadError(true)
-              }}
-            />
-          ) : loadError ? (
-            <div className="records-preview-fallback">
-              <div className="records-preview-fallback-content">
-                <FileText size={28} className="records-preview-fallback-icon" />
-                <span className="records-preview-fallback-name" title={file.name}>{file.name}</span>
-                <span className="records-preview-fallback-action">Открыть оригинал</span>
-              </div>
-            </div>
-          ) : (
-            <div className="records-preview-loading" aria-label="Загрузка скана…">
-              <span className="records-preview-spinner" />
-              <small>Загрузка скана…</small>
-            </div>
-          )}
-        </a>
-      ) : (
-        <div className="records-preview-loading">
-          <span className="records-preview-spinner" />
-        </div>
-      )}
-      <span className="records-preview-badge" aria-hidden="true">
-        {isPdf ? 'PDF' : 'Скан'}
-        {total && total > 1 && typeof index === 'number' ? ` · ${index + 1}/${total}` : ''}
+  const picture = preview
+    ? <img src={preview} alt={alt} decoding="async" draggable={false} onError={() => setPreview('')} />
+    : <span className="records-preview-status">
+        <FileText size={23} aria-hidden />
+        <span>{preview === null ? 'Загрузка…' : 'Нет превью'}</span>
       </span>
+  return (
+    <div ref={box} className="records-preview" aria-busy={preview === null}>
+      {openOriginal && original && /^(application\/pdf|image\/(png|jpe?g|webp))$/i.test(mime)
+        ? <a href={original} target="_blank" rel="noreferrer" aria-label={'Открыть оригинал в новой вкладке: ' + alt}
+            data-label={label || undefined} title="Открыть оригинал в новой вкладке">
+            {picture}
+            {label && <span className="records-open-original">Открыть оригинал <ArrowUpRight size={16} aria-hidden /></span>}
+          </a>
+        : picture}
     </div>
   )
 }
 
-function AchievementScans({
-  files,
-  title,
-  onAttachMore,
-}: {
-  files: StoredDocument[]
-  title: string
-  onAttachMore?: () => void
+function ScanInput({ busy, source, onChange, required, label }: {
+  busy: boolean
+  source: File | null
+  onChange: (file?: File) => void
+  required?: boolean
+  label: string
 }) {
-  const [active, setActive] = useState(0)
+  return <div className="records-picker">
+    <label className="records-scan">
+      <Upload size={19} aria-hidden />
+      <span>{label}</span>
+      <input type="file" name="file" accept={supportedFormats} required={required && !source} disabled={busy}
+        aria-describedby="scan-help" onChange={event => {
+          const next = event.target.files?.[0]
+          event.target.value = ''
+          if (next) onChange(next)
+        }} />
+    </label>
+    {source && <p className="records-filename">{source.name}</p>}
+    <p id="scan-help" className="orbit-meta">{fileHelp}.</p>
+  </div>
+}
 
-  if (!files.length) {
-    return (
-      <div className="records-preview records-preview-empty">
-        <div className="records-preview-placeholder">
-          <Award size={26} strokeWidth={1.4} />
-          <span>Скан не прикреплён</span>
-        </div>
-        {onAttachMore && (
-          <button type="button" className="records-preview-attach-btn" onClick={onAttachMore}>
-            <Plus size={14} /> Прикрепить скан
-          </button>
-        )}
-      </div>
-    )
+function EmptyPreview() {
+  return <span className="records-preview-status"><Award size={28} aria-hidden /><span>Без скана</span></span>
+}
+
+type RecordsView = {
+  key: string
+  portfolio: boolean
+  benefitsOnly: boolean
+  recentOnly: boolean
+  gradeFilter: string
+  unlinkedOnly: boolean
+  query: string
+  folder: string | null
+  expanded: boolean
+  preview: string | null
+  parent?: string
+}
+const clearFilters = { benefitsOnly: false, recentOnly: false, gradeFilter: '', unlinkedOnly: false, query: '' }
+
+// Never put searches, filenames, award IDs or student data in the URL or
+// history. A short in-memory journal lets Back restore the actual folder,
+// scroll position and filters. A pasted link simply opens the collection.
+const visits = new Map<string, RecordsView>()
+function viewKey(): string { return globalThis.crypto?.randomUUID?.() ?? Math.random().toString(36).slice(2) }
+
+type FolderHint = { key: string; parent: string; mark: string }
+function rootView(portfolio: boolean, key = viewKey()): RecordsView {
+  return { key, portfolio, ...clearFilters, folder: null, preview: null, expanded: false }
+}
+
+function useRecordsView(portfolio: boolean) {
+  const [resume] = useState<FolderHint | undefined>(() => {
+    const hint = history.state?.recordsFolder
+    if (!portfolio && hint && hint.key === history.state.recordsView && !visits.has(hint.key)) return hint
+  })
+  const [view, setView] = useState<RecordsView>(() => {
+    const saved = visits.get(history.state?.recordsView)
+    return saved?.portfolio === portfolio ? saved : rootView(portfolio, resume?.key)
+  })
+  const focus = useRef<{ target: string; top: number } | null>(null)
+  useLayoutEffect(() => {
+    visits.delete(view.key)
+    visits.set(view.key, view)
+    if (visits.size > 32) {
+      // A folder can have many previews. Retain the active chain to the root.
+      const root = view.parent && visits.get(view.parent)?.parent
+      const oldest = [...visits.keys()].find(key => key !== view.parent && key !== root)
+      if (oldest) visits.delete(oldest)
+    }
+    if (history.state?.recordsView !== view.key) {
+      history.replaceState({ ...history.state, recordsView: view.key }, '')
+    }
+    if (focus.current) {
+      const { target, top } = focus.current
+      focus.current = null
+      window.scrollTo({ top, behavior: 'instant' })
+      const el = document.querySelector<HTMLElement>(target) ?? document.querySelector<HTMLElement>('.records-heading h1')
+      el?.focus({ preventScroll: true })
+    }
+  }, [view])
+  useEffect(() => {
+    const restore = () => {
+      const saved = visits.get(history.state?.recordsView)
+      if (!saved || saved.portfolio !== portfolio) return
+      if (view.folder !== saved.folder) {
+        const target = view.folder !== null ? '[data-folder="' + CSS.escape(view.folder) + '"]' : '.records-heading h1'
+        focus.current = { target, top: history.state?.shellTop ?? 0 }
+      }
+      setView(saved)
+    }
+    window.addEventListener('popstate', restore)
+    return () => window.removeEventListener('popstate', restore)
+  }, [view.folder, portfolio])
+
+  function adjust(changes: Partial<RecordsView>) {
+    setView(current => ({ ...current, ...changes }))
   }
 
-  const activeIndex = Math.min(active, files.length - 1)
-  const currentFile = files[activeIndex]
+  function open(changes: { folder: string } | { preview: string }) {
+    const next = { ...view, ...changes, key: viewKey(), parent: view.key }
+    const entering = 'folder' in changes
+    if (entering) {
+      Object.assign(next, clearFilters)
+      focus.current = { target: '.records-heading h1', top: 0 }
+    }
+    history.replaceState({ ...history.state, shellTop: window.scrollY }, '')
+    history.pushState({ ...history.state, recordsView: next.key, shellTop: entering ? 0 : window.scrollY }, '')
+    setView(next)
+    if (entering) {
+      void folderMark(next.key, changes.folder).then(mark => {
+        if (history.state?.recordsView !== next.key) return
+        const recordsFolder: FolderHint = { key: next.key, parent: view.key, mark }
+        history.replaceState({ ...history.state, recordsFolder }, '')
+      }).catch(() => { /* Without Web Crypto the next reload opens the file index. */ })
+    }
+  }
 
-  return (
-    <div className="records-scans-wrapper">
-      {files.length > 1 && (
-        <div className="records-scans-tabs" role="tablist" aria-label="Сканы достижения">
-          {files.map((file, idx) => (
-            <button
-              key={file.id}
-              type="button"
-              role="tab"
-              aria-selected={idx === activeIndex}
-              className={`records-scan-tab ${idx === activeIndex ? 'is-active' : ''}`}
-              onClick={e => {
-                e.stopPropagation()
-                setActive(idx)
-              }}
-              title={file.name}
-            >
-              Скан {idx + 1}
-            </button>
-          ))}
-          <span className="records-scans-count">
-            {files.length} {files.length >= 2 && files.length <= 4 ? 'скана' : 'сканов'}
-          </span>
-        </div>
-      )}
-      <ScanPreview
-        key={currentFile.id}
-        file={currentFile}
-        title={title}
-        index={activeIndex}
-        total={files.length}
-      />
-    </div>
-  )
-}
+  async function restoreFolder(records: Records) {
+    if (!resume) return
+    const id = await rememberedFolder(records, resume.key, resume.mark).catch(() => null)
+    if (id === null || history.state?.recordsView !== resume.key) return
+    if (!visits.has(resume.parent)) visits.set(resume.parent, rootView(false, resume.parent))
+    return { folder: id, parent: resume.parent }
+  }
 
-function achievementYear(item: Achievement) {
-  if (item.date) return Number(item.date.slice(0, 4))
-  const years = item.diploma?.year.match(/\b20\d{2}\b/g)
-  return Number(years?.at(-1)) || null
+  function back() {
+    if (view.parent && visits.has(view.parent)) history.back()
+    else adjust(view.preview ? { preview: null } : { folder: null })
+  }
+  // Back on a phone closes the editor before leaving its collection.
+  // From a preview reuse that same entry, without a second sheet in history.
+  function editorEntry() {
+    const parent = view.preview && view.parent ? visits.get(view.parent) : undefined
+    const key = parent?.key ?? view.key
+    const token = viewKey()
+    const state = { ...history.state, shellTop: window.scrollY, recordsView: key, recordsEditor: token }
+    if (parent) {
+      history.replaceState(state, '')
+      setView(parent)
+    } else {
+      history.pushState(state, '')
+      if (view.preview) adjust({ preview: null })
+    }
+    return { key, token }
+  }
+
+  return { view, adjust, open, back, editorEntry, restoreFolder }
 }
 
 export default function RecordsPage({
@@ -567,29 +519,36 @@ export default function RecordsPage({
   isPremium?: boolean
   onOpenPlus?: () => void
 }) {
-  const [benefitsOnly, setBenefitsOnly] = useState(false)
-  const [recentOnly, setRecentOnly] = useState(false)
-  const [gradeFilter, setGradeFilter] = useState('')
-  const [selectedAchievement, setSelectedAchievement] = useState<Achievement | null>(null)
+  const { view, adjust, open, back, editorEntry, restoreFolder } = useRecordsView(portfolio)
+  const { benefitsOnly, recentOnly, gradeFilter, query, unlinkedOnly, folder, expanded } = view
   const [records, setRecords] = useState<Records | null>(null)
   const [drag, setDrag] = useState<{ from: string; to: string } | null>(null)
   const pointer = useRef({ x: 0, y: 0 })
   const dragRef = useRef<{ from: string; to: string } | null>(null)
   const [editing, setEditing] = useState<Achievement | null>(null)
   const [formOpen, setFormOpen] = useState(false)
+  const editor = useRef<ReturnType<typeof editorEntry> | null>(null)
+  const [receiving, setReceiving] = useState(false)
   const [portfolioSource, setPortfolioSource] = useState<StoredDocument | null>(null)
   const diplomaForm = portfolio || portfolioSource !== null
-  const formHeading = useRef<HTMLHeadingElement>(null)
-  const deleteDialog = useRef<HTMLDialogElement>(null)
-  const [pendingDelete, setPendingDelete] = useState<Achievement | null>(null)
-  useEffect(() => {
-    if (!formOpen || (!portfolioSource && !editing)) return
-    formHeading.current?.focus({ preventScroll: true })
-    formHeading.current?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'center' })
-  }, [formOpen, portfolioSource, editing])
+
+  const [pendingDelete, setPendingDelete] = useState<Achievement | StoredDocument | null>(null)
+  const [shownScans, setShownScans] = useState<Record<string, string>>({})
+  const suggested = useRef<Partial<DiplomaFields>>({})
+  const [dirty, setDirty] = useState(false)
+  const [confirmDiscard, setConfirmDiscard] = useState(false)
+  const [replacing, setReplacing] = useState<StoredDocument>()
+  const [keepPrevious, setKeepPrevious] = useState(false)
+  const lastField = useRef<HTMLElement | null>(null)
+  const touched = useRef(new Set<keyof DiplomaFields>())
+  const [retry, setRetry] = useState(0)
+  const [revision, setRevision] = useState(0)
+  const opener = useRef<HTMLElement | null>(null)
+  const focusAfterSave = useRef<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
+  const [recent, setRecent] = useState<{ id: string; view: RecordsView } | null>(null)
   const [draft, setDraft] = useState<DiplomaFields>(blankDiploma)
   const [scan, setScan] = useState<File | null>(null)
   const [reading, setReading] = useState(false)
@@ -599,7 +558,25 @@ export default function RecordsPage({
 
   useEffect(() => () => { scanJob.current?.abort() }, [])
 
-  function openForm(item: Achievement | null = null) {
+  useEffect(() => {
+    if (!dirty) return
+    const warn = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = true }
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [dirty])
+
+  function resetFilters() { adjust(clearFilters) }
+
+  function openForm(item: Achievement | null = null, fileId?: string) {
+    editor.current = editorEntry()
+    const files = item ? byAward.get(item.id) : undefined
+    const currentId = fileId ?? (item && shownScans[item.id])
+    setReplacing(files?.find(file => file.id === currentId) ?? files?.[0])
+    setKeepPrevious(false)
+    setDirty(false)
+    touched.current.clear()
+    setNotice('')
+    suggested.current = {}
     setEditing(item)
     setPortfolioSource(null)
     setDraft(item ? { ...blankDiploma, ...item.diploma, title: item.title, result: item.result } : blankDiploma)
@@ -616,34 +593,68 @@ export default function RecordsPage({
     setReading(false)
   }
 
+  function requestClose() {
+    if (!dirty) { closeForm(); return }
+    lastField.current = document.activeElement as HTMLElement
+    setConfirmDiscard(true)
+  }
+
   function closeForm() {
+    if (editor.current && history.state?.recordsEditor === editor.current.token) history.back()
+    editor.current = null
     stopReading()
+    setConfirmDiscard(false)
+    setDirty(false)
     setScan(null)
     setRecognizedText('')
     setFormOpen(false)
     setPortfolioSource(null)
     setEditing(null)
+    setReplacing(undefined)
     setError('')
   }
 
+  useEffect(() => {
+    if (!formOpen) return
+    const onBack = () => {
+      const current = editor.current
+      if (!current || history.state?.recordsView !== current.key || history.state?.recordsEditor === current.token) return
+      if (!busy && !dirty) { closeForm(); return }
+      // Never discard an upload or interrupt a write on an accidental Back.
+      history.pushState({ ...history.state, recordsEditor: current.token }, '')
+      if (busy) return
+      if (confirmDiscard) setConfirmDiscard(false)
+      else requestClose()
+    }
+    window.addEventListener('popstate', onBack)
+    return () => window.removeEventListener('popstate', onBack)
+  }, [formOpen, busy, dirty, confirmDiscard])
+
   async function selectScan(file: File | undefined) {
+    if (file && !validScan(file)) {
+      setError('Выбери ' + fileHelp + '.' + (scan ? ' Предыдущий файл не изменён.' : ''))
+      return
+    }
     scanJob.current?.abort()
     setScan(null)
     setRecognizedText('')
     setScanStatus('')
     setReading(false)
     setError('')
+    // On replacement discard only untouched suggestions from the prior scan.
+    const previous = suggested.current
+    suggested.current = {}
+    if (Object.keys(previous).length) setDraft(current => {
+      const next = { ...current }
+      for (const { key } of diplomaFields) {
+        if (previous[key] && previous[key] === current[key]) next[key] = ''
+      }
+      return next
+    })
     if (!file) return
-    if (!validScan(file)) {
-      setError('Выбери ' + fileHelp + '.')
-      return
-    }
     const job = new AbortController()
     scanJob.current = job
     setScan(file)
-    if (/\.pdf$/i.test(file.name)) {
-      void renderPdfThumbnail(file).catch(() => {})
-    }
     setReading(true)
     setScanStatus('Готовим файл к распознаванию…')
     const timeout = window.setTimeout(() => {
@@ -651,20 +662,26 @@ export default function RecordsPage({
       stopReading()
       setScanStatus('Распознавание заняло слишком много времени. Заполни поля вручную, файл можно сохранить.')
     }, 90_000)
+    job.signal.addEventListener('abort', () => window.clearTimeout(timeout), { once: true })
     try {
       const { inspectDiploma } = await import('./diploma-reader')
       const result = await inspectDiploma(file, message => { if (!job.signal.aborted) setScanStatus(message) }, job.signal)
       if (job.signal.aborted) return
+      const filled: Partial<DiplomaFields> = {}
+      for (const { key } of diplomaFields) {
+        if ((!draft[key] || previous[key] === draft[key]) && result.fields[key]) filled[key] = result.fields[key]
+      }
+      suggested.current = filled
       setDraft(current => {
         const next = { ...current }
         for (const { key } of diplomaFields) {
-          if (!next[key] && result.fields[key]) next[key] = result.fields[key]
+          if (!next[key] && !touched.current.has(key) && result.fields[key]) next[key] = result.fields[key]
         }
         return next
       })
       setRecognizedText(result.text)
       const found = Object.values(result.fields).some(Boolean)
-      setScanStatus((found ? 'Проверь заполненные поля по оригиналу. Пустые поля можно заполнить вручную.'
+      setScanStatus((found ? 'Сверь поля с оригиналом и дополни пропущенное.'
         : 'Не удалось извлечь поля. Заполни их вручную, файл можно сохранить.') +
         (result.limited ? ' Проверены первые 8 страниц.' : ''))
     } catch {
@@ -677,36 +694,49 @@ export default function RecordsPage({
 
   useEffect(() => {
     let active = true
-    accessRecords().then(value => {
-      if (active) setRecords(value)
+    accessRecords().then(async value => {
+      const restored = await restoreFolder(value)
+      if (!active) return
+      if (restored) adjust(restored)
+      setRecords(value)
     }).catch(() => {
-      if (active) setError('Хранилище браузера недоступно. Проверь настройки и обнови страницу.')
+      if (active) setError('Не удалось открыть хранилище. Проверь разрешения браузера или закрой другие вкладки приложения.')
     })
     return () => { active = false }
-  }, [])
+  }, [retry])
+
+  // Sorting and pinning can remount a card. Keep repeated keyboard moves possible.
+  useEffect(() => {
+    if (busy || !focusAfterSave.current) return
+    const target = document.querySelector<HTMLElement>(focusAfterSave.current)
+      ?? document.querySelector<HTMLElement>('.records-filters .records-reset')
+      ?? document.querySelector<HTMLElement>('.records-heading .records-primary')
+    focusAfterSave.current = null
+    if (document.activeElement === document.body) target?.focus()
+  }, [busy, revision, error])
 
   useEffect(() => {
-    if (!records?.documents?.length) return
-    for (const doc of records.documents) {
-      if (doc.file && (/\.pdf$/i.test(doc.name) || doc.file.type === 'application/pdf')) {
-        const key = `${doc.file.name || doc.name}_${doc.file.size}_${doc.file.lastModified}`
-        if (!pdfThumbnailCache.has(key)) {
-          void renderPdfThumbnail(doc.file).catch(() => {})
-        }
-      }
-    }
-  }, [records?.documents])
+    if (!notice) return
+    const hide = window.setTimeout(() => setNotice(''), 3500)
+    return () => window.clearTimeout(hide)
+  }, [notice, revision])
 
-  async function save(change: (records: Records) => Records, message: string) {
+  async function save(change: (records: Records) => Records, message: string, id?: string) {
+    if (busy) return
     setBusy(true)
     setError('')
     setNotice('')
     try {
       setRecords(await accessRecords(change))
       closeForm()
+      setPendingDelete(null)
       setNotice(message)
-    } catch {
-      setError('Не удалось сохранить изменения. Проверь свободное место и повтори попытку.')
+      setRecent(id ? { id, view } : null)
+      setRevision(value => value + 1)
+    } catch (reason) {
+      setError(reason instanceof RecordConflict
+        ? 'Запись уже изменилась в другой вкладке. Обнови страницу перед повторной попыткой.'
+        : 'Не удалось сохранить изменения. Проверь свободное место и повтори попытку.')
     } finally {
       setBusy(false)
     }
@@ -717,8 +747,11 @@ export default function RecordsPage({
     if (!current) return
     const { x, y } = pointer.current
     const target = document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-achievement]')?.dataset.achievement
-    if (target && target !== current.to) {
-      dragRef.current = { ...current, to: target }
+    const source = records?.achievements.find(item => item.id === current.from)
+    const hovered = records?.achievements.find(item => item.id === target)
+    const next = hovered && !!source?.pinned === !!hovered.pinned ? hovered.id : current.from
+    if (next !== current.to) {
+      dragRef.current = { ...current, to: next }
       setDrag(dragRef.current)
     }
   }
@@ -737,14 +770,27 @@ export default function RecordsPage({
     return () => window.clearInterval(timer)
   }, [dragging])
 
+  function togglePinned(item: Achievement, keyboard: boolean) {
+    if (keyboard) focusAfterSave.current = '[data-achievement="' + CSS.escape(item.id) + '"] button[aria-pressed]'
+    void save(current => {
+      if (!current.achievements.some(record => record.id === item.id && !!record.pinned === !!item.pinned)) throw new RecordConflict()
+      return {
+        ...current,
+        achievements: current.achievements.map(record => record.id === item.id ? { ...record, pinned: !record.pinned } : record),
+      }
+    }, item.pinned ? 'Награда откреплена.' : 'Награда закреплена.')
+  }
+
   function moveAchievement(from: string, to: string) {
     if (from === to) return
+    const source = records?.achievements.find(item => item.id === from)
+    const target = records?.achievements.find(item => item.id === to)
+    if (!source || !target || !!source.pinned !== !!target.pinned) return
     void save(current => {
       const achievements = [...current.achievements]
       const start = achievements.findIndex(item => item.id === from)
       const end = achievements.findIndex(item => item.id === to)
-      if (start < 0 || end < 0) return current
-      if (!!achievements[start].pinned !== !!achievements[end].pinned) return current
+      if (start < 0 || end < 0 || !!achievements[start].pinned !== !!achievements[end].pinned) throw new RecordConflict()
       const [item] = achievements.splice(start, 1)
       achievements.splice(end, 0, item)
       return { ...current, achievements }
@@ -769,42 +815,35 @@ export default function RecordsPage({
       for (const { key } of diplomaFields) diploma[key] = diploma[key].trim()
       const achievement = {
         id: editing?.id ?? crypto.randomUUID(),
-        scanHidden: editing?.scanHidden,
-        pinned: editing?.pinned,
         title: field('title'),
         organizer: field('organizer'),
         date: field('date'),
         result: field('result'),
         diploma,
       }
-      const attachment = scan && !portfolioSource ? { id: crypto.randomUUID(), name: scan.name, file: scan, achievementId: achievement.id } : null
-      void save(current => {
-        if (portfolioSource && !current.documents.some(file => file.id === portfolioSource.id && !file.achievementId)) {
-          throw new Error('Document has already been linked or removed')
-        }
-        return {
-          ...current,
-          achievements: editing
-            ? current.achievements.map(item => item.id === achievement.id ? achievement : item)
-            : [achievement, ...current.achievements],
-          documents: portfolioSource
-            ? current.documents.map(file => file.id === portfolioSource.id ? { ...file, achievementId: achievement.id } : file)
-            : attachment ? [attachment, ...current.documents.map(file => editing && file.achievementId === editing.id ? { ...file, achievementId: '' } : file)] : current.documents,
-        }
-      }, 'Достижение сохранено.')
+      const upload = scan && !portfolioSource ? { id: crypto.randomUUID(), name: scan.name, file: scan, achievementId: achievement.id } : null
+      const attachment = portfolioSource ? { source: portfolioSource } : upload
+        ? { upload, replace: keepPrevious ? undefined : replacing } : null
+      void save(current => saveAchievement(current, achievement, editing, attachment),
+        portfolioSource ? 'Добавлено в портфолио без копирования файла.' : 'Достижение сохранено.',
+        portfolio ? achievement.id : undefined)
       return
     }
 
-    const file = fields.get('file')
-    if (!(file instanceof File) || !validScan(file)) {
-      setError('Выбери PDF, PNG, JPG или WebP размером до 10 МБ.')
+    const file = scan
+    if (!file || !validScan(file)) {
+      setError('Выбери ' + fileHelp + '.')
       return
     }
     const id = crypto.randomUUID()
-    void save(current => ({
-      ...current,
-      documents: [{ id, name: field('title') || file.name, file, achievementId: field('achievement') }, ...current.documents],
-    }), 'Документ сохранён.')
+    const achievementId = field('achievement')
+    void save(current => {
+      if (achievementId && !current.achievements.some(item => item.id === achievementId)) throw new RecordConflict()
+      return {
+        ...current,
+        documents: [{ id, name: field('title') || file.name, file, achievementId }, ...current.documents],
+      }
+    }, 'Документ сохранён.', id)
   }
 
   function download(document: StoredDocument) {
@@ -816,294 +855,529 @@ export default function RecordsPage({
     window.setTimeout(() => URL.revokeObjectURL(url), 1000)
   }
 
-  const count = portfolio ? records?.achievements.length : records?.documents.length
-  const Icon = portfolio ? Award : FileText
-  const achievements = records?.achievements ?? []
+  function confirmDelete(record: Achievement | StoredDocument) {
+    void save(current => removeRecord(current, record, documents),
+      'file' in record ? 'Документ удалён.' : 'Достижение удалено. Сканы остались в документах.')
+  }
+
+  function linkFile(file: StoredDocument, achievementId: string) {
+    focusAfterSave.current = '[data-document="' + CSS.escape(file.id) + '"] select'
+    void save(current => moveDocument(current, file, achievementId),
+      achievementId ? 'Документ связан с достижением.' : 'Привязка снята.')
+  }
+
+  const { achievements, documents } = records ?? empty
+  const { awards, byAward } = useMemo(() => documentIndex(records ?? empty), [records])
+  const folderAward = folder ? awards.get(folder) : undefined
+  const folderFiles = folder === null ? documents : byAward.get(folder) ?? []
+  const count = portfolio ? achievements.length : folderFiles.length
   const currentYear = new Date().getFullYear()
-  const visibleAchievements = achievements.filter(item => {
-    const year = achievementYear(item)
-    return (!recentOnly || (year !== null && year >= currentYear - 2 && year <= currentYear))
-      && (!gradeFilter || item.diploma?.grade.trim() === gradeFilter)
+  const term = searchTerm(query)
+  const selectedAchievement = portfolio && view.preview ? awards.get(view.preview) : undefined
+  const selectedDocument = !portfolio && view.preview ? documents.find(file => file.id === view.preview) : undefined
+  const grades = useMemo(() => [...new Set([...schoolGrades, ...achievements.map(item => item.diploma?.grade?.trim() || '')])]
+    .filter(Boolean).sort((a, b) => a.localeCompare(b, 'ru', { numeric: true })), [achievements])
+  const visibleAchievements = useMemo(() => achievements.filter(item => {
+    return (!recentOnly || inRecentYears(item, currentYear))
+      && (!gradeFilter || item.diploma?.grade?.trim() === gradeFilter)
       && (!benefitsOnly || hasDiplomaBenefit({ ...blankDiploma, ...item.diploma, title: item.title, result: item.result }))
-  })
+      && matchesAward(item, term)
+  }), [achievements, currentYear, recentOnly, gradeFilter, benefitsOnly, term])
+  const unlinkedFiles = byAward.get('') ?? []
+  const unlinkedCount = unlinkedFiles.length
+  const visibleFiles = useMemo(() => matchingFiles(unlinkedOnly ? byAward.get('') ?? [] : folderFiles, awards, term),
+    [awards, byAward, folderFiles, term, unlinkedOnly])
+  const visibleCount = portfolio ? visibleAchievements.length : visibleFiles.length
+  const filtered = benefitsOnly || recentOnly || gradeFilter || unlinkedOnly || !!term
+  // Keep the receipt mounted underneath the preview: its button is the
+  // keyboard return point, not the unrelated primary upload button.
+  const listView = view.preview && view.parent ? visits.get(view.parent) : view
+  const outsideView = !!recent && recent.view === listView &&
+    !(portfolio ? visibleAchievements : visibleFiles).some(item => item.id === recent.id)
   const pinnedCount = visibleAchievements.filter(item => item.pinned).length
-  return (
-    <section className="records-page">
-      <header className="records-heading">
-        <div>
-          <div className="records-heading-title-row">
-            <h1>{portfolio ? 'Портфолио' : 'Документы'}</h1>
-            {portfolio && isPremium && (
-              <span className="records-plus-member-tag" title="Премиальный доступ к льготам Топ-100 вузов активен">
-                <Sparkles size={13} aria-hidden="true" />
-                <span>Топ-100 вузов разблокирован</span>
-              </span>
-            )}
-          </div>
-          <p>{portfolio ? 'Олимпиады, проекты и другие достижения' : 'Храни документы под рукой, чтобы быстрее заполнять заявки.'}</p>
-        </div>
-        <button className="records-primary" disabled={!records || busy} onClick={() => openForm()}>
-          <Plus size={18} /> {portfolio ? 'Добавить скан' : 'Добавить документ'}
-        </button>
-      </header>
+  const previewFile = scan ?? replacing?.file
+  const atRoot = folder === null
+  const initial = atRoot && !count
+  const emptyDesk = !portfolio && initial && !!records
+  const folderTitle = folderAward?.title || 'Без привязки'
+  const folders = useMemo(() => [...byAward.entries()].sort(([a], [b]) => Number(!!a) - Number(!!b)), [byAward])
+  const formTitle = editing ? 'Редактировать достижение' : portfolioSource ? 'Добавить в портфолио' : portfolio ? 'Новое достижение' : 'Новый документ'
+  const context = portfolio ? 'Портфолио' : atRoot ? 'Документы' : folderTitle
+  const titleCounts = useMemo(() => {
+    const titleCounts = new Map<string, number>()
+    for (const item of achievements) titleCounts.set(item.title, (titleCounts.get(item.title) ?? 0) + 1)
+    return titleCounts
+  }, [achievements])
+  const documentOptions = useMemo(() => {
+    return <>
+      <option value="">Без привязки</option>
+      {achievements.map(item => {
+        const full = [item.title, item.diploma?.profile, item.diploma?.year, item.diploma?.grade && item.diploma.grade + ' класс', item.result].filter(Boolean).join(' · ')
+        return <option value={item.id} key={item.id} title={full}>{titleCounts.get(item.title) === 1 ? item.title : full}</option>
+      })}
+    </>
+  }, [achievements, titleCounts])
+  const search = <label className="records-search">
+    <Search size={17} aria-hidden />
+    <input type="search" value={query} onChange={event => adjust({ query: event.target.value })}
+      aria-label={portfolio ? 'Найти достижение' : 'Найти документ'} placeholder={portfolio ? 'Название или профиль' : atRoot ? 'Файл или достижение' : 'Найти в папке'} />
+  </label>
 
-      <p className="records-local">Записи и файлы хранятся в этом браузере.</p>
-      {error && <p className="records-error" role="alert">{error}</p>}
-      {notice && <p className="records-notice" role="status">{notice}</p>}
+  function fileDrop(event: DragEvent<HTMLElement>) {
+    if (portfolio || !event.dataTransfer.types.includes('Files')) return
+    event.preventDefault()
+    if (busy || !records || pendingDelete || selectedDocument || formOpen) return
+    if (event.type === 'dragover') {
+      event.dataTransfer.dropEffect = 'copy'
+      setReceiving(true)
+      return
+    }
+    setReceiving(false)
+    const files = event.dataTransfer.files
+    opener.current = event.currentTarget.querySelector('.records-primary')
+    openForm()
+    if (files.length !== 1 || !validScan(files[0])) {
+      setError('Выбери один файл: ' + fileHelp + '.')
+      return
+    }
+    setScan(files[0])
+    setDirty(true)
+  }
 
-      {formOpen && <form className="records-form" key={editing?.id ?? 'new'} onSubmit={submit}>
-        <h2 ref={formHeading} tabIndex={-1}>{editing ? 'Редактировать достижение' : portfolioSource ? 'Добавить в портфолио' : portfolio ? 'Новое достижение' : 'Новый документ'}</h2>
-        {diplomaForm ? <>
-          {portfolioSource ? <p className="records-scan"><strong>Файл из документов</strong><br />{portfolioSource.name}</p> :
-          <label className="records-scan">Скан диплома, грамоты или сертификата
-            <input type="file" accept={supportedFormats} disabled={busy || reading} onChange={event => void selectScan(event.target.files?.[0])} />
-            <small>{fileHelp}. Распознавание выполняется в этом браузере.</small>
-          </label>}
-          {scanStatus && <div className="records-scan-status">
-            <p role="status">{scanStatus}</p>
-            {reading && <button type="button" onClick={() => {
-              stopReading()
-              setScanStatus('Распознавание остановлено. Заполни поля вручную.')
-            }}>Заполнить вручную</button>}
-          </div>}
-          {recognizedText && <details className="records-scan-text"><summary>Распознанный текст</summary><pre>{recognizedText}</pre></details>}
-          {diplomaFields.map(({ key, label, placeholder }) => <label key={key}>{label}
-            <input name={key} value={draft[key]} required={key === 'title' || key === 'result'}
-              inputMode={key === 'grade' ? 'numeric' : undefined}
-              maxLength={key === 'title' ? 140 : 100} placeholder={placeholder}
-              onChange={event => setDraft(current => ({ ...current, [key]: event.target.value }))} />
-          </label>)}
-          <label>Организатор<input name="organizer" maxLength={100} defaultValue={editing?.organizer} /></label>
-          <label>Дата выдачи<input type="date" name="date" defaultValue={editing?.date} /></label>
-        </> : <>
-          <label>Файл<input type="file" name="file" accept={supportedFormats} required /><small>{fileHelp}</small></label>
-          <label>Название<input name="title" maxLength={140} placeholder="По умолчанию — имя файла" /></label>
-          <label>Достижение<select name="achievement">
-            <option value="">Без привязки</option>
-            {records?.achievements.map(item => <option value={item.id} key={item.id}>{item.title}</option>)}
-          </select></label>
-        </>}
-        <div className="records-actions">
-          <button className="records-primary" disabled={busy || reading}>Сохранить</button>
-          <button type="button" disabled={busy} onClick={closeForm}>Отмена</button>
-        </div>
-      </form>}
-
-      {records && count === 0 && !formOpen && <div className="records-empty">
-        <span className="records-icon"><Icon size={28} /></span>
-        <h2>{portfolio ? 'Первое достижение' : 'Первый документ'}</h2>
-        <p>{portfolio ? 'Загрузи скан диплома или грамоты. Мы попробуем заполнить карточку по тексту документа.' : 'Загрузи файл, который пригодится при регистрации. Диплом или грамоту можно добавить в портфолио.'}</p>
-        <button className="records-primary" onClick={() => openForm()}><Plus size={17} /> Добавить</button>
-      </div>}
-
-      {portfolio && <dialog ref={deleteDialog} className="records-delete-dialog" onClose={() => setPendingDelete(null)}>
-        <h2>Удалить это достижение?</h2>
-        <p>«{pendingDelete?.title}» исчезнет из портфолио. Сканы останутся в документах.</p>
-        <div className="records-actions">
-          <button type="button" autoFocus onClick={() => deleteDialog.current?.close()}>Отмена</button>
-          <button type="button" className="records-primary" onClick={() => {
-            const id = pendingDelete?.id
-            deleteDialog.current?.close()
-            if (id) void save(current => ({
-              achievements: current.achievements.filter(record => record.id !== id),
-              documents: current.documents.map(file => file.achievementId === id ? { ...file, achievementId: '' } : file),
-            }), 'Достижение удалено.')
-          }}>Удалить достижение</button>
-        </div>
-      </dialog>}
-
-      {portfolio && achievements.length > 0 && <div className="records-filters">
-        <label>Период<select value={recentOnly ? 'recent' : 'all'} onChange={event => setRecentOnly(event.target.value === 'recent')}>
-          <option value="all">Все годы</option>
-          <option value="recent">Последние 3 года</option>
-        </select></label>
-        <label>Класс<select value={gradeFilter} onChange={event => setGradeFilter(event.target.value)}>
-          <option value="">Все классы</option>
-          {['9', '10', '11'].map(grade => <option key={grade} value={grade}>{grade} класс</option>)}
-        </select></label>
-        <label className="records-benefit-filter"><input type="checkbox" checked={benefitsOnly} onChange={event => setBenefitsOnly(event.target.checked)} /> Есть льготы при поступлении · 2026</label>
-        {(recentOnly || gradeFilter || benefitsOnly) && <button type="button" onClick={() => { setRecentOnly(false); setGradeFilter(''); setBenefitsOnly(false) }}>Сбросить</button>}
-      </div>}
-      {portfolio && achievements.length > 0 && visibleAchievements.length === 0 && <p className="records-empty">По этим фильтрам наград нет.</p>}
-      {portfolio && pinnedCount > 0 && <h2 className="records-group-title">Основные награды</h2>}
-      {portfolio ? [true, false].map(pinned => {
-        const group = visibleAchievements.filter(item => !!item.pinned === pinned)
-        if (!group.length) return null
-        return <div key={String(pinned)}>
-          {!pinned && pinnedCount > 0 && <h2 className="records-group-title">Все остальные награды</h2>}
-          <div className="records-grid" data-dense={!pinned && group.length >= 12 || undefined}>
-          {group.map(item => {
-          let files = (records?.documents ?? []).filter(file => file.achievementId === item.id)
-          if (!files.length && records?.documents) {
-            const titleLower = item.title.trim().toLowerCase()
-            const matched = records.documents.filter(file => {
-              if (file.achievementId && file.achievementId !== item.id) return false
-              const nameLower = file.name.trim().toLowerCase().replace(/\.[^.]+$/, '')
-              return nameLower === titleLower || nameLower.includes(titleLower) || titleLower.includes(nameLower)
-            })
-            if (matched.length) files = matched
-          }
+  // The desk remains unchanged while a form is being typed in or OCR reports progress.
+  // Keep the underlying collection out of that render path, including its per-file options.
+  const collection = useMemo(() => portfolio ? [true, false].map(pinned => {
+    const group = visibleAchievements.filter(item => !!item.pinned === pinned)
+    if (!group.length) return null
+    return <section className="records-group" key={String(pinned)}>
+      {pinnedCount > 0 && <h2 className="orbit-kicker records-group-title">{pinned ? 'Закреплённые' : 'Другие достижения'}</h2>}
+      <div className="records-grid" data-dense={!pinned && group.length >= 12 || undefined}>
+        {group.map(item => {
+          const files = byAward.get(item.id) ?? []
+          const shown = Math.max(0, files.findIndex(file => file.id === shownScans[item.id]))
           const diploma = { ...blankDiploma, ...item.diploma, title: item.title, result: item.result }
+          const result = [item.result, diploma.degree && diploma.degree + ' степень'].filter(Boolean).join(' · ')
+          const details = [diploma.profile, diploma.grade && diploma.grade + ' класс',
+            diploma.year || (item.date && dateFormat.format(new Date(item.date)))].filter(Boolean)
+          const Heading = pinnedCount > 0 ? 'h3' : 'h2'
+          const pinLabel = pinned ? 'Открепить награду' : 'Закрепить награду'
           return <article className="records-card" key={item.id} data-achievement={item.id}
-            data-dragging={drag?.from === item.id || undefined} data-drop-target={drag?.to === item.id && drag.from !== item.id || undefined}
+            data-dragging={drag?.from === item.id || undefined}
+            data-drop-target={drag?.to === item.id && drag.from !== item.id || undefined}
             onClick={event => {
-              const target = event.target as HTMLElement
-              if (target.closest('button, a, input, select, textarea, .records-grip, .records-actions')) return
-              setSelectedAchievement(item)
+              if ((event.target as HTMLElement).closest('button, a, input, select, textarea, .records-actions')) return
+              opener.current = event.currentTarget.querySelector('.records-card-open-modal-btn')
+              open({ preview: item.id })
             }}>
-            <button type="button" className="records-grip" disabled={busy}
-              aria-label={`Переместить «${item.title}». Используй стрелки вверх и вниз`}
-              onKeyDown={event => {
-                if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return
-                event.preventDefault()
-                const index = group.indexOf(item)
-                const target = group[index + (event.key === 'ArrowUp' ? -1 : 1)]
-                if (target) moveAchievement(item.id, target.id)
-              }}
-              onPointerDown={event => {
-                if (event.button !== 0) return
-                event.currentTarget.setPointerCapture(event.pointerId)
-                pointer.current = { x: event.clientX, y: event.clientY }
-                dragRef.current = { from: item.id, to: item.id }
-                setDrag(dragRef.current)
-              }}
-              onPointerMove={event => {
-                pointer.current = { x: event.clientX, y: event.clientY }
-                updateDropTarget()
-              }}
-              onPointerUp={() => {
-                const current = dragRef.current
-                dragRef.current = null
-                setDrag(null)
-                if (current) moveAchievement(current.from, current.to)
-              }}
-              onLostPointerCapture={() => { dragRef.current = null; setDrag(null) }}
-            ><GripVertical size={20} /></button>
-            <AchievementScans files={files} title={item.title} onAttachMore={() => openForm(item)} />
+            <div className="records-exhibit">
+              {files.length ? <ScanPreview key={files[shown].id} file={files[shown].file} alt={item.title} /> : <EmptyPreview />}
+              {files.length > 1 && <button type="button" className="records-more-scans"
+                aria-label={'Скан ' + (shown + 1) + ' из ' + files.length + '. Следующий скан'}
+                title="Следующий скан" onClick={() => {
+                  const next = files[(shown + 1) % files.length]
+                  setShownScans(current => ({ ...current, [item.id]: next.id }))
+                }}>
+                <span>{shown + 1} / {files.length}</span>
+              </button>}
+            </div>
             <div className="records-card-body">
-              <div className="records-card-title">
-                <h2 title={item.title}>{item.title}</h2>
-                <span className="records-result">{[item.result, item.diploma?.degree && item.diploma.degree + ' степень'].filter(Boolean).join(' · ') || 'Достижение'}</span>
-              </div>
-              <p className="records-card-org">{[item.organizer, item.date && dateFormat.format(new Date(item.date))].filter(Boolean).join(' · ') || 'Личное портфолио'}</p>
-              {item.diploma && <dl className="records-diploma-meta">
-                {diplomaFields.filter(({ key }) => !['title', 'result', 'degree'].includes(key) && item.diploma?.[key]).map(({ key, label }) =>
-                  <div key={key} data-field={key}><dt>{label}</dt><dd title={item.diploma?.[key]}>{item.diploma?.[key]}</dd></div>)}
-              </dl>}
+              <p className="records-result">{result || 'Достижение'}</p>
+              <Heading className="orbit-subhead" title={item.title}>{item.title}</Heading>
+              <p className="orbit-meta records-card-details">{details.length ? details.join(' · ') : item.organizer || diploma.kind}</p>
               <DiplomaBenefits diploma={diploma} />
             </div>
             <div className="records-card-footer">
-              <button
-                type="button"
-                className={`records-card-open-modal-btn ${isPremium ? 'is-premium-member-btn' : ''}`}
+              <button type="button" className="records-card-open-modal-btn" aria-label={'Подробнее: ' + item.title}
                 onClick={event => {
-                  event.stopPropagation()
-                  setSelectedAchievement(item)
-                }}
-              >
-                <Sparkles size={14} className={isPremium ? 'records-card-plus-sparkle' : ''} aria-hidden="true" />
-                <span>Подробнее</span>
-              </button>
+                  opener.current = event.currentTarget
+                  open({ preview: item.id })
+                }}>Подробнее <ArrowRight size={16} aria-hidden /></button>
               <div className="records-actions">
-                <button
-                  type="button"
-                  disabled={busy}
-                  aria-pressed={!!item.pinned}
-                  title={item.pinned ? 'Открепить награду' : 'Закрепить награду'}
-                  onClick={() => void save(current => ({
-                    ...current, achievements: current.achievements.map(record => record.id === item.id ? { ...record, pinned: !record.pinned } : record),
-                  }), item.pinned ? 'Награда откреплена.' : 'Награда закреплена.')}
-                >
-                  <Pin size={12} />
-                  <span>{item.pinned ? 'Открепить' : 'Закрепить'}</span>
+                {group.length > 1 &&
+                  <button type="button" className="orbit-icon records-grip" title="Перетащить или переместить стрелками" disabled={busy}
+                    aria-label={`Переместить «${item.title}». Используй стрелки вверх и вниз`}
+                    onKeyDown={event => {
+                      if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown' && event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+                      event.preventDefault()
+                      const index = group.indexOf(item)
+                      const target = group[index + (event.key === 'ArrowUp' || event.key === 'ArrowLeft' ? -1 : 1)]
+                      if (!target) return
+                      focusAfterSave.current = '[data-achievement="' + CSS.escape(item.id) + '"] .records-grip'
+                      moveAchievement(item.id, target.id)
+                    }}
+                    onPointerDown={event => {
+                      if (event.button !== 0) return
+                      event.currentTarget.setPointerCapture(event.pointerId)
+                      pointer.current = { x: event.clientX, y: event.clientY }
+                      dragRef.current = { from: item.id, to: item.id }
+                      setDrag(dragRef.current)
+                    }}
+                    onPointerMove={event => {
+                      pointer.current = { x: event.clientX, y: event.clientY }
+                      updateDropTarget()
+                    }}
+                    onPointerUp={() => {
+                      const current = dragRef.current
+                      dragRef.current = null
+                      setDrag(null)
+                      if (current) moveAchievement(current.from, current.to)
+                    }}
+                    onLostPointerCapture={() => { dragRef.current = null; setDrag(null) }}
+                  ><GripVertical size={18} aria-hidden /></button>
+                }
+                <button className="orbit-icon" type="button" disabled={busy} aria-pressed={pinned}
+                  title={pinLabel} aria-label={pinLabel + ': ' + item.title}
+                  onClick={event => togglePinned(item, event.detail === 0)}>
+                  <Pin size={17} fill={pinned ? 'currentColor' : 'none'} aria-hidden />
                 </button>
-                {files.length > 0 && (
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => download(files[0])}
-                    title={`Скачать скан: ${files[0].name}`}
-                  >
-                    <Download size={12} />
-                    <span>Скачать</span>
-                  </button>
-                )}
-                <button
-                  type="button"
-                  disabled={busy}
-                  title="Редактировать достижение"
-                  onClick={() => openForm(item)}
-                >
-                  <Pencil size={12} />
-                  <span>Изменить</span>
-                </button>
-                <button
-                  type="button"
-                  disabled={busy}
-                  aria-label={'Удалить ' + item.title}
-                  title={`Удалить ${item.title}`}
-                  onClick={() => {
+                {files.length > 0 && <button type="button" className="orbit-icon" disabled={busy}
+                  title={'Скачать скан: ' + files[shown].name} aria-label={'Скачать скан: ' + files[shown].name} onClick={() => download(files[shown])}>
+                  <Download size={17} aria-hidden />
+                </button>}
+                <button type="button" className="orbit-icon" disabled={busy}
+                  title="Редактировать достижение" aria-label={'Изменить ' + item.title} onClick={event => {
+                    opener.current = event.currentTarget
+                    openForm(item)
+                  }}><Pencil size={16} aria-hidden /></button>
+                <button type="button" className="orbit-icon" disabled={busy} title={'Удалить ' + item.title}
+                  aria-label={'Удалить ' + item.title} onClick={event => {
+                    opener.current = event.currentTarget
+                    setError('')
                     setPendingDelete(item)
-                    deleteDialog.current?.showModal()
-                  }}
-                >
-                  <Trash2 size={15} />
-                </button>
+                  }}><Trash2 size={17} aria-hidden /></button>
               </div>
             </div>
           </article>
+        })}
+      </div>
+    </section>
+  }) : <div className="records-list">
+    {visibleFiles.length > 0 && <div className="records-file-index orbit-kicker" aria-hidden>
+      <span>Файл</span><span>Достижение</span><span>Действия</span>
+    </div>}
+    {visibleFiles.map(file => (
+      <article className="records-file" key={file.id} data-document={file.id}>
+        <button type="button" className="records-file-open" aria-label={'Открыть ' + file.name} onClick={event => {
+          opener.current = event.currentTarget
+          open({ preview: file.id })
+        }}>
+          <ScanPreview file={file.file} alt="" />
+          <span>
+            <strong>{file.name}</strong>
+            <span className="orbit-meta">{file.file.name.split('.').at(-1)?.toUpperCase()} · {scanSize(file.file)}</span>
+          </span>
+        </button>
+        <select aria-label={'Достижение для ' + file.name} value={awards.has(file.achievementId) ? file.achievementId : ''} disabled={busy}
+          onChange={event => linkFile(file, event.currentTarget.value)}>
+          {documentOptions}
+        </select>
+        <div className="records-actions">
+          {!awards.has(file.achievementId) && <button type="button" className="records-to-portfolio" disabled={busy || reading} onClick={event => {
+            opener.current = event.currentTarget
+            openForm()
+            setPortfolioSource(file)
+            void selectScan(file.file)
+          }}><Plus size={16} aria-hidden /> В портфолио</button>}
+          <button type="button" className="orbit-icon" aria-label={'Скачать ' + file.name} title="Скачать" onClick={() => download(file)}>
+            <Download size={18} aria-hidden />
+          </button>
+          <button type="button" className="orbit-icon" disabled={busy} aria-label={'Удалить ' + file.name} title="Удалить" onClick={event => {
+            opener.current = event.currentTarget
+            setError('')
+            setPendingDelete(file)
+          }}><Trash2 size={17} aria-hidden /></button>
+        </div>
+      </article>
+    ))}
+  </div>, [
+    portfolio, visibleAchievements, visibleFiles, pinnedCount, byAward, documentOptions,
+    drag, shownScans, busy, reading, formOpen, editing, view, awards,
+  ])
+
+  // IndexedDB decides between two different compositions: the first item
+  // invitation and the working collection. Never flash the wrong toolbar.
+  if (!records && !error) return <p className="orbit-loading" role="status">Открываем записи…</p>
+
+  return (
+    <section className={'orbit-page records-page ' + (portfolio ? 'records-collection' : 'records-desk')}
+      data-empty={records && initial || undefined} data-in-folder={!atRoot || undefined}>
+      <header className="records-heading" data-receiving={receiving || undefined}
+        onDragOver={fileDrop} onDrop={fileDrop} onDragLeave={event => {
+          if (!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget)) setReceiving(false)
+        }}>
+        <div className="records-heading-title-row">
+          {!atRoot && <button className="records-reset records-back" type="button" onClick={back}>
+            <ArrowLeft size={17} aria-hidden />К папкам
+          </button>}
+          <h1 className={atRoot ? 'orbit-title' : 'orbit-heading'} tabIndex={-1}>{context}</h1>
+          {records && count > 0 && atRoot && <span className="records-count" aria-label={'Всего: ' + count}>{count}</span>}
+        </div>
+        <div className="records-intro">
+          {records && initial && <p className="orbit-deck">{!portfolio
+            ? 'Собери файлы для заявок. Сканы из портфолио появятся здесь в отдельных папках.'
+            : unlinkedCount
+              ? 'В «Документах» есть ' + fileCount(unlinkedCount) + ' без привязки. Выбери оттуда скан или загрузи новый.'
+              : 'Начни со скана диплома, грамоты или сертификата. Проверь распознанные поля перед сохранением.'}</p>}
+          <p className="orbit-meta records-local">{!atRoot
+            ? [fileCount(count), folderAward?.diploma?.profile, folderAward?.diploma?.year].filter(Boolean).join(' · ')
+            : portfolio ? 'Достижения и сканы хранятся в этом браузере.' : 'Файлы хранятся только в этом браузере.'}</p>
+        </div>
+        <div className="records-heading-actions">
+          {emptyDesk && <div className="orbit-rule orbit-rule--key" aria-hidden />}
+          <button type="button" className="orbit-action records-primary" disabled={!records || busy} onClick={event => {
+            opener.current = event.currentTarget
+            openForm()
+          }}>
+            <Plus size={19} aria-hidden /> {portfolio ? 'Добавить диплом' : atRoot ? 'Добавить документ' : 'Добавить файл'}
+          </button>
+          {emptyDesk && <p className="orbit-meta records-drop-hint">
+            <span>Или перетащи файл сюда. </span>{fileHelp}.
+          </p>}
+          {portfolio && isPremium && <span className="records-plus-member-tag">Поступишь+</span>}
+          {!portfolio && count > 0 && search}
+        </div>
+        <div className="records-sculpture">
+          <LiveObject kind={portfolio ? 'portfolio' : 'documents'} count={count} value={visibleCount}
+            revision={[revision, recentOnly, gradeFilter, benefitsOnly, unlinkedOnly, folder].join(':')}
+            completed={revision > 0 && count > 0} />
+        </div>
+      </header>
+
+      {!emptyDesk && <div className="orbit-rule orbit-rule--key" aria-hidden />}
+      {error && !formOpen && !pendingDelete && <div className="records-error" role="alert">
+        <p>{error}</p>
+        {!records && <button type="button" className="orbit-quiet" onClick={() => {
+          setError('')
+          setRetry(value => value + 1)
+        }}>Попробовать снова</button>}
+      </div>}
+      <div className="records-notice" role="status">
+        {notice && !outsideView && (!recent || recent.view === listView) && <span><Check size={17} aria-hidden />{notice}</span>}
+      </div>
+
+      {records && !portfolio && atRoot && !term && !unlinkedOnly && count > 0 && <section className="records-folders" aria-labelledby="records-folders-title">
+        <div className="records-index-head">
+          <h2 className="orbit-heading" id="records-folders-title">Папки</h2>
+          {folders.length > 3 && <button type="button" className="records-reset" aria-expanded={expanded}
+            aria-controls="records-folder-grid" onClick={() => adjust({ expanded: !expanded })}>
+            {expanded ? 'Свернуть' : 'Все папки · ' + folders.length}<ChevronDown size={16} aria-hidden />
+          </button>}
+        </div>
+        <div className="records-folder-grid" id="records-folder-grid">
+          {(expanded ? folders : folders.slice(0, 3)).map(([id, files]) => {
+            const award = awards.get(id)
+            const title = award?.title || 'Без привязки'
+            const sameTitle = (titleCounts.get(title) ?? 0) > 1
+            const detail = [fileCount(files.length), award?.diploma?.profile, award?.diploma?.year,
+              sameTitle && award?.diploma?.grade && award.diploma.grade + ' класс', sameTitle && award?.result].filter(Boolean).join(' · ')
+            return <button key={id} type="button" className="records-folder" data-folder={id}
+              aria-label={'Открыть папку «' + title + '» · ' + detail} onClick={() => open({ folder: id })}>
+              <span className="records-pocket" aria-hidden>
+                <ScanPreview file={files[0].file} alt="" />
+              </span>
+              <span className="records-folder-label">
+                <strong>{title}</strong>
+                <span className="orbit-meta">{detail}</span>
+              </span>
+              <ChevronRight size={18} aria-hidden />
+            </button>
           })}
+        </div>
+      </section>}
+
+      {(count > 0 || filtered) && <div className="records-filters" role="group" aria-label={portfolio ? 'Фильтры наград' : 'Отбор документов'}>
+        {portfolio ? <>
+          {search}
+          <select aria-label="Период" value={recentOnly ? 'recent' : 'all'} onChange={event => adjust({ recentOnly: event.target.value === 'recent' })}>
+            <option value="all">Все годы</option>
+            <option value="recent">Последние 3 года</option>
+          </select>
+          <select aria-label="Класс" value={gradeFilter} onChange={event => adjust({ gradeFilter: event.target.value })}>
+            <option value="">Все классы</option>
+            {grades.map(grade => <option key={grade} value={grade}>{/^\d+$/.test(grade) ? grade + ' класс' : grade}</option>)}
+          </select>
+          <label className="records-benefit-filter">
+            <input type="checkbox" checked={benefitsOnly} onChange={event => adjust({ benefitsOnly: event.target.checked })} />
+            Льготы при поступлении · 2026
+          </label>
+        </> : <>
+          {atRoot && <h2 className="orbit-heading">{term ? 'Результаты поиска' : 'Все файлы'}</h2>}
+          {atRoot && (unlinkedCount > 0 || unlinkedOnly) && <label className="records-benefit-filter">
+            <input type="checkbox" checked={unlinkedOnly} onChange={event => adjust({ unlinkedOnly: event.target.checked })} />
+            Без привязки · {unlinkedCount}
+          </label>}
+        </>}
+        {filtered && <button type="button" className="records-reset" onClick={resetFilters}><X size={15} aria-hidden />Сбросить</button>}
+      </div>}
+      {outsideView && <div className="records-receipt">
+        <p role="status" className="orbit-meta">
+          {portfolio ? 'Диплом сохранён, но скрыт фильтрами.' :
+            filtered ? 'Файл сохранён, но скрыт фильтрами.' : 'Файл сохранён в другой папке.'}
+        </p>
+        <button type="button" className="records-reset" onClick={event => {
+          opener.current = event.currentTarget
+          open({ preview: recent.id })
+        }}>{portfolio ? 'Открыть диплом' : 'Открыть файл'} <ArrowRight size={16} aria-hidden /></button>
+      </div>}
+      {filtered && <p role="status" className="records-message orbit-meta">
+        {visibleCount ? 'Показано: ' + visibleCount + ' из ' + count : 'Ничего не найдено. Измени запрос или сбрось фильтры.'}
+      </p>}
+      {!atRoot && !count && !filtered && <p className="records-message orbit-meta" role="status">
+        В этой папке пока нет файлов. {folderAward ? 'Новый файл будет связан с достижением.' : 'Здесь появятся файлы без привязки к достижениям.'}
+      </p>}
+
+      {collection}
+
+      {selectedDocument && <RecordsSheet className="records-document-sheet" title={selectedDocument.name} eyebrow="Документы"
+        returnTo={opener.current} onClose={back}>
+        <div className="records-sheet-body">
+          <ScanPreview file={selectedDocument.file} alt={selectedDocument.name} openOriginal label />
+        </div>
+        <div className="records-sheet-foot">
+          <p className="orbit-meta">{selectedDocument.name === selectedDocument.file.name
+            ? selectedDocument.file.name.split('.').at(-1)?.toUpperCase() : selectedDocument.file.name} · {scanSize(selectedDocument.file)}</p>
+          <div className="records-actions">
+            {!awards.has(selectedDocument.achievementId) && <button type="button" className="records-to-portfolio"
+              onClick={() => {
+                openForm()
+                setPortfolioSource(selectedDocument)
+                void selectScan(selectedDocument.file)
+              }}><Plus size={16} aria-hidden />В портфолио</button>}
+            <button type="button" className="orbit-quiet" onClick={() => download(selectedDocument)}>
+              <Download size={17} aria-hidden />Скачать
+            </button>
           </div>
         </div>
-      }) : <div className="records-list">{records?.documents.map(file => (
-          <article className="records-file" key={file.id}>
-            <span className="records-icon"><FileText size={22} /></span>
-            <div>
-              <h2>{file.name}</h2>
-              <p>{sizeFormat.format(file.file.size / 1024)} КБ</p>
-              <label>Достижение<select aria-label={'Достижение для ' + file.name} value={file.achievementId} disabled={busy} onChange={event => {
-                const achievementId = event.currentTarget.value
-                void save(current => ({ ...current, documents: current.documents.map(item => item.id === file.id ? { ...item, achievementId } : item) }), 'Связь сохранена.')
-              }}>
-                <option value="">Без привязки</option>
-                {records.achievements.map(item => <option value={item.id} key={item.id}>{item.title}</option>)}
-              </select></label>
-            </div>
-            <div className="records-actions">
-              {!file.achievementId && <button disabled={busy || reading} onClick={() => {
-                openForm()
-                setPortfolioSource(file)
-                void selectScan(file.file)
-              }}><Plus size={16} /> Добавить в портфолио</button>}
-              <button aria-label={'Скачать ' + file.name} onClick={() => download(file)}><Download size={18} /></button>
-              <button disabled={busy} aria-label={'Удалить ' + file.name} onClick={() => {
-                if (window.confirm('Удалить файл из этого браузера?')) void save(current => ({
-                  ...current, documents: current.documents.filter(item => item.id !== file.id),
-                }), 'Документ удалён.')
-              }}><Trash2 size={18} /></button>
-            </div>
-          </article>
-        ))}</div>}
+      </RecordsSheet>}
 
-      {portfolio && selectedAchievement && (
-        <AchievementModal
-          achievement={selectedAchievement}
-          files={
-            records?.documents.filter(
-              file => file.achievementId === selectedAchievement.id ||
-                file.name.toLowerCase().includes(selectedAchievement.title.toLowerCase())
-            ) ?? []
-          }
-          isPremium={isPremium}
-          onClose={() => setSelectedAchievement(null)}
-          onOpenPlus={onOpenPlus}
-          onEdit={achievement => {
-            setSelectedAchievement(null)
-            openForm(achievement)
-          }}
-          onDownloadScan={download}
-        />
-      )}
+      {portfolio && selectedAchievement && <AchievementModal
+        achievement={selectedAchievement}
+        initialFileId={shownScans[selectedAchievement.id]}
+        files={byAward.get(selectedAchievement.id) ?? []}
+        isPremium={isPremium}
+        returnTo={opener.current}
+        onClose={back}
+        onOpenPlus={onOpenPlus}
+        onEdit={openForm}
+        onDownloadScan={download}
+      />}
+
+      {formOpen && <RecordsSheet title={formTitle} returnTo={opener.current} onClose={requestClose} busy={busy}
+        dismissOutside={false} className={diplomaForm ? 'records-editor' : 'records-add-file'}>
+        <form className="records-form" key={editing?.id ?? 'new'} onSubmit={submit} onChange={() => setDirty(true)} aria-busy={busy}>
+          <div className="records-sheet-body">
+            {diplomaForm ? <div className="records-form-split">
+              <div className="records-form-source">
+                {portfolio && !editing && unlinkedCount > 0 && <label className="records-source-choice">
+                  Из документов
+                  <select value={portfolioSource?.id ?? ''} disabled={busy} onChange={event => {
+                    const source = unlinkedFiles.find(file => file.id === event.target.value) ?? null
+                    setPortfolioSource(source)
+                    void selectScan(source?.file)
+                  }}>
+                    <option value="">Выбрать сохранённый файл</option>
+                    {unlinkedFiles.map(file => <option value={file.id} key={file.id}>{file.name}</option>)}
+                  </select>
+                </label>}
+                {portfolioSource ? <p className="records-filename">{portfolioSource.name}</p> :
+                  <ScanInput busy={busy} required={!editing} source={scan} onChange={file => void selectScan(file)}
+                    label={replacing || scan ? 'Заменить скан' : 'Выбрать скан'} />}
+                {previewFile && <ScanPreview file={previewFile} openOriginal staged={!!scan && !portfolioSource} alt={previewFile.name} />}
+                {replacing && <div className="records-replace">
+                  {scan && <label className="records-benefit-filter">
+                    <input type="checkbox" checked={keepPrevious} onChange={e => setKeepPrevious(e.target.checked)} />
+                    Оставить оба скана
+                  </label>}
+                  <p className="orbit-meta">{keepPrevious
+                    ? 'Оба файла будут связаны с достижением.'
+                    : 'При замене «' + replacing.name + '» останется в «Документах» без привязки.'}</p>
+                </div>}
+                <div className="records-scan-status" data-reading={reading || undefined}>
+                  <p role="status">{scanStatus || 'Распознавание выполняется в этом браузере.'}</p>
+                  {reading && <button className="orbit-quiet" type="button" onClick={() => {
+                    stopReading()
+                    setScanStatus('Распознавание остановлено. Заполни поля вручную.')
+                  }}>Заполнить вручную</button>}
+                </div>
+                {recognizedText && <details className="records-scan-text">
+                  <summary>Распознанный текст</summary><pre>{recognizedText}</pre>
+                </details>}
+              </div>
+              <div className="records-fields">
+                {editFields.map(({ key, label, placeholder }) => <label key={key} data-field={key}>
+                  {label}{(key === 'title' || key === 'result') && ' *'}
+                  <input name={key} value={draft[key]} required={key === 'title' || key === 'result'}
+                    inputMode={key === 'grade' ? 'numeric' : undefined} list={key === 'grade' ? 'records-grades' : undefined}
+                    maxLength={key === 'title' ? 140 : 100} placeholder={key === 'result' ? 'Призёр' : placeholder}
+                    onChange={event => {
+                      touched.current.add(key)
+                      delete suggested.current[key]
+                      const value = event.currentTarget.value
+                      setDraft(current => ({ ...current, [key]: value }))
+                    }} />
+                </label>)}
+                <datalist id="records-grades">{grades.map(grade => <option key={grade} value={grade} />)}</datalist>
+                <label data-field="date">Дата выдачи<input type="date" name="date" defaultValue={editing?.date} /></label>
+                <label data-field="organizer">Организатор<input name="organizer" maxLength={100} defaultValue={editing?.organizer} /></label>
+              </div>
+            </div> : <div className="records-fields">
+              <ScanInput busy={busy} required source={scan} label={scan ? 'Сменить файл' : 'Выбрать файл'} onChange={file => {
+                if (!file || !validScan(file)) {
+                  setError('Выбери ' + fileHelp + '.' + (scan ? ' Предыдущий файл не изменён.' : ''))
+                  return
+                }
+                setScan(file)
+                setError('')
+              }} />
+              {scan && <ScanPreview file={scan} openOriginal staged alt={scan.name} />}
+              <label>Название<input name="title" maxLength={140} placeholder="По умолчанию — имя файла" /></label>
+              <label>Достижение<select name="achievement" defaultValue={folder ?? ''}>{documentOptions}</select></label>
+            </div>}
+          </div>
+          <div className="records-sheet-foot">
+            {error ? <p className="records-error" role="alert">{error}</p> :
+              <p className="orbit-meta">{busy ? 'Сохраняем…' : diplomaForm ? '* Обязательные поля' : 'Файл останется в этом браузере.'}</p>}
+            <div className="records-actions">
+              <button type="button" className="orbit-quiet" disabled={busy} onClick={requestClose}>Отмена</button>
+              <button type="submit" className="records-primary orbit-action" disabled={busy || reading}>Сохранить</button>
+            </div>
+          </div>
+        </form>
+      </RecordsSheet>}
+
+      {confirmDiscard && <RecordsSheet title="Закрыть без сохранения?" className="records-delete-dialog"
+        returnTo={lastField.current} onClose={() => setConfirmDiscard(false)}>
+        <div className="records-sheet-body"><p>Изменения в этой форме будут потеряны. Сохранённые файлы останутся на месте.</p></div>
+        <div className="records-sheet-foot">
+          <div className="records-actions">
+            <button type="button" className="orbit-quiet" onClick={closeForm}>Не сохранять</button>
+            <button type="button" className="orbit-action" onClick={() => setConfirmDiscard(false)}>Продолжить</button>
+          </div>
+        </div>
+      </RecordsSheet>}
+
+      {pendingDelete && <RecordsSheet
+        title={'file' in pendingDelete ? 'Удалить документ?' : 'Удалить достижение?'}
+        className="records-delete-dialog" busy={busy} returnTo={opener.current}
+        onClose={() => { setError(''); setPendingDelete(null) }}>
+        <div className="records-sheet-body">
+          <p>{'file' in pendingDelete
+            ? '«' + pendingDelete.name + '» исчезнет из этого браузера.' + (pendingDelete.achievementId ? ' Достижение останется в портфолио.' : '')
+            : '«' + pendingDelete.title + '» исчезнет из портфолио. Сканы останутся в «Документах».'}</p>
+          {error && <p className="records-error" role="alert">{error}</p>}
+        </div>
+        <div className="records-sheet-foot">
+          <div className="records-actions">
+            <button type="button" className="orbit-quiet" disabled={busy} onClick={() => {
+              setError('')
+              setPendingDelete(null)
+            }}>Отмена</button>
+            <button type="button" className="orbit-action records-primary" disabled={busy} onClick={() => confirmDelete(pendingDelete)}>
+              Удалить {'file' in pendingDelete ? 'документ' : 'достижение'}
+            </button>
+          </div>
+        </div>
+      </RecordsSheet>}
     </section>
   )
 }

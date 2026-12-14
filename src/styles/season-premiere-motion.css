@@ -1,0 +1,56 @@
+/* The hinge exists only on the unfolded spread. No extra screen or scroll
+   animation separates a pupil from the working list in compact mode. */
+.season-premiere > .season-premiere-stage { position: relative; }
+.season-premiere[data-story][data-pinned] {
+  min-height: calc(var(--pp-height) + var(--pp-distance));
+}
+.season-premiere[data-story][data-pinned] > .season-premiere-stage {
+  position: sticky;
+  top: var(--pp-inset, var(--orb-head, 0px));
+}
+.season-premiere[data-story]:not([data-reduced]) .season-premiere-frame:has([aria-current])::before {
+  /* Same short vermilion lead-in as the rule above the timetable. */
+  transform: scaleX(max(.075, var(--pp-part, 0)));
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Draw the text into its final baseline. The button boxes never move. */
+  .season-premiere:not([data-paused]) .season-premiere-copy h1 span,
+  .season-premiere:not([data-paused]) .season-premiere-frame strong {
+    transition: opacity .21s var(--orb-ease), translate .25s var(--orb-ease);
+  }
+  .season-premiere:not([data-paused]) .season-premiere-frame small {
+    transition: color .14s;
+  }
+  @starting-style {
+    .season-premiere:not([data-paused]) .season-premiere-copy h1 span,
+    .season-premiere:not([data-paused]) .season-premiere-frame strong {
+      opacity: .73;
+      translate: 0 .11em;
+    }
+  }
+  @media (pointer: fine) and (hover: hover) {
+    .season-premiere:not([data-paused]) :is(.season-premiere-controls, .season-premiere-actions, .season-premiere-edition) svg {
+      transition: translate .18s var(--orb-ease);
+    }
+    .season-premiere:not([data-paused]) button:hover .lucide-arrow-down { translate: 0 2px; }
+    .season-premiere:not([data-paused]) button:hover .lucide-arrow-left { translate: -2px 0; }
+    .season-premiere:not([data-paused]) button:hover .lucide-arrow-right { translate: 2px 0; }
+  }
+}
+
+/* The expanded illustration emerges through a hole in the paper. The mask
+   and all the controls stay still; no moving element can cover an action. */
+.season-premiere-stage[data-hinge] {
+  isolation: isolate;
+  overflow-y: clip;
+  overflow-clip-margin: 5px;
+}
+.season-premiere-stage[data-hinge] .season-premiere-art { z-index: -2; }
+.season-premiere-stage[data-hinge]::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 var(--pp-bleed, 0px);
+  background: var(--orb-paper, #f7f6f1);
+  clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, var(--pp-window));
+}

@@ -1,0 +1,189 @@
+/*
+ * Animate the working parts of the page, not the reading column. In particular
+ * #product-content must never become a transformed ancestor of the pinned
+ * season, a fixed dialog or a field that the phone keyboard is revealing.
+ */
+.orbit-root .raex-page .raex-favorite[aria-pressed="true"]::after { content: none; }
+.orbit-root .raex-page .raex-favorite[aria-pressed="true"] svg,
+.orbit-root.orbit-plan, .orbit-plan-shade { animation: none; }
+
+/* Switching dark ink onto light paper must not run through grey-on-grey. */
+.orbit-root :is(.p-subjects, .my-choices, .ex-picker-grid) button[aria-pressed],
+.orbit-root button.season-cal-cell { transition-property: border-color, border-radius; }
+
+@keyframes orbit-read {
+  from { scale: 0 1; }
+  to { scale: 1 1; }
+}
+@keyframes orbit-wait {
+  0%, 100% { scale: 1 .55; translate: 0 -.16em; }
+  50% { scale: none; translate: 0 .08em; }
+}
+@keyframes orbit-sheet-in {
+  from { translate: 0 var(--orb-rise, 7px); }
+  to { translate: none; }
+}
+@keyframes orbit-shade-in {
+  from { opacity: 0; }
+}
+@keyframes orbit-set-mark {
+  from { scale: 1 .12; }
+  65% { scale: 1 1.06; }
+  to { scale: none; }
+}
+@keyframes orbit-check {
+  from { stroke-dashoffset: 25; }
+  to { stroke-dashoffset: 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Show waiting only on slow opens. No timer gates the actual screen. */
+  .orbit-root:not([data-motion-paused]) .orbit-loading::before {
+    animation: orbit-wait 1.32s ease-in-out 360ms 3;
+  }
+
+  /* The desktop marker flies between buttons (useSectionMotion). Its old
+     instance must never shrink in place while the new one is travelling. */
+  @media (min-width: 1081px) {
+    .orbit-root .p-sidebar .orbit-nav-item::before { transition-property: background-color; }
+  }
+
+  /* Same placement for the first still and its live replacement. No second
+     entrance when WebGL becomes ready, filters change, or a pause is lifted. */
+  .orbit-root:not([data-motion-paused]) .orbit-live :is(.orbit-object-host, .orbit-object-still) {
+    transition: translate 245ms var(--orb-ease);
+  }
+  @starting-style {
+    .orbit-root:not([data-motion-paused]) .orbit-live :is(.orbit-object-host, .orbit-object-still) {
+      translate: 0 6px;
+    }
+  }
+
+  /* In the working lists only the printed underline and the selected index
+     change. Dates, choices and hit areas never move out from under a pointer. */
+  .orbit-root:not([data-motion-paused]) .orb-desk-tabs button[aria-pressed="true"]::after,
+  .orbit-root:not([data-motion-paused]) .my-filters button[aria-pressed="true"]::before,
+  .orbit-root:not([data-motion-paused]) .orbit-rule--key::before {
+    transform-origin: left center;
+    transition: scale 210ms var(--orb-ease);
+  }
+  @starting-style {
+    .orbit-root:not([data-motion-paused]) .orb-desk-tabs button[aria-pressed="true"]::after,
+    .orbit-root:not([data-motion-paused]) .my-filters button[aria-pressed="true"]::before,
+    .orbit-root:not([data-motion-paused]) .orbit-rule--key::before { scale: .35 1; }
+  }
+
+  .orbit-root:not([data-motion-paused]) .p-step-dots span { transition: background-color 140ms; }
+  .orbit-root:not([data-motion-paused]) :is(.orb-mail-trigger, .a-gmail button[aria-expanded]) svg:last-child {
+    transition: transform 165ms var(--orb-ease);
+  }
+  .orbit-root:not([data-motion-paused]) .ex-page .ex-favorite svg {
+    transition: scale 240ms cubic-bezier(.16, 1.7, .45, 1), color 140ms;
+  }
+  .orbit-root:not([data-motion-paused]) .ex-page .ex-favorite[aria-pressed="true"] svg { scale: 1.1; }
+  .orbit-root:not([data-motion-paused]) .ex-page .ex-favorite:active svg {
+    transform: none;
+    scale: .86;
+    transition-duration: 70ms;
+  }
+
+  /* A confirmed mark is kept visible by the product state itself. Only
+     its stroke is drawn, once; scrolling and keyboard focus do not replay it. */
+  .orbit-root:not([data-motion-paused]) .orb-ledger-entry[data-saved]::before {
+    transform-origin: top;
+    animation: orbit-set-mark 300ms var(--orb-ease);
+  }
+  .orbit-root:not([data-motion-paused]) :is(.my-save, .o-track-button.tracked, .ex-open-filter) .lucide-check path {
+    stroke-dasharray: 25;
+    animation: orbit-check 220ms var(--orb-ease);
+  }
+
+  /* The native dialog, Radix portals and phone sheet share a short travel.
+     No animation on dismissal: return focus and scrolling synchronously. */
+  .orbit-root:not([data-motion-paused]) dialog[open],
+  .orbit-root.orbit-plan[data-state="open"],
+  .orbit-root.records-sheet[data-state="open"] {
+    animation: orbit-sheet-in 175ms var(--orb-ease, cubic-bezier(.2,.72,.24,1));
+  }
+  .orbit-root:not([data-motion-paused]) dialog[open]::backdrop,
+  .orbit-plan-shade[data-state="open"],
+  .records-shade[data-state="open"] { animation: orbit-shade-in 145ms ease-out; }
+  .orbit-root:not([data-motion-paused]) .records-notice > span {
+    --orb-rise: 4px;
+    animation: orbit-sheet-in 180ms var(--orb-ease);
+  }
+  @media (max-width: 1080px) {
+    /* Carry the active mark into the existing sticky header rule. The
+       premiere has its own playhead. No JS or scroll listeners here. */
+    @supports (animation-timeline: scroll(root block)) {
+      .orbit-root[data-past-title]:not([data-motion-paused], [data-section="Весь сезон"],
+          [data-section="Знакомство"], [data-section="Мой профиль"]) .p-topbar::after {
+        content: "";
+        position: absolute;
+        inset: auto 0 -1px;
+        height: 1px;
+        background: var(--orb-action);
+        pointer-events: none;
+        transform-origin: left center;
+        animation: orbit-read linear both;
+        animation-timeline: scroll(root block);
+      }
+    }
+    .orbit-root:not([data-motion-paused]) .p-sidebar.is-open {
+      --orb-rise: 16px;
+      transition: none;
+      animation: orbit-sheet-in 190ms var(--orb-ease);
+    }
+    .orbit-root:not([data-motion-paused]) .p-topbar .orbit-location {
+      transition: translate 150ms var(--orb-ease);
+    }
+    @starting-style {
+      .orbit-root:not([data-motion-paused]) .p-topbar .orbit-location { translate: 0 3px; }
+    }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    /* Direction belongs to the affordance, not to the whole card. */
+    .orbit-root:not([data-motion-paused]) :is(.my-link, .my-entry, .my-topic, .orbit-action, .ex-back,
+        .orb-ledger-identity, .orb-desk-link, .raex-rank-open, .p-welcome-actions, .orbit-notices)
+      :is(.lucide-arrow-right, .lucide-arrow-left, .lucide-arrow-up-right, .ex-rank-arrow) {
+      transition: translate 170ms var(--orb-ease);
+    }
+    .orbit-root:not([data-motion-paused]) :is(.my-link, .my-topic, .orbit-action,
+        .orb-ledger-identity button, .orb-desk-link, .p-action, .orbit-notices button):hover .lucide-arrow-right,
+    .orbit-root:not([data-motion-paused]) .raex-rank-open:hover .ex-rank-arrow { translate: 3px 0; }
+    .orbit-root:not([data-motion-paused]) :is(.ex-back, .p-welcome-actions .p-back):hover .lucide-arrow-left { translate: -3px 0; }
+    .orbit-root:not([data-motion-paused]) :is(.my-entry-open, .my-source, .orb-ledger-identity a, .orb-desk-link):hover .lucide-arrow-up-right {
+      translate: 2px -2px;
+    }
+  }
+}
+
+/* Portals are siblings, not descendants, of the paused app. Keep the
+   already-visible document in place when opening/closing a sheet. */
+.orbit-root[data-motion-paused] :is(.p-sidebar, .orbit-notices, .p-nav-scrim, .my-remove-question),
+body:has(.product-app[data-motion-paused]) :is(.orbit-root.records-sheet, .orbit-root.orbit-plan,
+    .records-shade, .orbit-plan-shade)[data-state="open"] {
+  animation: none;
+  transition: none;
+}
+.orbit-root[data-motion-paused] .p-sidebar .orbit-nav-item::before { transition: none; }
+body:has(.product-app[data-motion-paused]) .orbit-root .orbit-rule--key::before { transition: none; }
+body:has(.product-app[data-motion-paused]) .orbit-root :is(.orbit-action, .orbit-quiet, .orbit-icon):active { translate: none; }
+.orbit-root[data-motion-paused] .ex-page .ex-favorite:active svg,
+.orbit-root[data-motion-paused] .ex-page :is(.ex-jumps,.ex-categories,.ex-school-events) button:hover svg {
+  transform: none;
+  transition: none;
+}
+
+/* Pause applies to native anchor travel, too. A click leaves a small
+   impression in the printed control, without moving the hit area. */
+html:has(.product-app[data-motion-paused]) { scroll-behavior: auto; }
+@media (prefers-reduced-motion: no-preference) {
+  .orbit-root:not([data-motion-paused]) :is(.orbit-object-toggle, .season-pause) svg {
+    transition: scale 145ms var(--orb-ease);
+  }
+  .orbit-root:not([data-motion-paused]) :is(.orbit-object-toggle, .season-pause):active svg {
+    scale: .86;
+    transition-duration: 55ms;
+  }
+}

@@ -1,588 +1,191 @@
-import { useEffect, useMemo, useState } from 'react'
-import * as Dialog from '@radix-ui/react-dialog'
-import {
-  ArrowUpRight,
-  Award,
-  Building2,
-  Calendar,
-  CheckCircle2,
-  ChevronRight,
-  Download,
-  FileText,
-  GraduationCap,
-  Info,
-  Lock,
-  PlusCircle,
-  Scale,
-  Search,
-  SlidersHorizontal,
-  Sparkles,
-  X,
-} from 'lucide-react'
+import { useMemo, useRef, useState } from 'react'
+import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown, Download, FileText, Pencil, Search } from 'lucide-react'
 import type { DiplomaFields } from './diploma-fields'
-import {
-  getDiplomaBenefitsBreakdown,
-  type BenefitType,
-  type UniversityBenefit,
-} from './diploma-benefits'
-import '@/styles/achievement-modal.css'
+import { getDiplomaBenefitsBreakdown, type BenefitType, type UniversityBenefit } from './diploma-benefits'
+import { RecordsSheet } from './orbit/records-sheet'
 import { ScanPreview } from './records'
 
-export type Achievement = {
-  id: string
-  title: string
-  organizer: string
-  date: string
-  result: string
-  diploma?: DiplomaFields
-  scanHidden?: boolean
-  pinned?: boolean
-}
-
-export type StoredDocument = {
-  id: string
-  name: string
-  file: File
-  achievementId: string
-}
+import type { Achievement, StoredDocument } from './orbit/records-model'
+export type { Achievement, StoredDocument } from './orbit/records-model'
 
 interface AchievementModalProps {
-  achievement: Achievement | null
+  achievement: Achievement
   files: StoredDocument[]
+  initialFileId?: string
+  returnTo: HTMLElement | null
   isPremium?: boolean
   onClose: () => void
   onOpenPlus?: () => void
-  onEdit?: (achievement: Achievement) => void
-  onDownloadScan?: (file: StoredDocument) => void
+  onEdit: (achievement: Achievement, fileId?: string) => void
+  onDownloadScan: (file: StoredDocument) => void
 }
 
 const dateFormat = new Intl.DateTimeFormat('ru', { dateStyle: 'long', timeZone: 'UTC' })
-
-const BLANK_DIPLOMA: DiplomaFields = {
-  kind: '',
-  title: '',
-  profile: '',
-  year: '',
-  grade: '',
-  degree: '',
-  result: '',
+const types: Record<BenefitType, string> = {
+  bvi: 'Без вступительных испытаний',
+  max_score: '100 баллов',
+  id_points: 'Индивидуальные достижения',
+  tiebreaker: 'При равных баллах',
+  unconfirmed: 'Без подтверждения',
 }
 
-function pluralVuz(count: number): string {
-  const mod100 = count % 100
-  const mod10 = count % 10
-  if (mod100 >= 11 && mod100 <= 14) return `${count} вузах`
-  if (mod10 === 1) return `${count} вузе`
-  return `${count} вузах`
+function UniversityRow({ item, expanded }: { item: UniversityBenefit; expanded: boolean }) {
+  return <details className="achievement-uni" open={expanded}>
+    <summary>
+      <span>
+        <strong className="orbit-subhead">{item.shortName}</strong>
+        <span className="orbit-meta">{item.city}{item.isTop100 && ' · Топ-100 RAEX'}</span>
+      </span>
+      <span className="achievement-uni-benefit">{item.benefitBadge}</span>
+      <ChevronDown size={18} aria-hidden />
+    </summary>
+    <div>
+      {item.university !== item.shortName && <p className="orbit-meta">{item.university}</p>}
+      <p><strong>Направления. </strong>{item.programs}</p>
+      <p><strong>Условие. </strong>{item.condition}</p>
+      {!!item.details?.length && <ul>{item.details.map((detail, index) => <li key={index}>{detail}</li>)}</ul>}
+      <a className="orbit-link" href={item.sourceUrl} target="_blank" rel="noreferrer">
+        {item.sourceName} <ArrowUpRight size={16} aria-hidden />
+      </a>
+    </div>
+  </details>
 }
 
 export function AchievementModal({
-  achievement,
-  files,
-  isPremium = false,
-  onClose,
-  onOpenPlus,
-  onEdit,
-  onDownloadScan,
+  achievement, files, initialFileId, returnTo, isPremium = false, onClose, onOpenPlus, onEdit, onDownloadScan,
 }: AchievementModalProps) {
   const [revealed, setRevealed] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [filterType, setFilterType] = useState<BenefitType | 'all'>('all')
-  const [activeFileIndex, setActiveFileIndex] = useState(0)
-
-  useEffect(() => {
-    setRevealed(false)
-    setSearchQuery('')
-    setFilterType('all')
-    setActiveFileIndex(0)
-  }, [achievement?.id])
-
-  const diploma = useMemo<DiplomaFields>(() => {
-    if (!achievement) return BLANK_DIPLOMA
-    return {
-      kind: achievement.diploma?.kind || '',
-      title: achievement.diploma?.title || achievement.title || '',
-      profile: achievement.diploma?.profile || '',
-      year: achievement.diploma?.year || '',
-      grade: achievement.diploma?.grade || '',
-      degree: achievement.diploma?.degree || '',
-      result: achievement.diploma?.result || achievement.result || '',
-    }
-  }, [achievement])
-
-  const breakdown = useMemo(() => {
-    if (!achievement) return null
-    return getDiplomaBenefitsBreakdown(diploma)
-  }, [achievement, diploma])
-
-  const filteredUniversities = useMemo(() => {
-    if (!breakdown) return []
-    const q = searchQuery.toLowerCase().trim()
-    return breakdown.universities.filter(item => {
-      if (filterType !== 'all' && item.benefitType !== filterType) return false
-      if (!q) return true
-      return (
-        item.university.toLowerCase().includes(q) ||
-        item.shortName.toLowerCase().includes(q) ||
-        item.city.toLowerCase().includes(q) ||
-        item.programs.toLowerCase().includes(q)
-      )
-    })
-  }, [breakdown, filterType, searchQuery])
-
-  if (!achievement || !breakdown) return null
-
+  const [activeFileIndex, setActiveFileIndex] = useState(() => Math.max(0, files.findIndex(file => file.id === initialFileId)))
+  const body = useRef<HTMLDivElement>(null)
+  const diploma = useMemo<DiplomaFields>(() => ({
+    kind: achievement.diploma?.kind || '',
+    title: achievement.diploma?.title || achievement.title || '',
+    profile: achievement.diploma?.profile || '',
+    year: achievement.diploma?.year || '',
+    grade: achievement.diploma?.grade || '',
+    degree: achievement.diploma?.degree || '',
+    result: achievement.diploma?.result || achievement.result || '',
+  }), [achievement])
+  const breakdown = useMemo(() => getDiplomaBenefitsBreakdown(diploma), [diploma])
   const activeFile = files[activeFileIndex] ?? files[0]
-  const filterKindsCount = [
-    breakdown.bviCount > 0,
-    breakdown.maxScoreCount > 0,
-    breakdown.idPointsCount > 0,
-    breakdown.tiebreakerCount > 0,
-  ].filter(Boolean).length
+  const criteria = (Object.keys(types) as BenefitType[]).filter(type => breakdown.universities.some(item => item.benefitType === type))
+  const term = searchQuery.toLocaleLowerCase('ru').trim()
+  const matches = isPremium ? breakdown.universities.filter(item =>
+    (filterType === 'all' || filterType === item.benefitType) &&
+    (!term || [item.university, item.shortName, item.city, item.programs].join(' ').toLocaleLowerCase('ru').includes(term))) : []
+  const result = [achievement.result, diploma.degree && diploma.degree + ' степень'].filter(Boolean).join(' · ')
+  const rows = [
+    ['Документ', diploma.kind],
+    ['Профиль', diploma.profile],
+    ['Класс', diploma.grade],
+    ['Год', diploma.year],
+    ['Организатор', achievement.organizer],
+    ['Выдан', achievement.date && dateFormat.format(new Date(achievement.date))],
+  ].filter(([, value]) => value)
 
-  return (
-    <Dialog.Root open={!!achievement} onOpenChange={open => { if (!open) onClose() }}>
-      <Dialog.Portal>
-        <Dialog.Overlay className="achievement-modal-overlay" />
-        <Dialog.Content className="achievement-modal-content" aria-describedby="achievement-modal-desc">
-          <header className="achievement-modal-header">
-            <div className="achievement-modal-badge-group">
-              <span className="achievement-exclusive-pill">
-                <Sparkles size={13} aria-hidden="true" />
-                Портфолио
-              </span>
-              {breakdown.levelLabel && (
-                <span className="achievement-level-pill">{breakdown.levelLabel}</span>
-              )}
-              {breakdown.hasTop100Match && (
-                <span className="achievement-top100-badge">
-                  <CheckCircle2 size={12} aria-hidden="true" />
-                  <span>Топ-100</span>
-                </span>
-              )}
+  const spreadScroll = useRef(0)
+  function switchPage(toRules: boolean) {
+    setRevealed(toRules)
+    if (body.current) {
+      if (toRules) spreadScroll.current = body.current.scrollTop
+      body.current.focus({ preventScroll: true })
+      requestAnimationFrame(() => { if (body.current) body.current.scrollTop = toRules ? 0 : spreadScroll.current })
+    }
+  }
+
+  return <RecordsSheet title={achievement.title} eyebrow={revealed ? 'Льготы · приём 2026' : 'Портфолио'}
+    className={revealed && !isPremium ? 'achievement-modal-content achievement-modal-locked' : 'achievement-modal-content'} onClose={onClose} returnTo={returnTo}>
+    <div className="records-sheet-body achievement-modal-scroll" ref={body} tabIndex={-1}>
+      {!revealed ? <div className="achievement-spread">
+        <div className="achievement-facsimile">
+          {activeFile ? <>
+            <ScanPreview key={activeFile.id} file={activeFile.file} alt={activeFile.name} openOriginal label />
+            <div className="achievement-tools">
+              {files.length > 1 ? <select aria-label="Скан достижения" value={activeFileIndex}
+                onChange={event => setActiveFileIndex(Number(event.currentTarget.value))}>
+                {files.map((file, index) => <option key={file.id} value={index}>{index + 1}. {file.name}</option>)}
+              </select> : <span className="orbit-meta">{activeFile.name}</span>}
+              <button type="button" className="orbit-icon" onClick={() => onDownloadScan(activeFile)}
+                title={'Скачать ' + activeFile.name} aria-label={'Скачать ' + activeFile.name}><Download size={18} aria-hidden /></button>
             </div>
-            <div className="achievement-modal-header-actions">
-              {onEdit && (
-                <button
-                  type="button"
-                  className="achievement-edit-action-btn"
-                  onClick={() => onEdit(achievement)}
-                >
-                  Изменить
-                </button>
-              )}
-              <Dialog.Close className="achievement-modal-close" aria-label="Закрыть окно достижения">
-                <X size={20} />
-              </Dialog.Close>
-            </div>
-          </header>
-
-          <div className="achievement-modal-scroll">
-            <section className="achievement-hero-section">
-              <div className="achievement-hero-text">
-                <Dialog.Title className="achievement-hero-title">
-                  {achievement.title}
-                </Dialog.Title>
-                <p id="achievement-modal-desc" className="achievement-hero-subtitle">
-                  {achievement.organizer && (
-                    <span className="achievement-meta-organizer">
-                      <Building2 size={15} /> {achievement.organizer}
-                    </span>
-                  )}
-                  {achievement.date && (
-                    <span className="achievement-meta-date">
-                      <Calendar size={15} /> {dateFormat.format(new Date(achievement.date))}
-                    </span>
-                  )}
-                </p>
-
-                <div className="achievement-tags-row">
-                  <span className={`achievement-result-tag ${breakdown.isRanked ? 'achievement-tag-gold' : 'achievement-tag-neutral'}`}>
-                    <Award size={14} />
-                    {[achievement.result, diploma.degree && diploma.degree + ' степень'].filter(Boolean).join(' · ') || 'Достижение'}
-                  </span>
-                  {diploma.kind && (
-                    <span className="achievement-pill-tag">{diploma.kind}</span>
-                  )}
-                  {diploma.profile && (
-                    <span className="achievement-pill-tag">Профиль: {diploma.profile}</span>
-                  )}
-                  {diploma.grade && (
-                    <span className="achievement-pill-tag">{diploma.grade} класс</span>
-                  )}
-                  {diploma.year && (
-                    <span className="achievement-pill-tag">{diploma.year}</span>
-                  )}
-                </div>
-              </div>
-
-              {files.length > 0 && (
-                <div className="achievement-files-card">
-                  <div className="achievement-files-card-header">
-                    <div className="achievement-files-title">
-                      <FileText size={16} />
-                      <span>Скан ({files.length})</span>
-                    </div>
-                    {onDownloadScan && activeFile && (
-                      <button
-                        type="button"
-                        className="achievement-download-btn"
-                        onClick={() => onDownloadScan(activeFile)}
-                        title={`Скачать ${activeFile.name}`}
-                      >
-                        <Download size={14} /> Скачать
-                      </button>
-                    )}
-                  </div>
-
-                  {files.length > 1 && (
-                    <div className="achievement-files-tabs">
-                      {files.map((file, idx) => (
-                        <button
-                          key={file.id}
-                          type="button"
-                          className={`achievement-file-tab ${idx === activeFileIndex ? 'is-active' : ''}`}
-                          onClick={() => setActiveFileIndex(idx)}
-                        >
-                          Скан {idx + 1}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-
-                  {activeFile && (
-                    <div className="achievement-modal-scan-preview">
-                      <ScanPreview
-                        file={activeFile}
-                        title={achievement.title}
-                        index={activeFileIndex}
-                        total={files.length}
-                      />
-                    </div>
-                  )}
-
-                  <div className="achievement-file-name-row">
-                    <span className="achievement-file-filename" title={activeFile?.name}>
-                      {activeFile?.name}
-                    </span>
-                  </div>
-                </div>
-              )}
-            </section>
-
-            {!revealed ? (
-              <section className="achievement-reveal-cta-card">
-                <div className="achievement-reveal-cta-visual">
-                  <div className="achievement-reveal-glow-orb" />
-                  <Sparkles size={28} className="achievement-reveal-center-icon" />
-                </div>
-                <div className="achievement-reveal-cta-content">
-                  <h3 className="achievement-reveal-cta-title">
-                    Куда это даёт преимущества при поступлении
-                  </h3>
-                  <p className="achievement-reveal-cta-desc">
-                    Проверим по официальным правилам приёма 2026 года: где дают БВИ, 100 баллов ЕГЭ или дополнительные баллы в индивидуальные достижения, со ссылками на документы вузов.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  className="achievement-reveal-primary-btn"
-                  onClick={() => setRevealed(true)}
-                >
-                  <span>Посмотреть преимущества</span>
-                  <ChevronRight size={18} />
-                </button>
-              </section>
-            ) : (
-              <section className="achievement-benefits-unveiled">
-                {!isPremium ? (
-                  <div className="achievement-plus-locked-box">
-                    <div className="achievement-locked-header">
-                      <div className="achievement-locked-badge">
-                        <Lock size={15} />
-                        <span>Поступишь+</span>
-                      </div>
-                      <h3 className="achievement-locked-title">
-                        Разбор по проверенным вузам 2026 года
-                      </h3>
-                      <p className="achievement-locked-desc">
-                        В бесплатном режиме доступно хранение сканов и заметок. Подписка <strong>Поступишь+</strong> открывает точный список вузов, где это достижение подтверждено правилами приёма 2026 года, баллы к ЕГЭ, условия по классу и прямые ссылки на документы.
-                      </p>
-                    </div>
-
-                    {breakdown.totalCount > 0 ? (
-                      <div className="achievement-locked-teaser-stats">
-                        <div className="achievement-teaser-stat-item">
-                          <strong>{breakdown.totalCount}</strong>
-                          <span>проверенных вузов</span>
-                        </div>
-                        {breakdown.bviCount > 0 && (
-                          <div className="achievement-teaser-stat-item">
-                            <strong>{breakdown.bviCount}</strong>
-                            <span>с БВИ</span>
-                          </div>
-                        )}
-                        {breakdown.maxScoreCount > 0 && (
-                          <div className="achievement-teaser-stat-item">
-                            <strong>{breakdown.maxScoreCount}</strong>
-                            <span>со 100 б.</span>
-                          </div>
-                        )}
-                        {breakdown.idPointsCount > 0 && (
-                          <div className="achievement-teaser-stat-item">
-                            <strong>{breakdown.idPointsCount}</strong>
-                            <span>с баллами ИД</span>
-                          </div>
-                        )}
-                      </div>
-                    ) : (
-                      <div className="achievement-verification-note">
-                        <Info size={16} aria-hidden="true" />
-                        <span>{breakdown.statusMessage}</span>
-                      </div>
-                    )}
-
-                    <div className="achievement-locked-actions">
-                      <button
-                        type="button"
-                        className="achievement-open-plus-btn"
-                        onClick={onOpenPlus}
-                      >
-                        <Sparkles size={16} />
-                        <span>Открыть Поступишь+</span>
-                      </button>
-                      <p className="achievement-locked-test-hint">
-                        Для тестирования переключите режим «Поступишь+» в настройках профиля.
-                      </p>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="achievement-unlocked-container">
-                    <div className="achievement-unlocked-hero-bar">
-                      <div>
-                        <span className="achievement-unlocked-badge">
-                          <Sparkles size={14} /> Поступишь+ · Проверено по правилам 2026
-                        </span>
-                        <h3 className="achievement-unlocked-heading">
-                          {breakdown.totalCount > 0
-                            ? `Преимущества подтверждены в ${pluralVuz(breakdown.totalCount)}`
-                            : 'Прямые льготы в проверенных правилах не найдены'}
-                        </h3>
-                        <p className="achievement-unlocked-subtext">
-                          {breakdown.statusMessage}
-                        </p>
-                      </div>
-                    </div>
-
-                    {breakdown.totalCount > 0 && (
-                      <div className="achievement-stats-bar">
-                        {breakdown.hasTop100Match && (
-                          <div className="achievement-stat-pill achievement-stat-pill-top100">
-                            <CheckCircle2 size={16} />
-                            <strong>Топ-100</strong>
-                            <span>рейтинга RAEX</span>
-                          </div>
-                        )}
-                        {breakdown.bviCount > 0 && (
-                          <div className="achievement-stat-pill achievement-stat-pill-bvi">
-                            <GraduationCap size={16} />
-                            <strong>{breakdown.bviCount}</strong>
-                            <span>с БВИ / льготой</span>
-                          </div>
-                        )}
-                        {breakdown.maxScoreCount > 0 && (
-                          <div className="achievement-stat-pill achievement-stat-pill-score">
-                            <CheckCircle2 size={16} />
-                            <strong>{breakdown.maxScoreCount}</strong>
-                            <span>со 100 баллами</span>
-                          </div>
-                        )}
-                        {breakdown.idPointsCount > 0 && (
-                          <div className="achievement-stat-pill achievement-stat-pill-id">
-                            <PlusCircle size={16} />
-                            <strong>{breakdown.idPointsCount}</strong>
-                            <span>с баллами ИД</span>
-                          </div>
-                        )}
-                      </div>
-                    )}
-
-                    {breakdown.verificationNote && (
-                      <div className="achievement-verification-note">
-                        <Info size={16} aria-hidden="true" />
-                        <span>{breakdown.verificationNote}</span>
-                      </div>
-                    )}
-
-                    {breakdown.universities.length > 3 && (
-                      <div className="achievement-controls-row">
-                        {filterKindsCount > 1 && (
-                          <div className="achievement-filter-pills" role="tablist" aria-label="Фильтр типов льгот">
-                            <button
-                              type="button"
-                              className={`achievement-filter-pill ${filterType === 'all' ? 'is-active' : ''}`}
-                              onClick={() => setFilterType('all')}
-                            >
-                              Все ({breakdown.totalCount})
-                            </button>
-                            {breakdown.bviCount > 0 && (
-                              <button
-                                type="button"
-                                className={`achievement-filter-pill ${filterType === 'bvi' ? 'is-active' : ''}`}
-                                onClick={() => setFilterType('bvi')}
-                              >
-                                БВИ ({breakdown.bviCount})
-                              </button>
-                            )}
-                            {breakdown.maxScoreCount > 0 && (
-                              <button
-                                type="button"
-                                className={`achievement-filter-pill ${filterType === 'max_score' ? 'is-active' : ''}`}
-                                onClick={() => setFilterType('max_score')}
-                              >
-                                100 баллов ({breakdown.maxScoreCount})
-                              </button>
-                            )}
-                            {breakdown.idPointsCount > 0 && (
-                              <button
-                                type="button"
-                                className={`achievement-filter-pill ${filterType === 'id_points' ? 'is-active' : ''}`}
-                                onClick={() => setFilterType('id_points')}
-                              >
-                                Баллы ИД ({breakdown.idPointsCount})
-                              </button>
-                            )}
-                          </div>
-                        )}
-
-                        <div className="achievement-search-wrapper">
-                          <Search size={16} className="achievement-search-icon" aria-hidden="true" />
-                          <input
-                            type="search"
-                            className="achievement-search-input"
-                            placeholder="Поиск по названию вуза, городу или направлению..."
-                            value={searchQuery}
-                            onChange={e => setSearchQuery(e.target.value)}
-                          />
-                          {searchQuery && (
-                            <button
-                              type="button"
-                              className="achievement-search-clear"
-                              onClick={() => setSearchQuery('')}
-                              aria-label="Очистить поиск"
-                            >
-                              <X size={14} />
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                    )}
-
-                    {breakdown.universities.length === 0 ? (
-                      <div className="achievement-empty-verified">
-                        <p>
-                          Если олимпиада или конкурс организован конкретным вузом, проверьте таблицу индивидуальных достижений или список партнёрских олимпиад на сайте приёмной комиссии этого вуза.
-                        </p>
-                        <div className="achievement-empty-links">
-                          <a href="https://rsr-olymp.ru/" target="_blank" rel="noreferrer">
-                            Перечень олимпиад РСОШ <ArrowUpRight size={13} aria-hidden="true" />
-                          </a>
-                          <a href="https://xn--80aayamnhpkade1j.xn--p1ai/" target="_blank" rel="noreferrer">
-                            ГИР «Таланты России» <ArrowUpRight size={13} aria-hidden="true" />
-                          </a>
-                        </div>
-                      </div>
-                    ) : filteredUniversities.length === 0 ? (
-                      <div className="achievement-no-results">
-                        <SlidersHorizontal size={24} />
-                        <p>По запросу «{searchQuery}» ничего не найдено.</p>
-                        <button
-                          type="button"
-                          className="achievement-reset-btn"
-                          onClick={() => { setSearchQuery(''); setFilterType('all') }}
-                        >
-                          Сбросить фильтры
-                        </button>
-                      </div>
-                    ) : (
-                      <div className="achievement-universities-grid">
-                        {filteredUniversities.map((item: UniversityBenefit) => (
-                          <article
-                            key={item.university}
-                            className={`achievement-uni-card ${item.highlight ? 'achievement-uni-card-highlight' : ''}`}
-                          >
-                            <div className="achievement-uni-card-head">
-                              {item.isTop100 ? (
-                                <span className="achievement-top100-badge">
-                                  <CheckCircle2 size={12} aria-hidden="true" />
-                                  <span>Топ-100</span>
-                                </span>
-                              ) : (
-                                <span className="achievement-uni-rank-badge">Правила 2026</span>
-                              )}
-                              <span className="achievement-uni-city">{item.city}</span>
-                            </div>
-
-                            <div className="achievement-uni-titles">
-                              <h4 className="achievement-uni-shortname">{item.shortName}</h4>
-                              <p className="achievement-uni-fullname">{item.university}</p>
-                            </div>
-
-                            <div className="achievement-uni-benefit-badge-row">
-                              <span className={`achievement-benefit-badge achievement-benefit-badge-${item.benefitType}`}>
-                                {item.benefitType === 'bvi' && <GraduationCap size={14} />}
-                                {item.benefitType === 'max_score' && <CheckCircle2 size={14} />}
-                                {item.benefitType === 'id_points' && <PlusCircle size={14} />}
-                                {item.benefitType === 'tiebreaker' && <Scale size={14} />}
-                                <span>{item.benefitBadge}</span>
-                              </span>
-                            </div>
-
-                            <div className="achievement-uni-programs-box">
-                              <strong>Направления:</strong>
-                              <p>{item.programs}</p>
-                            </div>
-
-                            <div className="achievement-uni-condition-box">
-                              <strong>Условие:</strong> {item.condition}
-                            </div>
-
-                            {item.details && item.details.length > 0 && (
-                              <ul className="achievement-uni-details-list">
-                                {item.details.map((detail, dIdx) => (
-                                  <li key={dIdx}>{detail}</li>
-                                ))}
-                              </ul>
-                            )}
-
-                            <div className="achievement-uni-footer">
-                              <a
-                                href={item.sourceUrl}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="achievement-uni-source-link"
-                              >
-                                <span>{item.sourceName}</span>
-                                <ArrowUpRight size={13} aria-hidden="true" />
-                              </a>
-                            </div>
-                          </article>
-                        ))}
-                      </div>
-                    )}
-
-                    <footer className="achievement-benefits-disclaimer">
-                      <small>
-                        Данные взяты из официальных правил приёма указанных вузов на 2026/27 учебный год и Перечня Минобрнауки РФ. Перед подачей документов сверьте профильность и баллы ЕГЭ по вашему направлению на сайте приёмной комиссии.
-                      </small>
-                    </footer>
-                  </div>
-                )}
-              </section>
-            )}
+          </> : <div className="records-preview-status">
+            <FileText size={28} aria-hidden />
+            <p>Скан не прикреплён</p>
+            <button type="button" className="orbit-quiet" onClick={() => onEdit(achievement)}>Добавить скан</button>
+          </div>}
+        </div>
+        <div className="achievement-caption">
+          <h3 className="orbit-heading">{result || 'Достижение'}</h3>
+          <dl>{rows.map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>
+          <div className="achievement-university-note">
+            <div className="orbit-rule orbit-rule--key" aria-hidden />
+            <p className="orbit-kicker">Приём 2026</p>
+            <p>{breakdown.levelLabel || 'Условия поступления'}</p>
           </div>
-        </Dialog.Content>
-      </Dialog.Portal>
-    </Dialog.Root>
-  )
+        </div>
+      </div> : <section className="achievement-rules">
+        <button type="button" className="records-reset" onClick={() => switchPage(false)}>
+          <ArrowLeft size={17} aria-hidden />К достижению
+        </button>
+        {!isPremium ? <div className="achievement-locked">
+          <h3 className="orbit-heading">Где пригодится достижение</h3>
+          {breakdown.totalCount > 0 ? <dl>
+            <div><dt>Вузы с преимуществами</dt><dd className="orbit-number">{breakdown.totalCount}</dd></div>
+            {breakdown.bviCount > 0 && <div><dt>Без вступительных испытаний</dt><dd className="orbit-number">{breakdown.bviCount}</dd></div>}
+            {breakdown.maxScoreCount > 0 && <div><dt>100 баллов</dt><dd className="orbit-number">{breakdown.maxScoreCount}</dd></div>}
+            {breakdown.idPointsCount > 0 && <div><dt>Индивидуальные достижения</dt><dd className="orbit-number">{breakdown.idPointsCount}</dd></div>}
+          </dl> : <p>{breakdown.statusMessage}</p>}
+          <p>Список вузов, требования к профилю и классу, баллы и ссылки на правила приёма доступны с «Поступишь+».</p>
+          <p className="orbit-meta">Тестовый доступ можно включить в разделе «Мой профиль».</p>
+        </div> : <>
+          <p className="achievement-rule-summary">{breakdown.statusMessage}</p>
+          {breakdown.verificationNote && <p className="orbit-meta">{breakdown.verificationNote}</p>}
+          {breakdown.totalCount > 0 ? <>
+            <div className="achievement-filters">
+              <label className="records-search">
+                <Search size={17} aria-hidden />
+                <input type="search" aria-label="Поиск по вузам" placeholder="Вуз, город или направление"
+                  value={searchQuery} onChange={event => setSearchQuery(event.target.value)} />
+              </label>
+              {criteria.length > 1 && <select aria-label="Тип льготы" value={filterType}
+                onChange={event => setFilterType(event.currentTarget.value as BenefitType | 'all')}>
+                <option value="all">Все льготы</option>
+                {criteria.map(type => <option key={type} value={type}>{types[type]} · {breakdown.universities.filter(item => item.benefitType === type).length}</option>)}
+              </select>}
+            </div>
+            <div className="achievement-result-count">
+              <p className="orbit-meta" role="status">{matches.length ? 'Показано: ' + matches.length + ' из ' + breakdown.totalCount : 'Ничего не найдено'}</p>
+              {(filterType !== 'all' || searchQuery) && <button className="records-reset" type="button"
+                onClick={() => { setSearchQuery(''); setFilterType('all') }}>Сбросить фильтры</button>}
+            </div>
+            {matches.map((item, index) => <UniversityRow key={item.university + item.benefitType} item={item} expanded={index === 0} />)}
+          </> : <div className="achievement-sources">
+            <a className="orbit-link" href="https://rsr-olymp.ru/" target="_blank" rel="noreferrer">
+              Перечень олимпиад РСОШ <ArrowUpRight size={15} aria-hidden />
+            </a>
+            <a className="orbit-link" href="https://xn--80aayamnhpkade1j.xn--p1ai/" target="_blank" rel="noreferrer">
+              ГИР «Таланты России» <ArrowUpRight size={15} aria-hidden />
+            </a>
+          </div>}
+          <p className="orbit-meta achievement-reminder">
+            Указаны правила приёма 2026 года. Перед подачей сверь профиль олимпиады и требования к ЕГЭ с правилами вуза на год поступления.
+          </p>
+        </>}
+      </section>}
+    </div>
+    {!revealed ? <div className="records-sheet-foot">
+      <button type="button" className="orbit-quiet" onClick={() => onEdit(achievement, activeFile?.id)}>
+        <Pencil size={16} aria-hidden /> Изменить
+      </button>
+      <button type="button" className="orbit-action achievement-reveal-primary-btn" onClick={() => switchPage(true)}>
+        <span className="achievement-reveal-label">Посмотреть преимущества</span><span className="achievement-reveal-short">Льготы 2026</span> <ArrowRight size={17} aria-hidden />
+      </button>
+    </div> : !isPremium && onOpenPlus && <div className="records-sheet-foot">
+      <button type="button" className="orbit-action" onClick={onOpenPlus}>
+        Открыть Поступишь+ <ArrowRight size={17} aria-hidden />
+      </button>
+    </div>}
+  </RecordsSheet>
 }

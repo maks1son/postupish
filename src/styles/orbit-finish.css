@@ -1,0 +1,36 @@
+/* A failed write must be visible even when the student saves at the bottom
+   of a long form or marks a deadline halfway down a busy week. */
+.orbit-root .p-workspace > .p-storage-error {
+  position: sticky;
+  top: calc(var(--orb-head) + env(safe-area-inset-top));
+  z-index: 19;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding-block: 4px;
+  border-bottom: 1px solid var(--orb-rule);
+  line-height: 1.28;
+}
+.orbit-root .p-storage-error .orbit-link {
+  margin-left: auto;
+  min-height: 44px;
+  flex: none;
+  font-size: inherit;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+@media (max-width: 480px) {
+  .orbit-root .p-workspace > .p-storage-error { font-size: .875rem; }
+}
+
+/* The same paper and safe area continue over every subject and list. */
+@media (max-width: 1080px) {
+  .orbit-root .p-topbar > :is(a, button) { scroll-margin-block-start: -35px; }
+}
+
+/* Use the existing instruction line, not more chips. An alias search
+   already explains the family immediately beside its matching result. */
+.orbit-root .p-step-2 .p-subtitle > span { display: block; }
+.orbit-root .p-step-2:not(:has(.orbit-interest-hint)) .orbit-economics-note + span,
+.orbit-root .p-step-2:has(.orbit-interest-hint) .orbit-economics-note { display: none; }

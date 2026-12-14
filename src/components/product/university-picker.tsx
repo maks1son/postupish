@@ -1,20 +1,29 @@
-import { TiltedGridHero } from '@/components/ui/tilted-grid-hero'
-import { universities, universityImages } from './universities'
+import { Check, Plus } from 'lucide-react'
+import { sitePath } from '@/lib/site-path'
+import { universities } from './universities'
 import credits from '../../../public/images/campus/credits.json'
-import '@/styles/universities.css'
 
 export default function UniversityPicker({ selected, onChange }: { selected: string[]; onChange: (ids: string[]) => void }) {
   const toggle = (id: string) => onChange(selected.includes(id) ? selected.filter(v => v !== id) : [...selected, id])
-  return <div className="u-picker">
-    <div className="u-film">
-      <TiltedGridHero className="u-curved-film" images={universityImages} speed={6} tileHeight={64} axis={49} aspectRatio={1.5} curve={58} fade={7}
-        getImageClassName={image => `u-campus-surface ${selected.includes(universities.find(u => u.name === image.alt)!.id) ? 'is-selected' : ''}`}
-        onImageClick={image => { const u = universities.find(u => u.name === image.alt); if (u) toggle(u.id) }}
-        renderImageOverlay={image => { const u = universities.find(u => u.name === image.alt)!; const active = selected.includes(u.id); return <div className={`u-photo-caption ${active ? 'is-selected' : ''}`}><div><small>{u.city}</small><strong>{u.name}</strong></div></div> }} />
+  return <div className="ex-picker">
+    <div className="ex-picker-grid" role="group" aria-label="Вузы, в которые хочешь поступить">
+      {universities.map(u => {
+        const chosen = selected.includes(u.id)
+        return <button type="button" key={u.id} aria-pressed={chosen} onClick={() => toggle(u.id)}
+          aria-label={u.name + ', ' + u.fullName + ', ' + u.city} title={u.fullName}>
+          <img width="66" height="62" decoding="async" alt="" src={sitePath('images/campus/' + u.photo)} />
+          <span>{u.name}<small>{u.city.split(' · ')[0]}</small></span>
+          {chosen ? <Check aria-hidden="true" size={18} /> : <Plus aria-hidden="true" size={17} />}
+        </button>
+      })}
     </div>
-    <div className="u-film-controls"><span>Нажми на фото — добавь вуз в свой маршрут.</span></div>
-    <div className="u-choice-grid" role="group" aria-label="Вузы, в которые хочешь поступить">{universities.map(u => <button key={u.id} aria-pressed={selected.includes(u.id)} onClick={() => toggle(u.id)}><span>{u.name}<small>{u.fullName}</small></span><small className="u-choice-state">{selected.includes(u.id) ? 'Выбран' : 'Выбрать'}</small></button>)}</div>
-    <p className="u-selected-count" role="status">{selected.length ? `На примете: ${selected.length}. Можно выбрать ещё.` : 'Можно выбрать несколько — или пока присмотреться.'}</p>
-    <details className="u-credits"><summary>Фотографии и авторы</summary>{credits.filter(c => universities.some(u => u.photo === c.file)).map(c => <p key={c.file}><a href={c.source} target="_blank" rel="noreferrer">{c.alt} · {c.author}</a> · {c.license}</p>)}</details>
+    <div className="ex-picker-meta">
+      <p className="orbit-meta" role="status">{selected.length ? 'Выбрано: ' + selected.length : 'Можно выбрать несколько'}</p>
+      <details className="ex-credits"><summary>Фотографии и авторы</summary>
+        {credits.filter(c => universities.some(u => u.photo === c.file)).map(c =>
+          <p key={c.file}><a href={c.source} target="_blank" rel="noreferrer">{c.alt} · {c.author}</a> · {c.license}</p>
+        )}
+      </details>
+    </div>
   </div>
 }

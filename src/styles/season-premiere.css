@@ -1,0 +1,199 @@
+/*
+ * «Разворот предмета». The illustration and the schedule share a single sheet.
+ * No nested scroll, poster frame, separate navbar, shade or scene background.
+ */
+.orbit-root .season-premiere {
+  --pp-top: var(--orb-head);
+  --pp-rule: var(--orb-rule);
+  --pp-accent: var(--orb-action);
+  width: var(--season-column);
+  margin-inline: auto;
+  position: relative;
+  color: var(--orb-ink);
+  overflow-anchor: none;
+}
+.orbit-root .season-premiere:not([data-story]) { min-height: 0; }
+.orbit-root .season-premiere:not([data-story]) > .season-premiere-stage { position: relative; inset: auto; }
+.orbit-root .season-premiere-stage {
+  display: grid;
+  grid-template:
+    "copy art" auto
+    "copy controls" auto / minmax(0, 1fr) minmax(0, 48%);
+  column-gap: var(--orb-gutter);
+  align-items: center;
+  align-content: center;
+  padding-block: clamp(16px, 2cqi, 32px) 14px;
+}
+.orbit-root .season-premiere-stage > * { min-width: 0; }
+.orbit-root .season-premiere-copy { grid-area: copy; padding-block: 20px; }
+.orbit-root .season-kicker {
+  color: var(--orb-muted);
+  font-size: .75rem;
+  font-weight: 550;
+  letter-spacing: .075em;
+  line-height: 1.35;
+  text-transform: uppercase;
+}
+.orbit-root .season-kicker span::before { content: '·'; margin: 0 7px 0 4px; }
+.orbit-root .season-premiere-copy h1 {
+  margin-block: 12px 8px;
+  font-size: min(var(--orb-title-size), 5.85cqi);
+  transform: none;
+}
+.orbit-root .season-premiere-copy h1[data-long] { font-size: min(var(--orb-title-size), 4.65cqi); }
+.orbit-root .season-premiere-copy h1 span { display: block; min-width: 0; overflow-wrap: anywhere; }
+.orbit-root .season-premiere-lede { font-size: clamp(1rem, 1.52cqi, 1.1875rem); line-height: 1.38; color: var(--orb-muted); text-wrap: pretty; }
+.orbit-root .season-premiere-lede[data-feedback] { color: var(--orb-success); }
+.orbit-root .season-premiere-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px clamp(14px, 2cqi, 32px);
+  margin-top: clamp(16px, 2cqi, 28px);
+}
+.orbit-root .season-premiere .season-following { color: var(--orb-success); }
+.orbit-root .season-premiere .season-following svg:last-child { color: var(--orb-hint); }
+.orbit-root .season-premiere .season-jump { font-variant-numeric: tabular-nums; }
+.orbit-root .season-premiere .season-secondary { color: var(--orb-ink); }
+.orbit-root .season-premiere .season-secondary.season-following { color: var(--orb-success); }
+.orbit-root .season-premiere-art {
+  grid-area: art;
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: clamp(210px, min(25.5cqi, 34svh), 340px);
+  pointer-events: none;
+}
+.orbit-root .season-premiere:not([data-story]) .season-premiere-art {
+  pointer-events: auto;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+@media (hover: hover) {
+  .orbit-root .season-premiere-art:hover + .season-premiere-controls .season-read { color: var(--orb-action); }
+}
+.orbit-root .season-premiere-art :is(.season-premiere-world, .season-premiere-render, .season-premiere-opening, .season-premiere-poster) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.orbit-root .season-premiere-art :is(.season-premiere-render canvas, .season-premiere-poster img) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+}
+.orbit-root .season-premiere-art .season-premiere-opening {
+  background-size: contain;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+.orbit-root .season-premiere-controls {
+  grid-area: controls;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 2px;
+  font-size: .875rem;
+  color: var(--orb-muted);
+}
+.orbit-root .season-premiere-controls button, .orbit-root .season-premiere-edition button {
+  display: inline-flex;
+  min-height: 44px;
+  min-width: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  line-height: 1.2;
+  font-weight: 500;
+  letter-spacing: -.012em;
+  border-radius: var(--orb-r);
+}
+.orbit-root .season-premiere-controls .season-atlas {
+  font-variant-numeric: tabular-nums;
+  font-size: .8125rem;
+  white-space: nowrap;
+}
+.orbit-root .season-premiere-controls .season-read {
+  margin-inline-start: clamp(4px, 1.4cqi, 22px);
+  color: var(--orb-ink);
+  padding-inline: 8px;
+}
+.orbit-root .season-premiere-controls .season-pause {
+  margin-inline-start: 4px;
+  border-radius: 50%;
+  color: var(--orb-ink);
+  background: var(--orb-wash);
+}
+.orbit-root .season-premiere-controls .season-pause:disabled { display: none; }
+.orbit-root .season-premiere[data-story] > .season-premiere-stage {
+  grid-template:
+    "copy art" auto
+    "copy controls" auto
+    "frames frames" auto / minmax(0, 37%) minmax(0, 1fr);
+  min-height: calc(100svh - var(--orb-head) - env(safe-area-inset-top));
+  padding-block: clamp(8px, 3svh, 36px) max(env(safe-area-inset-bottom), 20px);
+}
+.orbit-root .season-premiere[data-story] .season-premiere-edition button { color: var(--orb-muted); font-size: .9375rem; }
+.orbit-root .season-premiere[data-story] h1 { font-size: min(4.5cqi, var(--orb-title-size)); }
+.orbit-root .season-premiere[data-story] h1[data-long] { font-size: min(3.55cqi, var(--orb-title-size)); }
+.orbit-root .season-premiere[data-story] .season-premiere-art { height: clamp(265px, min(50cqi, 59svh), 640px); }
+.orbit-root .season-premiere-frames {
+  grid-area: frames;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--orb-gutter);
+  margin: clamp(16px, 3svh, 40px) 0 0;
+  list-style: none;
+  padding: 0;
+}
+.orbit-root .season-premiere-frame {
+  position: relative;
+  border-top: 1px solid var(--orb-rule);
+}
+.orbit-root .season-premiere-frame::before {
+  content: '';
+  position: absolute;
+  height: 3px;
+  inset: -2px 0 auto;
+  transform-origin: left center;
+  transform: scaleX(var(--pp-part, 0));
+  background: var(--orb-action);
+}
+.orbit-root .season-premiere-frame button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  min-height: 52px;
+  padding-block: 12px;
+  gap: 4px;
+  text-align: left;
+  color: var(--orb-muted);
+  text-wrap: pretty;
+}
+.orbit-root .season-premiere-frame small {
+  font-size: .75rem;
+  font-weight: 550;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+.orbit-root .season-premiere-frame strong {
+  font: 700 clamp(1rem, 1.65cqi, 1.375rem)/1.2 var(--orb-display);
+  letter-spacing: -.025em;
+}
+.orbit-root .season-premiere-frame [aria-current] { color: var(--orb-ink); }
+.orbit-root .season-premiere-frame [aria-current] small { color: var(--orb-action); }
+.orbit-root .season-premiere[data-reduced] .season-premiere-frame::before { content: none; }
+.orbit-root .season-premiere[data-reduced] .season-premiere-frame [aria-current] { box-shadow: inset 0 2px var(--orb-action); }
+.orbit-root .season-premiere[data-reduced] .season-premiere-frame strong { color: var(--orb-ink); }
+@media (hover: hover) and (pointer: fine) {
+  .orbit-root .season-premiere .season-premiere-controls button:not(:disabled):hover,
+  .orbit-root .season-premiere .season-secondary:hover,
+  .orbit-root .season-premiere .season-premiere-edition button:hover,
+  .orbit-root .season-premiere .season-premiere-frame button:not(:disabled):hover { color: var(--orb-action); }
+  .orbit-root .season-premiere-controls button:not(:disabled):hover { background: var(--orb-wash); }
+  .orbit-root .season-premiere-copy h1 button:hover > span { text-decoration: underline; text-underline-offset: .1em; text-decoration-thickness: 2px; }
+}

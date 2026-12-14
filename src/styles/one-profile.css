@@ -1,0 +1,62 @@
+/* A portrait, not another empty landing. Keep the name, class and choices
+   within reach. The strip uses only campuses the student actually chose. */
+.orbit-root .orbit-profile .my-grade-note { margin-top: 10px; }
+.orbit-root .orbit-profile .my-economics-note { margin: 2px 0 10px; text-wrap: pretty; }
+.orbit-root .orbit-profile .my-profile-interests:has(.orbit-interest-hint) .my-economics-note { display: none; }
+.orbit-root .orbit-profile .my-campus-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px clamp(14px, 1.6vw, 24px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.orbit-root .orbit-profile .my-campus-line li {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  min-width: 0;
+  font-weight: 550;
+}
+.orbit-root .orbit-profile .my-campus-line img {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+.orbit-root .orbit-profile .my-photo > div { min-width: 0; }
+.orbit-root .orbit-profile .my-photo small { text-wrap: pretty; }
+.orbit-root .orbit-profile .my-profile-form .my-save[data-changing="true"] { gap: 6px 16px; }
+.orbit-root .orbit-profile .my-save .my-discard { min-height: 44px; }
+@media (min-height: 430px) {
+  .orbit-root .orbit-profile .my-profile-form .my-save[data-changing="true"] {
+    position: sticky;
+    bottom: 0;
+    z-index: 3;
+    background: var(--orb-paper);
+    border-top: 1px solid var(--orb-rule);
+    padding-block: 10px max(10px, env(safe-area-inset-bottom));
+  }
+  .orbit-root .orbit-profile :is(button, input, select, summary) { scroll-margin-block-end: 105px; }
+}
+@media (max-width: 700px) {
+  .orbit-root .orbit-profile .my-profile-head .my-profile-object {
+    grid-area: 1 / 2 / span 2;
+    height: clamp(111px, 34vw, 160px);
+  }
+  .orbit-root .orbit-profile .my-profile-head .my-photo { align-self: start; margin-top: 6px; }
+  .orbit-root .orbit-profile .my-campus-line { gap: 8px 14px; }
+  .orbit-root .orbit-profile .my-campus-line li { gap: 6px; font-size: .9375rem; }
+  .orbit-root .orbit-profile .my-campus-line img { width: 36px; height: 36px; }
+  .orbit-root .orbit-profile .my-save[data-changing="true"]:has(.my-discard) .orbit-meta { flex: 1 1 100%; }
+  .orbit-root .orbit-profile .my-profile-form .my-save[data-changing="true"] { gap: 4px 12px; }
+  .orbit-root .orbit-profile .my-save[data-changing="true"] .orbit-action { padding-inline: 12px; }
+}
+@media (max-width: 380px) {
+  .orbit-root .orbit-profile .my-profile-head .my-photo { grid-column: 1; }
+  .orbit-root .orbit-profile .my-profile-form .my-fields { grid-template-columns: minmax(0, 1fr) minmax(122px, .87fr); }
+  .orbit-root .orbit-profile .my-save[data-changing="true"]:has(.my-discard) button { font-size: .875rem; }
+}

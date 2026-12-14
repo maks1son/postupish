@@ -1,0 +1,27 @@
+.orbit-entry-sheet {
+  min-height: 100dvh;
+  padding: clamp(24px, 5vw, 72px);
+  background: #f7f6f1;
+  color: #191c25;
+  font: 15px/1.45 'Golos Text', system-ui, sans-serif;
+  letter-spacing: -.015em;
+}
+.orbit-entry-sheet .brand-logo { width: clamp(130px, 14vw, 180px); }
+.orbit-entry-sheet > :last-child {
+  margin-block-start: clamp(36px, 15vh, 132px);
+  padding-inline-start: 16px;
+  border-inline-start: solid 3px #c73218;
+}
+.orbit-entry-sheet p { color: #585e68; }
+.orbit-entry-sheet h1 {
+  margin-block: 0 12px;
+  max-width: 17ch;
+  font: 700 clamp(32px, 5vw, 62px)/1.07 'Orbit Manrope', system-ui, sans-serif;
+  letter-spacing: -.045em;
+  text-wrap: balance;
+}
+.orbit-entry-sheet section div { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; margin-block-start: 24px; }
+.orbit-entry-sheet :is(a, button) { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+.orbit-entry-sheet button { padding: 10px 20px; border: 0; border-radius: 10px; background: #c73218; color: white; }
+.orbit-entry-sheet a { text-decoration: underline; text-underline-offset: 3px; }
+.orbit-entry-sheet :is(a, button):focus-visible { outline: solid 2px #191c25; outline-offset: 3px; }

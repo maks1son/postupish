@@ -1,0 +1,149 @@
+/* A short task first, then the world. The large three-act composition belongs
+   to the deliberate story view, never between the timetable and its user. */
+@container season (width < 940px) {
+  .orbit-root .season-premiere-stage { grid-template-columns: minmax(0, 1fr) minmax(0, 45%); gap: 0 12px; }
+  .orbit-root .season-premiere-copy { padding-block: 12px; }
+  .orbit-root .season-premiere-copy h1 { font-size: min(5.9cqi, 3.25rem); }
+  .orbit-root .season-premiere-copy h1[data-long] { font-size: min(4.8cqi, 2.875rem); }
+  .orbit-root .season-premiere-actions { gap: 4px 10px; }
+  .orbit-root .season-page .season-premiere-actions button { padding-inline: 8px; gap: 4px; font-size: .875rem; }
+  .orbit-root .season-premiere .season-premiere-actions .season-secondary { padding-inline: 0; }
+  .orbit-root .season-premiere-controls .season-read { margin-inline: 0; padding-inline: 4px; }
+  .orbit-root .season-premiere-controls .season-read svg { display: none; }
+  .orbit-root .season-premiere-controls { gap: 0; font-size: .8125rem; }
+  .orbit-root .season-premiere-controls .season-pause { margin-inline-start: 2px; }
+  .orbit-root .season-premiere-controls .season-atlas svg { display: none; }
+  .orbit-root .season-premiere-art { height: min(28cqi, 245px); }
+  .orbit-root .season-premiere[data-story] > .season-premiere-stage { grid-template-columns: 39% minmax(0, 1fr); }
+}
+@container season (width < 760px) {
+  .orbit-root .season-premiere:not([data-story]) .season-premiere-controls .season-atlas span { display: none; }
+  .orbit-root .season-premiere:not([data-story]) .season-premiere-controls .season-atlas svg { display: block; }
+  .orbit-root .season-premiere-actions { margin-top: 12px; }
+  .orbit-root .season-premiere[data-story] .season-premiere-art { height: 39cqi; }
+}
+@container season (width < 660px) {
+  .orbit-root .season-premiere > .season-premiere-stage,
+  .orbit-root .season-premiere[data-story] > .season-premiere-stage {
+    grid-template:
+      "copy" auto
+      "art" auto
+      "controls" auto
+      "frames" auto / minmax(0, 1fr);
+    row-gap: 0;
+    padding-block: 18px 10px;
+  }
+  .orbit-root .season-premiere[data-story] > .season-premiere-stage {
+    padding-block: 6px max(16px, env(safe-area-inset-bottom));
+  }
+  .orbit-root .season-premiere-copy { padding-block: 0; }
+  .orbit-root .season-kicker { font-size: .6875rem; }
+  .orbit-root .season-premiere .season-premiere-copy h1 {
+    margin: 3px 0;
+    font-size: clamp(2rem, 9.65cqi, 2.625rem);
+  }
+  .orbit-root .season-premiere .season-premiere-copy h1[data-long] { font-size: min(8.55cqi, 2.5rem); }
+  .orbit-root .season-premiere-lede { font-size: .9375rem; }
+  .orbit-root .season-premiere .season-premiere-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    align-items: stretch;
+    column-gap: 6px;
+  }
+  .orbit-root .season-page .season-premiere-actions button {
+    min-width: 0;
+    padding-block: 6px;
+    font-size: .8125rem;
+    line-height: 1.22;
+    text-wrap: balance;
+  }
+  .orbit-root .season-premiere .season-premiere-art { height: clamp(112px, min(49cqi, 22svh), 220px); margin-top: 4px; }
+  .orbit-root .season-premiere .season-premiere-controls { justify-content: space-between; }
+  .orbit-root .season-premiere .season-premiere-controls .season-read { padding-inline: 2px; font-size: .875rem; }
+  .orbit-root .season-premiere .season-premiere-controls .season-read svg { display: block; }
+  .orbit-root .season-premiere .season-premiere-controls .season-atlas span { display: block; }
+  .orbit-root .season-premiere .season-premiere-controls .season-atlas svg { display: none; }
+  .orbit-root .season-premiere[data-story] .season-premiere-edition { display: flex; align-items: center; }
+  .orbit-root .season-premiere[data-story] .season-premiere-controls { justify-content: center; gap: 10px; }
+  .orbit-root .season-premiere[data-story] .season-premiere-actions {
+    display: block;
+    margin-top: 0;
+    position: absolute;
+    top: 6px;
+    right: 0;
+  }
+  .orbit-root .season-premiere[data-story] .season-premiere-actions button { padding-inline: 0; background: none; border: 0; color: var(--orb-action); }
+  .orbit-root .season-premiere[data-story] .season-premiere-edition button { font-size: .875rem; }
+  .orbit-root .season-premiere[data-story] .season-premiere-art { height: clamp(150px, min(64cqi, 42svh), 396px); }
+  .orbit-root .season-premiere-frames { grid-template-columns: minmax(0, 1fr); gap: 0; margin-top: 12px; }
+  .orbit-root .season-premiere-frame button { display: grid; align-items: center; grid-template-columns: 29% minmax(0, 1fr); padding: 8px 0; min-height: 48px; }
+  .orbit-root .season-premiere-frame small { font-size: .6875rem; }
+  .orbit-root .season-premiere-frame strong { font-size: .9375rem; }
+}
+@container season (width < 404px) {
+  .orbit-root .season-premiere .season-premiere-controls .season-read svg { display: none; }
+  .orbit-root .season-premiere:not([data-story]) .season-premiere-controls .season-atlas span { display: none; }
+  .orbit-root .season-premiere:not([data-story]) .season-premiere-controls .season-atlas svg { display: block; }
+}
+@container season (width < 360px) {
+  .orbit-root .season-premiere .season-premiere-controls .season-read { font-size: .8125rem; }
+  .orbit-root .season-page .season-premiere-actions button { padding-inline: 5px; }
+  .orbit-root .season-page .season-premiere .season-secondary svg:first-child { display: none; }
+  .orbit-root .season-premiere .season-premiere-actions .season-jump svg { display: none; }
+  .orbit-root .season-premiere[data-story] .season-premiere-edition button { font-size: .8125rem; }
+}
+@media (max-height: 650px) {
+  @container season (width < 660px) {
+    .orbit-root .season-premiere > .season-premiere-stage { padding-block: 8px; }
+    .orbit-root .season-premiere .season-premiere-copy h1 { margin: 0; font-size: min(9cqi, 2.125rem); }
+    .orbit-root .season-premiere-lede { font-size: .875rem; }
+    .orbit-root .season-premiere .season-premiere-actions { margin-top: 8px; }
+    .orbit-root .season-premiere[data-story] .season-premiere-actions { margin-top: 0; }
+    .orbit-root .season-premiere .season-premiere-art { height: 18svh; }
+    .orbit-root .season-premiere[data-story] .season-premiere-art { height: 28svh; }
+    .orbit-root .season-premiere-frame button { padding-block: 4px; min-height: 44px; }
+  }
+}
+@container season (width < 1080px) {
+  .orbit-root .season-page .season-premiere .season-premiere-controls .season-atlas .season-atlas-name { display: none; }
+}
+
+/* На вертикальном планшете иллюстрация разворачивается во всю ширину.
+   Список и компактный вход сохраняют свою двухколоночную сетку. */
+@media (660px <= width <= 1080px) and (orientation: portrait) {
+  .orbit-root .season-premiere[data-story] > .season-premiere-stage {
+    grid-template: "copy" auto "art" minmax(190px, 1fr) "controls" auto "frames" auto / minmax(0, 1fr);
+    row-gap: clamp(0px, 8svh - 70px, 24px);
+    padding-block: clamp(12px, 6svh - 30px, 46px) max(16px, env(safe-area-inset-bottom), 4svh);
+  }
+  .orbit-root .season-premiere[data-story] .season-premiere-copy {
+    display: grid;
+    grid-template: "edition jump" auto "title title" auto "lede lede" auto / minmax(0, 1fr) auto;
+    align-items: center;
+    padding-block: 0 1svh;
+  }
+  .orbit-root .season-premiere[data-story] .season-premiere-edition { grid-area: edition; }
+  .orbit-root .season-premiere[data-story] .season-premiere-actions { grid-area: jump; margin-top: 0; }
+  .orbit-root .season-premiere[data-story] .season-premiere-actions button {
+    padding-inline: 0;
+    background: none;
+    border: 0;
+    color: var(--orb-action);
+  }
+  .orbit-root .season-premiere[data-story] .season-premiere-copy h1 {
+    grid-area: title;
+    font-size: min(7cqi, 4.35rem, 6svh);
+  }
+  .orbit-root .season-premiere[data-story] .season-premiere-lede {
+    grid-area: lede;
+    font-size: clamp(1rem, 2.45cqi, 1.375rem);
+  }
+  .orbit-root .season-premiere[data-story] .season-premiere-art {
+    height: auto;
+    align-self: stretch;
+  }
+  .orbit-root .season-premiere[data-story] .season-premiere-controls { gap: 12px; }
+  .orbit-root .season-premiere[data-story] .season-premiere-controls .season-atlas svg { display: block; }
+  .orbit-root .season-premiere[data-story] .season-premiere-frames { margin-top: clamp(12px, 2svh, 24px); }
+  .orbit-root .season-premiere[data-story] .season-premiere-frame strong { font-size: clamp(1rem, 2.2cqi, 1.375rem); }
+}

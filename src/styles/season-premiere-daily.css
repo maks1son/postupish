@@ -1,0 +1,139 @@
+/* Daily view: keep the first deadline and its action in the initial viewport.
+   Browsing another world is a preview, not a change to the saved selection. */
+.season-desk .season-scope-summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  min-height: 26px;
+  color: var(--ss-ink);
+  font-size: 14px;
+  font-weight: 550;
+  line-height: 1.25;
+}
+.season-filters .season-scope-reset {
+  min-height: 40px;
+  margin-block: -7px;
+  padding: 0 2px;
+  gap: 7px;
+  color: var(--ss-active);
+  font-size: 13px;
+  font-weight: 550;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  text-decoration: underline;
+  text-underline-offset: .25em;
+  text-decoration-color: color-mix(in srgb, currentColor 50%, transparent);
+}
+.season-scope-reset::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-left: 1.5px solid;
+  border-bottom: 1.5px solid;
+  rotate: 45deg;
+}
+.season-filters .season-scope-reset:hover { text-decoration-color: currentColor; }
+.season-desk .season-filter-actions { row-gap: 6px; }
+.season-desk .season-entry-calendar { font-weight: 620; }
+.season-desk .season-entry-main > p { text-wrap: pretty; }
+.season-desk .season-entry-time { display: inline-block; font-size: .86em; }
+.season-desk .season-entry-meta { margin-top: 6px; }
+@container season (width < 720px) {
+  .season-page .season-desk h2 { scroll-margin-block-start: 5px; }
+  .season-desk .season-desk-head { align-items: center; gap: 4px; }
+  .season-desk .season-desk-head .season-secondary { padding: 8px 11px; gap: 6px; font-size: 13px; }
+  .season-desk .season-pulse { margin-top: 14px; }
+  .season-desk .season-pulse .season-pulse-item {
+    flex-direction: row;
+    align-items: center;
+    gap: clamp(5px, 2cqi, 10px);
+    padding: 10px clamp(6px, 2cqi, 14px);
+  }
+  .season-desk .season-pulse-item strong { font-size: clamp(23px, 6.9cqi, 33px); }
+  .season-desk .season-pulse-item span {
+    font-size: clamp(12px, 3.2cqi, 14px);
+    line-height: 1.2;
+    overflow-wrap: normal;
+    text-wrap: pretty;
+  }
+  .season-desk .season-filters {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    margin-block: 12px 14px;
+  }
+  .season-desk .season-filter-actions {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 6px;
+  }
+  .season-desk .season-filter-actions > button, .season-desk .season-search {
+    gap: 6px;
+    padding-inline: clamp(8px, 2.5cqi, 14px);
+    border-radius: 13px;
+    font-size: 13px;
+  }
+  .season-desk .season-search { grid-area: 1 / 2; width: 100%; }
+  .season-desk .season-search input { text-overflow: ellipsis; }
+  .season-desk .season-filter-actions button + button { grid-column: 1 / -1; }
+  .season-desk .season-scope-summary { margin: 0 2px; justify-content: space-between; gap: 3px 6px; }
+  .season-desk .season-filter-row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: thin;
+    padding: 6px;
+    margin: -6px;
+  }
+  .season-desk .season-filter-row button {
+    flex-shrink: 0;
+    min-height: 44px;
+    padding-inline: 12px;
+    gap: 6px;
+    font-size: 13px;
+  }
+  .season-desk .season-list-head { margin-bottom: 9px; gap: 2px 6px; }
+  .season-desk .season-entry-main > small { display: block; font-size: 12px; }
+  .season-desk .season-entry-main h3 { margin-top: 8px; }
+  .season-desk .season-entry-main details { margin-right: 10px; }
+  .season-desk .season-entry-main summary { font-size: 13px; gap: 5px; }
+  .season-desk .season-entry { gap: 9px; }
+  .season-page .season-announcement {
+    padding: 10px 13px;
+    border-radius: 15px;
+    font-size: 14px;
+    line-height: 1.35;
+    bottom: max(10px, env(safe-area-inset-bottom));
+  }
+}
+@container season (width < 346px) {
+  .season-desk .season-filter-actions button[aria-controls="season-subjects"] svg:first-child { display: none; }
+  .season-desk .season-pulse .season-pulse-item { padding-inline: 6px; gap: 4px; align-items: flex-start; flex-direction: column; }
+  .season-desk .season-pulse-item span { font-size: 12px; }
+  .season-desk .season-desk-head .season-secondary { padding-inline: 9px; }
+  .season-desk .season-entry-main summary { font-size: 12px; }
+  .season-desk .season-entry-main details { margin-right: 7px; }
+}
+@container premiere-shot (width < 560px) and (aspect-ratio < 43/50) {
+  .season-premiere-urgent > span { min-width: 0; }
+  .season-premiere-urgent small {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+}
+@media (height <= 620px) {
+  @container season (width < 560px) {
+    .season-desk[data-filter="urgent"]:not(:has(input:not(:placeholder-shown), .season-filter-active)) .season-pulse { display: none; }
+    .season-desk .season-list-head { font-size: 12px; }
+    .season-desk .season-list-head strong { font-size: 14px; }
+    .season-desk .season-entry { --ss-inset: 12px; }
+    .season-desk .season-entry-main details { margin-inline-end: 6px; }
+    .season-desk .season-entry-main summary { font-size: 12px; gap: 4px; }
+    .season-desk .season-entry-main summary::after { width: 5px; height: 5px; }
+  }
+}

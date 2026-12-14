@@ -1,0 +1,39 @@
+.orbit-live {
+ position:relative; isolation:isolate; display:block; width:100%; height:100%; min-width:0;
+ user-select:none; background:none; pointer-events:none; contain:layout style;
+}
+.orbit-object-still,.orbit-object-host,.orbit-object-canvas { position:absolute; inset:0; display:block; width:100%; height:100%; pointer-events:none; border:0; }
+.orbit-object-still { object-fit:contain; object-position:50% 50%; }
+.orbit-object-host { opacity:0 }
+.orbit-live[data-active] .orbit-object-host { opacity:1 }
+.orbit-live[data-active] .orbit-object-still { visibility:hidden }
+/* One full finger target, even on the smallest sculpture. The printed
+   circle may be smaller; moving the icon alone would move it off target. */
+.orbit-live .orbit-object-toggle {
+ position:absolute; z-index:2; bottom:-4px; right:-4px;
+ display:grid; place-items:center; padding:0; width:44px; height:44px; min-width:44px; min-height:44px;
+ color:var(--orb-ink,#191c25); pointer-events:auto; touch-action:manipulation;
+ cursor:pointer; border:0; border-radius:50%; box-shadow:none; background:none;
+}
+.orbit-live .orbit-object-toggle::before {
+ content:""; position:absolute; inset:3px; z-index:-1;
+ border-radius:inherit; background:var(--orb-wash,#ebeae5);
+}
+.orbit-live .orbit-object-toggle[aria-pressed=true] svg { margin-left:2px }
+.orbit-live .orbit-object-toggle:focus-visible { outline:2px solid var(--orb-action,#c73218); outline-offset:-1px }
+@media (hover:hover) {
+ .orbit-live .orbit-object-toggle:hover::before { background:var(--orb-rule,#d9dad5) }
+}
+@media (prefers-reduced-motion:reduce) { .orbit-live .orbit-object-toggle { display:none } }
+.orbit-live[data-kind="opportunities"] .orbit-object-toggle { top:-6px; bottom:auto; right:-6px }
+@media (max-width: 700px) {
+ .orbit-live .orbit-object-toggle::before { inset:5px }
+ .orbit-live .orbit-object-toggle { right:-9px; bottom:-6px }
+ .orbit-live[data-kind="opportunities"] .orbit-object-toggle { right:-9px }
+ /* Keep the calendar's period buttons clear on 320px. Position its
+    printed mark at the bottom of the target, just under the pendulum. */
+ .orbit-live[data-kind="calendar"] .orbit-object-toggle { bottom:0; padding-top:10px }
+ .orbit-live[data-kind="calendar"] .orbit-object-toggle::before { inset:10px 5px 0 }
+ .orbit-live[data-kind="applications"] .orbit-object-toggle { left:-9px; right:auto; bottom:0; padding-top:10px }
+ .orbit-live[data-kind="applications"] .orbit-object-toggle::before { inset:10px 5px 0 }
+}

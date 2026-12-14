@@ -26,9 +26,19 @@ const entries: CatalogEntry[] = [
   {
     id: 'gazprom', title: 'Олимпиада школьников «Газпром»', organizer: 'ПАО «Газпром» и вузы-партнёры',
     tags: ['Математика', 'Химия', 'Информатика', 'Экономика', 'Техническое творчество'], description: 'Предметные и инженерные направления.',
-    date: '2027-01-15', dateLabel: 'отбор до 15 янв.', dateNote: 'С 1 ноября по 15 января — отбор по математике, химии, ИКТ, экономике и инженерному профилю. Срок по физике уточняй отдельно.',
-    source: 'https://olymp.bmstu.ru/ru/gazprom', mark: 'Г', tone: 'blue',
-    stages: [{ id: 'qualifying', title: 'Отбор по пяти профилям', start: '2026-11-01', end: '2027-01-15', dateLabel: '1 ноября — 15 января', kind: 'round' }],
+    date: '2027-01-15', dateLabel: 'отбор до 15 янв.', checkedAt: '14 декабря 2026',
+    dateNote: '8–11 классы и СПО после 9 класса. В СПО — только 1–2 курсы. Шесть профилей, одна регистрация. До 15 января — отдельная работа по каждому выбранному профилю. Класс участия сохраняется до финала. Допуск и выбор площадки — по профилю.',
+    source: 'https://gazprom.etu.ru/#/schedule', mark: 'Г', tone: 'blue',
+    stages: [
+      { id: 'registration', title: 'Регистрация', start: '2026-10-10', end: '2027-01-15', dateLabel: '10 октября — 15 января', kind: 'registration' },
+      { id: 'qualifying', title: 'Отбор · отдельная работа по каждому профилю', start: '2026-11-01', end: '2027-01-15', dateLabel: '1 ноября — 15 января', kind: 'round' },
+      { id: 'final-engineering', title: 'Финал · инженерное дело', start: '2027-01-30', dateLabel: '30 января', kind: 'final' },
+      { id: 'final-chemistry', title: 'Финал · химия', start: '2027-01-31', dateLabel: '31 января', kind: 'final' },
+      { id: 'final-economics', title: 'Финал · экономика', start: '2027-02-06', dateLabel: '6 февраля', kind: 'final' },
+      { id: 'final-informatics', title: 'Финал · ИКТ', start: '2027-02-20', dateLabel: '20 февраля', kind: 'final' },
+      { id: 'final-physics', title: 'Финал · физика', start: '2027-02-21', dateLabel: '21 февраля', kind: 'final' },
+      { id: 'final-math', title: 'Финал · математика', start: '2027-02-28', dateLabel: '28 февраля', kind: 'final' },
+    ],
   },
   {
     id: 'herzen-pedagogy', title: 'Герценовская · образование и педагогика', organizer: 'РГПУ имени А. И. Герцена',
@@ -194,7 +204,7 @@ for (const [id, subject, tag, page, deadline, time, start, end, registrationStar
   })
 }
 
-export const newOlympiads: Opportunity[] = entries.map(({ stages: _stages, ...entry }) => ({ ...entry, checkedAt: '6 ноября 2026', category: 'Олимпиады' }))
+export const newOlympiads: Opportunity[] = entries.map(({ stages: _stages, ...entry }) => ({ ...entry, checkedAt: entry.checkedAt ?? '6 ноября 2026', category: 'Олимпиады' }))
 export const newOlympiadSchedules = Object.fromEntries(entries.flatMap(({ id, stages }) => stages ? [[id, stages] as const] : []))
 export const newRegistrationWindows = entries.flatMap(({ id, stages }) => (stages || []).flatMap(stage =>
   stage.kind === 'registration' && stage.end ? [{ id, start: stage.start, end: stage.end, closesAt: stage.closesAt, label: stage.dateLabel }] : [],

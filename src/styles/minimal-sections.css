@@ -170,3 +170,17 @@
 }
 .faq-list .faq-item:focus-within { border-color: #dca69a; }
 @media(prefers-reduced-motion:reduce) { .faq-list .faq-item { transition: none; }.faq-list .faq-item:hover { transform: none; } }
+
+.journey-card .journey-screen {
+  height: auto;
+  padding: clamp(12px, 2vw, 32px);
+  background: #dce8e1;
+}
+.journey-calendar .journey-screen { background: #f3dfce; }
+.journey-screen img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 7px;
+  box-shadow: 0 6px 18px #241d1514, 0 0 0 1px #241d150d;
+}

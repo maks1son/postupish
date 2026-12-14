@@ -1,0 +1,430 @@
+/* Mobile edition. Keep the paper edge aligned with the season, including
+   the safe side of a notched landscape viewport. */
+@media (max-width: 1080px) {
+  .orbit-root {
+    --orb-gap: max(clamp(20px, 3.8vw, 72px), env(safe-area-inset-left), env(safe-area-inset-right));
+  }
+  .orbit-root.records-sheet .records-fields input:not([type="file"]),
+  .orbit-root :is(.ex-choose, .orb-desk-search, .records-search, .records-file, .records-fields, .records-filters) :is(input, select) {
+    font-size: max(1rem, 16px);
+  }
+}
+@media (max-width: 1080px), (any-pointer: coarse) {
+  .orbit-root .season-cal-face :is(.season-cal-toolbar .season-cal-filter, .season-cal-periods) button { min-inline-size: 44px; }
+  .orbit-root .season-cal-periods button:last-child { justify-content: center; }
+}
+@media (max-width: 700px) {
+  .orbit-root {
+    --orb-gap: max(clamp(16px, 5vw, 24px), env(safe-area-inset-left), env(safe-area-inset-right));
+  }
+  .orbit-root .season-cal-face .season-cal-periods { gap: clamp(7px, 7vw - 15.5px, 16px); }
+  .orbit-root .season-cal-toolbar .season-cal-filter { flex-wrap: wrap; row-gap: 0; }
+  .orbit-root .season-cal-toolbar .season-cal-filter button { flex: none; }
+  .orbit-root .season-cal-face .orbit-live .orbit-object-toggle { bottom: 0; }
+  .orbit-root .ex-page .ex-choose select { padding-inline: 8px 22px; }
+}
+
+/* One spotlight at a time. The sun rises next to a large personal greeting;
+   the profile instead pairs portrait and instrument on one compact line. */
+@media (max-width: 700px) and (min-height: 530px) {
+  .orbit-root .my-day {
+    grid-template-columns: min-content minmax(112px, 1fr);
+  }
+  .orbit-root .my-day-object { height: clamp(120px, min(40vw, 20svh), 205px); }
+  .orbit-root .my-hello {
+    min-width: 45vw;
+    max-width: calc(100vw - 2 * var(--orb-gap) - 118px);
+  }
+  .orbit-root .my-hello .orbit-title { font-size: min(8.4vw, 3rem); overflow-wrap: break-word; }
+  .orbit-root .my-hello .orbit-title::first-line { font-size: 1.16em; }
+  .orbit-root .my-hello .orbit-kicker { font-size: .75rem; }
+  .orbit-root .my-focus { margin-top: 16px; }
+  .orbit-root .my-focus .orbit-heading { font-size: clamp(1.375rem, 6.5vw, 2rem); }
+  .orbit-root .my-focus .my-cta { justify-content: space-between; }
+  .orbit-root .my-focus .my-cta .orbit-action { flex: 1 1 auto; justify-content: space-between; }
+  .orbit-root .my-profile-head .orbit-title { font-size: min(8.7vw, 2.75rem); }
+  .orbit-root .my-profile-object { grid-row: 1 / span 2; height: clamp(128px, 38vw, 196px); }
+  .orbit-root .my-profile-head .my-photo { grid-column: 1; align-self: center; gap: 10px; }
+  .orbit-root .my-photo .my-avatar { width: clamp(44px, 12.5vw, 60px); height: clamp(44px, 12.5vw, 60px); }
+  .orbit-root .my-photo .my-photo-tools { min-width: 0; }
+  .orbit-root .my-photo .my-link { font-size: .875rem; text-align: left; }
+  .orbit-root .orb-ledger:not([data-empty]) .orb-desk-titles .orbit-title,
+  .orbit-root .season-cal-face .orbit-title { font-size: min(8.8vw, 2.625rem); }
+  .orbit-root .ex-intro-title .orbit-title { font-size: min(8.1vw, 2.75rem); }
+}
+@media (max-width: 360px) {
+  .orbit-root .my-hello .orbit-kicker { font-size: .6875rem; letter-spacing: .04em; }
+  .orbit-root .my-profile-head { column-gap: 4px; }
+  .orbit-root .my-profile-head .my-photo { gap: 8px; }
+}
+@media (max-width: 700px) and (max-height: 640px) {
+  .orbit-root .my-focus { margin-top: 10px; }
+  .orbit-root .my-focus .my-cta { margin-top: 12px; }
+  .orbit-root .my-focus .my-cta .orbit-action { padding-inline: 12px; }
+}
+
+/* Opening spread. Keep the bookmark, progress and form on one unbroken page.
+   The open book yields to subject choices on the long second step. */
+@media (max-width: 700px) and (min-height: 530px), (max-width: 900px) and (min-height: 925px) {
+  .orbit-root .p-welcome:not(.p-step-2) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(135px, 1fr) repeat(4, auto);
+    min-height: min(1050px, 100svh - var(--orb-head) - env(safe-area-inset-top));
+    padding-block: clamp(8px, 2svh, 24px) max(5svh, env(safe-area-inset-bottom) + 8px);
+    max-width: 590px;
+  }
+  .orbit-root .p-welcome:not(.p-step-2) .p-stepper {
+    grid-area: 1 / 1;
+    margin-bottom: 0;
+  }
+  .orbit-root .p-welcome:not(.p-step-2) .p-stepper > span:first-child { width: auto; margin-right: auto; }
+  .orbit-root .p-welcome:not(.p-step-2) .orbit-welcome-object {
+    grid-area: 2 / 1;
+    width: 100%;
+    max-width: 530px;
+    height: 100%;
+  }
+  .orbit-root .p-welcome:not(.p-step-2) h1 {
+    font-size: min(9.5vw, 3.125rem);
+    max-width: none;
+  }
+  .orbit-root .p-welcome:not(.p-step-2) .p-subtitle {
+    margin-top: 10px;
+    max-width: 42ch;
+  }
+  .orbit-root .p-step-1 .p-intro-fields { margin-top: 20px; }
+  .orbit-root .p-welcome:not(.p-step-2) .p-welcome-actions { gap: 8px clamp(8px, 3.2vw, 20px); }
+  .orbit-root .p-welcome:not(.p-step-2) .p-welcome-actions .p-action {
+    flex: 1 1 auto;
+    min-height: 48px;
+    justify-content: space-between;
+    padding-inline: clamp(10px, 4.25vw, 16px);
+  }
+  .orbit-root .p-welcome:not(.p-step-2) .p-text-button { margin-left: 0; }
+}
+@media (max-width: 700px) and (min-height: 530px) and (max-height: 630px) {
+  .orbit-root .p-welcome:not(.p-step-2) { padding-top: 8px; }
+  .orbit-root .p-step-1 .p-intro-fields { margin-top: 15px; gap: 12px; }
+  .orbit-root .p-welcome:not(.p-step-2) .p-welcome-actions { margin-top: 16px; }
+}
+@media (max-width: 700px) and (min-height: 746px), (max-width: 900px) and (min-height: 925px) {
+  .orbit-root .p-welcome:not(.p-step-2) h1 { font-size: min(12.5vw, 4rem); }
+  .orbit-root .p-welcome:not(.p-step-2) h1 em { display: block; }
+}
+@media (max-width: 900px) and (min-height: 850px) {
+  .orbit-root .p-step-1 .p-intro-fields { margin-top: 24px; }
+  .orbit-root .p-welcome:not(.p-step-2) .p-welcome-actions { margin-top: 24px; }
+}
+
+@media (max-width: 700px) and (min-height: 530px) {
+  .orbit-root .p-welcome.p-step-3 h1 { font-size: min(7.5vw, 2.5rem); }
+  .orbit-root .p-welcome.p-step-3 {
+    grid-template-rows: auto minmax(112px, 1fr) repeat(4, auto);
+    padding-block-end: 8px;
+  }
+  .orbit-root .p-welcome.p-step-3 .p-welcome-actions { margin-top: 12px; column-gap: 8px; }
+  .orbit-root .p-welcome.p-step-3 .p-welcome-actions .p-action { padding-inline: 9px; gap: 5px; }
+  .orbit-root .p-welcome.p-step-2 .p-stepper {
+    grid-area: 1 / 1 / auto / -1;
+    margin-bottom: 4px;
+  }
+  .orbit-root .p-step-2 .p-stepper > span:first-child { width: auto; margin-right: auto; }
+  .orbit-root .p-welcome.p-step-2 .orbit-welcome-object { grid-area: 2 / 2; height: clamp(112px, 33vw, 164px); }
+  .orbit-root .p-welcome.p-step-2 h1 { align-self: center; font-size: min(8.7vw, 2.75rem); }
+  .orbit-root .p-welcome.p-step-2 .p-subtitle { margin-top: 6px; }
+  .orbit-root .p-welcome.p-step-2 .p-welcome-actions .p-action { flex: 1 1 auto; }
+}
+@media (max-width: 700px) and (min-height: 746px) {
+  .orbit-root .p-welcome.p-step-3 h1 { font-size: min(11vw, 3rem); }
+}
+
+/* A short landscape device is a small book in its own right: the controls
+   belong to the right thumb and the scene retains the facing page. */
+@media (min-width: 540px) and (max-width: 1080px) and (max-height: 529px) {
+  .orbit-root .p-welcome.p-step-1 {
+    max-width: 920px;
+    grid-template: auto auto minmax(68px, 1fr) auto / minmax(0, 1fr) minmax(278px, 1.3fr);
+    gap: 0 var(--orb-gutter);
+    min-height: calc(100svh - var(--orb-head) - env(safe-area-inset-top));
+    padding-block: 4px max(8px, env(safe-area-inset-bottom));
+  }
+  .orbit-root .p-step-1 .p-stepper {
+    grid-area: 1 / 1;
+    margin-bottom: 6px;
+    align-self: end;
+    gap: 3px 9px;
+    font-size: .6875rem;
+  }
+  .orbit-root .p-step-1 .p-stepper > span:first-child { width: 100%; }
+  .orbit-root .p-step-1 h1 {
+    grid-area: 2 / 1;
+    font-size: clamp(1.875rem, 5vw, 2.5rem);
+    align-self: start;
+  }
+  .orbit-root .p-step-1 h1 em { display: block; }
+  .orbit-root .p-step-1 .orbit-welcome-object {
+    grid-area: 3 / 1 / span 2;
+    height: 100%;
+    max-width: 330px;
+  }
+  .orbit-root .p-step-1 .p-subtitle {
+    grid-area: 1 / 2;
+    font-size: .875rem;
+    line-height: 1.32;
+    margin-top: 0;
+    align-self: end;
+  }
+  .orbit-root .p-step-1 .p-intro-fields {
+    grid-area: 2 / 2 / span 2;
+    margin-top: 8px;
+    row-gap: 8px;
+  }
+  .orbit-root .p-step-1 .p-intro-fields label > :is(input, select) { margin-top: 3px; height: 44px; }
+  .orbit-root .p-step-1 .p-welcome-actions { grid-area: 4 / 2; gap: 8px; margin-block: 8px 0; }
+  .orbit-root .p-step-1 .p-welcome-actions .p-action { flex: 1 1 auto; min-height: 44px; font-size: .875rem; gap: 6px; padding-inline: 12px; }
+  .orbit-root .p-step-1 .p-text-button { margin-left: auto; font-size: .875rem; }
+
+  .orbit-root .p-welcome:not(.p-step-1) {
+    grid-template-columns: minmax(0, 1fr) minmax(284px, 1.48fr);
+    gap: 0 16px;
+    padding-block: 4px max(8px, env(safe-area-inset-bottom));
+    min-height: calc(100svh - var(--orb-head) - env(safe-area-inset-top));
+  }
+  .orbit-root .p-welcome:not(.p-step-1) .p-stepper {
+    grid-area: 1 / 1;
+    margin-bottom: 4px;
+    font-size: .6875rem;
+    gap: 3px 6px;
+  }
+  .orbit-root .p-welcome:not(.p-step-1) h1 {
+    grid-area: 2 / 1;
+    font-size: clamp(1.625rem, 4.65vw, 2.5rem);
+    align-self: start;
+  }
+  .orbit-root .p-welcome:not(.p-step-1) .orbit-welcome-object {
+    grid-area: 3 / 1;
+    align-self: start;
+    height: clamp(112px, 42svh, 196px);
+  }
+  .orbit-root .p-welcome:not(.p-step-1) .p-subtitle {
+    grid-area: 1 / 2;
+    margin: 0;
+    font-size: .875rem;
+    line-height: 1.28;
+  }
+  .orbit-root .p-welcome:not(.p-step-1) > :is(.p-subjects, .ex-picker, .p-goals) {
+    grid-area: 2 / 2 / span 2;
+    align-self: start;
+    margin-top: 6px;
+  }
+  .orbit-root .p-welcome:not(.p-step-1) > :is(.p-more-interests, .p-custom-interest, .p-welcome-actions) { grid-column: 2; }
+  .orbit-root .p-welcome.p-step-2 .orbit-interest-search { grid-area: 2 / 2; }
+  .orbit-root .p-welcome.p-step-2 .orbit-interest-search ~ .p-subjects { grid-area: 3 / 2; }
+  .orbit-root .p-welcome:not(.p-step-1) .p-welcome-actions {
+    position: sticky;
+    z-index: 3;
+    bottom: 0;
+    background: var(--orb-paper);
+    border-top: 1px solid var(--orb-rule);
+    margin-top: 6px;
+    padding-block: 4px max(4px, env(safe-area-inset-bottom));
+    column-gap: 6px;
+  }
+  .orbit-root .p-welcome:not(.p-step-1) .p-welcome-actions .p-action { padding-inline: 8px; font-size: .875rem; gap: 4px; flex: 1 1 auto; }
+  .orbit-root .p-welcome:not(.p-step-1) .p-text-button { font-size: .8125rem; padding: 0; margin-left: auto; }
+  .orbit-root .p-welcome .p-goals button { min-height: 46px; }
+
+  .orbit-root :is(.orbit-today, .orbit-profile) { padding-top: 6px; }
+  .orbit-root .my-profile-object { grid-row: 1 / span 2; height: clamp(112px, 42svh, 180px); }
+  .orbit-root .my-profile-head .my-photo { grid-column: 1; }
+  .orbit-root .my-day { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: 0 12px; }
+  .orbit-root .my-day-object { grid-area: 1 / 2 / span 2; height: clamp(128px, 44svh, 202px); }
+  .orbit-root .my-hello .orbit-title { font-size: clamp(1.625rem, 4.2vw, 2.375rem); }
+  .orbit-root .my-hello .orbit-kicker { font-size: .6875rem; margin-bottom: 4px; }
+  .orbit-root .my-focus { grid-column: 1; margin-top: 10px; }
+  .orbit-root .my-focus .orbit-heading { font-size: clamp(1.25rem, 3vw, 1.625rem); }
+  .orbit-root .my-focus .my-focus-deadline { margin-top: 4px; font-size: .9375rem; gap: 2px 6px; }
+  .orbit-root .my-focus .my-focus-tip { margin-top: 4px; font-size: .875rem; line-height: 1.3; }
+  .orbit-root .my-focus .my-local-time { font-size: .8125rem; line-height: 1.3; }
+  .orbit-root .my-focus .my-cta { margin-top: 10px; }
+  .orbit-root .my-focus .my-cta .orbit-action { font-size: .875rem; padding-inline: 12px; }
+}
+
+/* Tablets in landscape can cross the desktop rail breakpoint. */
+@media (any-pointer: coarse) {
+  .orbit-root .season-page .season-entry-main h3 button { min-height: 44px; }
+  .orbit-root .my-uni-tabs button { min-inline-size: 44px; }
+}
+
+/* The title opens the card; ↗ belongs to the site. */
+@container season (width < 620px) {
+  .orbit-root .season-page .season-entry-calendar { margin-bottom: 0; }
+  .orbit-root .season-page .season-entry-actions :is(.season-primary, .season-secondary) {
+    font-size: clamp(.8125rem, 3.65vw, .9375rem);
+    line-height: 1.28;
+  }
+  .orbit-root .season-page .season-entry-actions .season-secondary { color: var(--orb-ink); }
+  .orbit-root .season-page .season-facts button { font-size: .8125rem; }
+  .orbit-root .season-page .season-facts-open a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+}
+@media (max-width: 1080px) {
+  .orbit-root .season-page .season-entry-main h3 button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    gap: 12px;
+  }
+  .orbit-root .season-page .season-entry-main h3 button::after {
+    content: "";
+    flex: none;
+    width: .34em;
+    height: .34em;
+    margin-right: .18em;
+    color: var(--orb-muted);
+    border-right: 1.5px solid;
+    border-top: 1.5px solid;
+    rotate: 45deg;
+  }
+}
+
+/* Put the action beside the deadline in landscape. The two rows of
+   schedule controls above it need to fit without breaking a heading. */
+@media (min-width: 540px) and (max-width: 1080px) and (max-height: 529px) {
+  .orbit-root .season-page .season-list-head { min-height: 30px; font-size: .8125rem; }
+  .orbit-root .season-page .season-entry {
+    grid-template:
+      "date actions" auto
+      "item actions" auto
+      "links actions" auto
+      "extra extra" auto / minmax(0, 1fr) clamp(155px, 25vw, 222px);
+    column-gap: 16px;
+    padding-block: 10px 6px;
+  }
+  .orbit-root .season-page .season-entry-actions {
+    align-self: start;
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 6px;
+    row-gap: 0;
+  }
+  .orbit-root .season-page .season-entry-calendar { margin-block: -6px 0; }
+}
+
+/* Follow the default reading size: the same handset can have room for a
+   different number of words, without any change in pixel width. */
+@media (width < 20em) {
+  .orbit-root .season-cal-page .season-cal-face {
+    grid-template-areas: "title figure" "periods periods" "tools tools";
+  }
+  .orbit-root .season-cal-page .season-cal-face .orbit-title { font-size: min(1.5rem, 9.5vw); }
+  .orbit-root .season-cal-face .orb-desk-titles { grid-template-columns: minmax(0, 1fr); }
+  .orbit-root .season-cal-face .season-cal-controls {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+  }
+  .orbit-root .season-cal-face .season-cal-long, .orbit-root .season-cal-toolbar .season-cal-wide { display: none; }
+  .orbit-root .season-cal-face .season-cal-brief { display: inline; }
+  .orbit-root .season-cal-face .season-cal-month-picker { white-space: normal; text-align: center; }
+  .orbit-root .season-cal-face .season-cal-periods { justify-content: space-between; }
+  .orbit-root .season-cal-face .season-cal-periods button { white-space: nowrap; flex: none; }
+  .orbit-root .season-cal-toolbar .season-cal-filter { column-gap: .4rem; }
+  .orbit-root .season-page .season-entry-actions { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .orbit-root .my-profile-form .my-fields label:nth-child(n+3) { grid-column: 1 / -1; }
+  .orbit-root .p-step-1 .p-intro-fields .p-field-pair { grid-template-columns: minmax(0, 1fr); }
+}
+@media (width < 20em) and (min-height: 510px) {
+  .orbit-root .p-step-1 .p-welcome-actions {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    padding-block: 8px max(8px, env(safe-area-inset-bottom));
+  }
+  .orbit-root .p-welcome.p-step-1 .p-welcome-actions .p-action { padding-inline: 9px; gap: 5px; }
+  .orbit-root .p-welcome.p-step-1 .p-welcome-actions .p-text-button { text-wrap: balance; }
+  .orbit-root .p-step-1 .p-intro-fields :is(input, select) { scroll-margin-block-end: 5rem; }
+}
+@media (width < 17.5em) {
+  .orbit-root .orbit-today .my-entry-open {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 8px;
+  }
+  .orbit-root .my-entry-open .my-time { display: flex; grid-area: 2 / 1; align-items: baseline; gap: 8px; }
+  .orbit-root .my-entry-open svg { grid-area: 1 / 2; }
+  .orbit-root .orb-ledger .orb-ledger-identity h2 { font-size: min(1.125rem, 6.45vw); }
+  .orbit-root .orb-ledger .orb-ledger-tools { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .orbit-root .orb-ledger .orb-desk-tabs { overflow-x: auto; gap: .5rem; }
+  .orbit-root .orb-ledger .orb-desk-tabs button {
+    display: grid;
+    flex: none;
+    align-content: center;
+    justify-items: start;
+    min-inline-size: 44px;
+    gap: 2px;
+    padding-block: 6px;
+  }
+}
+@media (width < 15em) {
+  .orbit-root .orb-ledger .orb-ledger-entry { grid-template-columns: minmax(0, 1fr); }
+}
+@media (width < 18em), (min-width: 540px) and (width < 33em) and (max-height: 510px) {
+  .orbit-root .season-cal-page .season-cal-legend {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(max-content, 1fr));
+    gap: 0 .4rem;
+  }
+  .orbit-root .season-cal-legend .season-cal-key-deadline { margin-left: 0; }
+  .orbit-root .season-cal-cell[aria-current] time::after { left: auto; right: -3px; top: -.1em; }
+}
+@media (min-width: 540px) and (width < 34em) and (max-height: 529px) {
+  .orbit-root .season-cal-page .season-cal-face .orb-desk-titles {
+    align-items: start;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .orbit-root .season-cal-page .season-cal-controls > .orbit-icon { flex: none; }
+  .orbit-root .season-cal-page .season-cal-controls .season-cal-month-picker { flex: none; }
+  .orbit-root .orb-ledger .orb-ledger-columns { display: none; }
+  .orbit-root .orb-ledger .orb-ledger-entry { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+  .orbit-root .orb-ledger .orb-ledger-identity {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .orbit-root .records-card .records-card-footer { flex-wrap: wrap; }
+  .orbit-root .records-card-footer .records-card-open-modal-btn { flex: none; }
+  .orbit-root .season-page .season-entry { grid-template-columns: minmax(0, 1fr) min(10.5rem, 44%); }
+  .orbit-root .p-welcome.p-step-1 h1 { font-size: min(1.875rem, 5.8vw); }
+  .orbit-root .p-welcome:not(.p-step-1) h1 { font-size: min(1.625rem, 5.25vw); }
+  .orbit-root .p-step-1 .p-intro-fields .p-field-pair { grid-template-columns: minmax(0, 1fr); }
+  .orbit-root .p-step-1 .p-intro-fields label :is(input, select) { height: auto; padding-block: 6px; }
+}
+@media (min-width: 701px) and (max-width: 1080px) and (width < 39em) {
+  .orbit-root .orb-ledger .orb-ledger-identity h2 { font-size: min(1.125rem, 2.85vw); }
+  .orbit-root .orb-ledger .orb-desk-tools { flex-direction: column; align-items: stretch; gap: 0; }
+  .orbit-root .orb-ledger .orb-ledger-tools { justify-content: space-between; border-top: 1px solid var(--orb-rule); }
+  .orbit-root :is(.orb-ledger, .season-cal-face) .orb-desk-search input { width: min(10rem, 27vw); }
+  .orbit-root .season-cal-page .season-cal-face { grid-template-columns: minmax(0, 1fr); }
+  .orbit-root .season-cal-face .season-cal-periods { grid-row: 2; }
+  .orbit-root .season-cal-face .season-cal-toolbar { grid-row: 3; }
+  @container season (620px <= width < 780px) {
+    .orbit-root .season-page .season-entry { grid-template-columns: minmax(0, 1fr) max(185px, 9.5rem); }
+  }
+}
+@media (min-width: 751px) and (width < 39em) and (min-height: 530px) {
+  .orbit-root .orbit-today .my-day {
+    grid-template-columns: minmax(0, 3.8fr) minmax(112px, 2.4fr) minmax(300px, 4.2fr);
+  }
+}
+@media (min-width: 701px) and (max-width: 900px) and (min-height: 925px) and (width < 39em) {
+  .orbit-root .p-welcome.p-step-1 { max-width: max(590px, 28rem); }
+}
+@media (min-width: 540px) and (max-width: 620px) and (max-height: 510px) and (width >= 34em) {
+  .orbit-root .orb-ledger .orb-ledger-entry { grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr) minmax(0, .92fr); }
+}

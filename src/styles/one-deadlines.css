@@ -1,0 +1,31 @@
+.orbit-root .one-calendar-back {
+  width: fit-content;
+  gap: 6px;
+  min-height: 44px;
+  font-size: .9375rem;
+  color: var(--orb-action);
+}
+.orbit-root .season-cal-event .one-calendar-back { margin-block: -10px 0; }
+.orbit-root .season-cal-stage .one-condition,
+.orbit-root .orb-ledger-entry .one-condition,
+.orbit-root .one-condition { color: var(--orb-warn); line-height: 1.36; font-size: .875rem; text-wrap: pretty; }
+@media (max-width: 1080px) {
+  /* The compact navigation already includes the same return target. */
+  .orbit-root .season-cal-page .one-calendar-back { display: none; }
+}
+.orbit-root .ex-timeline li small.one-condition { color: var(--orb-warn); }
+.orbit-root .season-cal-event-top + .one-condition { margin-block: 6px; }
+.orbit-root .ex-name .one-condition { display: block; font-size: .8125rem; }
+.orbit-root .ex-comparison .one-condition { display: block; margin-block-start: 4px; }
+.orbit-root .season-cal-agenda .one-calendar-note {
+  border-top: 1px solid var(--orb-rule);
+  padding-block: 14px;
+}
+.orbit-root .one-calendar-note .orb-desk-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--orb-ink);
+  text-align: left;
+}

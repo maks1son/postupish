@@ -1,0 +1,47 @@
+/* Each search control labels a group. Its border alone used to be the
+   only focus cue, indistinguishable from an active tab in the ledger. */
+.orbit-root :is(.ex-query, .season-search, .orb-desk-search, .orbit-interest-field):has(input:focus-visible) {
+  outline: 2px solid var(--orb-accent);
+  outline-offset: 3px;
+}
+
+/* A sliver of an offscreen button counts as visible to some browsers.
+   While tabbing, snap to that label alone. Touch scrolling is unchanged. */
+.orbit-root .season-page :is(.season-track, .season-filter-row):has(button:focus-visible) {
+  scroll-snap-type: x mandatory;
+}
+.orbit-root .season-page :is(.season-track, .season-filter-row) button:focus-visible {
+  scroll-snap-align: center;
+}
+.orbit-root .season-page .season-track:has(button:focus-visible) button:not(:focus-visible) {
+  scroll-snap-align: none;
+}
+
+.orbit-root .season-entry-main h3 button { min-height: 28px; }
+.orbit-root .season-cal-toolbar .season-cal-filter button,
+.orbit-root .season-cal-periods button { min-inline-size: 30px; }
+
+/* Dates outside the chosen month remain subordinate by size and weight
+   rather than low contrast. No effect on clickable dates or deadlines. */
+.orbit-root .season-cal-cell.season-cal-outside { opacity: 1; color: var(--orb-hint); }
+.orbit-root .season-cal-outside time { font: 450 .8em/1.35 var(--orb-font); }
+.orbit-root :is(.season-cal-cell, .season-track button)[aria-pressed="true"]:focus-visible {
+  outline-color: var(--orb-moon);
+}
+
+/* Keep the Russian month label; native month fields use the browser's
+   locale and can be wider than their compact display. The wrapper is
+   the visible keyboard target, with room below the 320 px heading. */
+.orbit-root .season-cal-month-picker:focus-within { outline-offset: 0; }
+.orbit-root .season-cal-month-picker:focus-within strong {
+  text-decoration: underline;
+  text-underline-offset: .22em;
+}
+
+@media (forced-colors: active) {
+  .orbit-root :is(.ex-query, .season-search, .orb-desk-search, .orbit-interest-field):has(input:focus-visible),
+  .orbit-root .season-cal-month-picker:focus-within,
+  .orbit-root :is(.season-cal-cell, .season-track button)[aria-pressed="true"]:focus-visible {
+    outline-color: Highlight;
+  }
+}

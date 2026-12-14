@@ -35,14 +35,18 @@ const campusGallery: Partial<Record<number, { src: string; file: string }[]>> = 
 
 function CampusImage({ src, file, name }: { src: string; file: string; name: string }) {
   const [failed, setFailed] = useState(false)
-  if (failed) return null
+  if (failed) return <p className="orbit-meta">Фото недоступно. <a href={'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(file)} target="_blank" rel="noreferrer">Источник ↗</a></p>
   return <figure className="raex-campus-shot">
-    <img src={src} alt={name} loading="lazy" decoding="async" onError={() => setFailed(true)} />
+    <img src={src} alt={name} referrerPolicy="no-referrer" loading="lazy" decoding="async" onError={() => setFailed(true)} />
     <figcaption><a href={`https://commons.wikimedia.org/wiki/File:${encodeURIComponent(file)}`}
       target="_blank" rel="noreferrer">Автор и лицензия ↗</a></figcaption>
   </figure>
 }
 
 export default function RaexGallerySupplement({ rank, name }: { rank: number; name: string }) {
-  return campusGallery[rank]?.map(photo => <CampusImage key={photo.file} {...photo} name={name} />)
+  const [opened, setOpened] = useState(false)
+  return <details className="ex-supplement" onToggle={event => setOpened(event.currentTarget.open)}>
+    <summary>Фото кампуса на Wikimedia</summary>
+    {opened && <div>{campusGallery[rank]?.map(photo => <CampusImage key={photo.file} {...photo} name={name} />)}</div>}
+  </details>
 }

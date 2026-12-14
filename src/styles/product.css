@@ -219,3 +219,7 @@
 .p-subjects button.is-selected,.p-goals button.is-selected{background:#eeeee6}
 .p-step-count{background:#eeeee6}.p-onboarding{background:#f5f5f3}
 .p-icon-button:hover{background:#eeeee7}
+
+/* Seven navigation items still fit on shorter laptops; the panel itself can scroll. */
+.p-sidebar{overflow-y:auto;overscroll-behavior:contain}
+@media(max-height:790px){.p-sidebar nav{gap:4px}.p-sidebar nav button{min-height:48px;padding-block:10px}}

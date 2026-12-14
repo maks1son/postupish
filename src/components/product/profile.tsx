@@ -1,8 +1,22 @@
-import { useRef, useState, type ChangeEvent, type FormEvent } from 'react'
-import { Camera, Check, Sparkles, Trash2, UserRound } from 'lucide-react'
+import { useEffect, useLayoutEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
+import { Camera, Check, ChevronDown, Trash2, UserRound } from 'lucide-react'
 import type { Profile } from './product-app'
-import { interestOptions } from './opportunities-data'
-import '@/styles/records.css'
+import { InterestChoices } from './orbit/interest-choices'
+import UniversityPicker from './university-picker'
+import { universities } from './universities'
+import { LiveObject } from './orbit/live-object'
+import { schoolGrades } from './orbit/records-model'
+import { sitePath } from '@/lib/site-path'
+import '@/styles/one-profile.css'
+
+type Draft = Pick<Profile, 'name' | 'grade' | 'region' | 'format' | 'goal' | 'avatar' | 'interests' | 'universityIds'> & { custom: string }
+// Leaving the profile for another section must not publish half-finished
+// choices to the rest of the cabinet. Keep the draft in this tab only,
+// and only for the exact version of the profile the student started from.
+const localDrafts = new WeakMap<Profile, Draft>()
+function initialDraft({ name, grade, region, format, goal, avatar, interests, universityIds }: Profile): Draft {
+  return { name, grade, region, format, goal, avatar, interests, universityIds, custom: '' }
+}
 
 async function resizeAvatar(file: File): Promise<string> {
   const url = URL.createObjectURL(file)
@@ -32,26 +46,62 @@ async function resizeAvatar(file: File): Promise<string> {
 export default function ProfilePage({
   profile,
   onSave,
+  saveFailed = false,
   isPlus = false,
   onTogglePlus,
 }: {
   profile: Profile
   onSave: (changes: Partial<Profile>) => void
+  saveFailed?: boolean
   isPlus?: boolean
   onTogglePlus?: (active: boolean) => void
 }) {
-  const [interests, setInterests] = useState(profile.interests)
-  const [custom, setCustom] = useState('')
-  const [notice, setNotice] = useState('')
+  const [draft, setDraft] = useState<Draft>(() => localDrafts.get(profile) ?? initialDraft(profile))
+  const { interests, universityIds, avatar, custom } = draft
+  const [notice, setNotice] = useState<'saved' | 'discarded' | ''>('')
   const [avatarError, setAvatarError] = useState('')
+  const [photoPending, setPhotoPending] = useState(false)
+  const [choicesRevision, setChoicesRevision] = useState(0)
+  const [showPicker, setShowPicker] = useState(false)
+  const [revision, setRevision] = useState(0)
+  const dirty = (['name', 'grade', 'region', 'format', 'goal', 'avatar'] as const).some(key =>
+    draft[key] !== profile[key]) || !!custom ||
+    interests.join('\0') !== profile.interests.join('\0') || universityIds.join('\0') !== profile.universityIds.join('\0')
+  const saveButton = useRef<HTMLButtonElement>(null)
   const avatarInputRef = useRef<HTMLInputElement>(null)
+  const photoRequest = useRef(0)
+  const targets = useRef<HTMLElement>(null)
+
+  useLayoutEffect(() => {
+    if (dirty) localDrafts.set(profile, draft)
+    else localDrafts.delete(profile)
+  }, [dirty, draft, profile])
+  useEffect(() => {
+    if (!dirty && !saveFailed) return
+    const warn = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = true }
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [dirty, saveFailed])
+
+  function edit(changes: Partial<Draft>) {
+    setDraft(current => ({ ...current, ...changes }))
+    setNotice('')
+  }
+
+  // On a short screen the newly revealed options can otherwise sit entirely
+  // behind the sticky Save action. Move only as far as the expanded field needs.
+  useLayoutEffect(() => {
+    if (showPicker) targets.current?.scrollIntoView({ block: 'nearest', behavior: 'instant' })
+  }, [showPicker])
 
   async function handleAvatarChange(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]
     event.target.value = ''
     if (!file) return
+    const request = ++photoRequest.current
     setAvatarError('')
-    if (!/^image\/(png|jpe?g|webp|gif)$/i.test(file.type)) {
+    setPhotoPending(false)
+    if (!/^image\/(png|jpe?g|webp)$/i.test(file.type)) {
       setAvatarError('Выбери PNG, JPG или WebP.')
       return
     }
@@ -59,124 +109,151 @@ export default function ProfilePage({
       setAvatarError('Файл больше 10 МБ.')
       return
     }
+    setPhotoPending(true)
     try {
       const dataUrl = await resizeAvatar(file)
-      onSave({ avatar: dataUrl })
-      setNotice('Аватарка обновлена.')
+      if (request !== photoRequest.current) return
+      edit({ avatar: dataUrl })
+      setRevision(value => value + 1)
     } catch {
-      setAvatarError('Не удалось обработать изображение.')
+      if (request === photoRequest.current) setAvatarError('Не удалось обработать изображение.')
+    } finally {
+      if (request === photoRequest.current) setPhotoPending(false)
     }
   }
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const data = new FormData(event.currentTarget)
+    if (photoPending) return
     const selected = [...new Set([...interests, ...custom.split(',').map(value => value.trim()).filter(Boolean)])]
-    onSave({ name: String(data.get('name') || '').trim(), grade: String(data.get('grade') || ''), region: String(data.get('region') || '').trim(), format: String(data.get('format') || ''), interests: selected })
-    setInterests(selected); setCustom(''); setNotice('Профиль обновлён.')
+    const changes = {
+      name: draft.name.trim(), grade: draft.grade, region: draft.region.trim(),
+      format: draft.format, goal: draft.goal.trim(), interests: selected, universityIds, avatar,
+    }
+    onSave(changes)
+    setDraft({ ...changes, custom: '' })
+    setNotice('saved')
+    setAvatarError('')
+    setRevision(value => value + 1)
+    setChoicesRevision(value => value + 1)
+    setShowPicker(false)
   }
-  const initial = profile.name.trim().charAt(0).toUpperCase()
-  return <section className="records-page profile-page">
-    <header className="records-heading"><div><h1>Мой профиль</h1><p>Твои данные и круг интересов</p></div></header>
-    <p className="records-local">Сохраняется в этом браузере.</p>
-    <form className="records-form profile-form" onSubmit={submit}>
-      <div className="profile-avatar-row">
-        <button
-          type="button"
-          className="profile-avatar-circle"
-          onClick={() => avatarInputRef.current?.click()}
-          aria-label="Загрузить аватарку"
-        >
-          {profile.avatar ? (
-            <img src={profile.avatar} alt={profile.name ? `Аватар ${profile.name}` : 'Аватар профиля'} />
-          ) : initial ? (
-            <span className="profile-avatar-initial">{initial}</span>
-          ) : (
-            <UserRound size={32} strokeWidth={1.6} />
-          )}
-          <span className="profile-avatar-overlay" aria-hidden="true"><Camera size={16} /></span>
+
+  function discard() {
+    photoRequest.current++
+    setPhotoPending(false)
+    setAvatarError('')
+    setDraft(initialDraft(profile))
+    setNotice('discarded')
+    setShowPicker(false)
+    setChoicesRevision(value => value + 1)
+    saveButton.current?.focus({ preventScroll: true })
+  }
+
+  function toggleInterest(interest: string) {
+    edit({ interests: interests.includes(interest) ? interests.filter(value => value !== interest) : [...interests, interest] })
+    setRevision(value => value + 1)
+  }
+
+  function removePhoto() {
+    photoRequest.current++
+    setPhotoPending(false)
+    edit({ avatar: profile.avatar ? '' : profile.avatar })
+    setAvatarError('')
+    setRevision(value => value + 1)
+  }
+
+  const initial = Array.from(draft.name.trim())[0]?.toLocaleUpperCase('ru')
+  const selected = universities.filter(u => universityIds.includes(u.id))
+  const explainEconomics = interests.includes('Экономика') &&
+    !(interests.includes('Финграм') && interests.includes('Предпринимательство'))
+  const grades = [...new Set([...schoolGrades, profile.grade].filter(Boolean))]
+  const formats = [...new Set(['Онлайн', 'Очно', profile.format].filter(f => f && f !== 'Любой формат'))]
+  return <section className="orbit-page orbit-profile">
+    <header className="my-profile-head">
+      <h1 className="orbit-title">Мой профиль</h1>
+      <div className="my-profile-object">
+        <LiveObject kind="profile" count={interests.length} value={universityIds.length} revision={revision} completed={notice === 'saved' && !saveFailed} />
+      </div>
+      <div className="my-photo">
+        <button type="button" className="my-avatar" onClick={() => avatarInputRef.current?.click()} aria-label="Загрузить аватарку">
+          {avatar ? <img src={avatar} alt="" /> : initial || <UserRound size={32} strokeWidth={1.6} />}
+          <span aria-hidden="true"><Camera size={15} /></span>
         </button>
-        <div className="profile-avatar-info">
-          <strong>Фото профиля</strong>
-          <span>PNG, JPG или WebP · сохраняется локально</span>
-          <div className="profile-avatar-actions">
-            <button type="button" className="profile-avatar-btn" onClick={() => avatarInputRef.current?.click()}>
-              <Camera size={14} /> {profile.avatar ? 'Сменить фото' : 'Загрузить фото'}
+        <div>
+          <div className="my-photo-tools">
+            <button type="button" className="my-link" onClick={() => avatarInputRef.current?.click()}>
+              {avatar ? 'Сменить фото' : 'Загрузить фото'}
             </button>
-            {profile.avatar && (
-              <button
-                type="button"
-                className="profile-avatar-remove"
-                onClick={() => { onSave({ avatar: '' }); setNotice('Аватарка удалена.') }}
-              >
-                <Trash2 size={14} /> Удалить
-              </button>
-            )}
+            {avatar && <button type="button" className="my-link" onClick={removePhoto}><Trash2 size={16} /> Удалить</button>}
           </div>
-          {avatarError && <small className="profile-avatar-error">{avatarError}</small>}
+          {avatarError ? <small role="alert">{avatarError}</small> :
+            <small role="status">{photoPending ? 'Готовим фото…' : avatar !== profile.avatar
+              ? (avatar ? 'Сохрани профиль, чтобы сменить фото.' : 'Фото удалится после сохранения.')
+              : 'JPG, PNG или WebP до 10 МБ'}</small>}
         </div>
-        <input
-          ref={avatarInputRef}
-          type="file"
-          accept="image/png,image/jpeg,image/webp"
-          hidden
-          onChange={e => void handleAvatarChange(e)}
-        />
+        <input ref={avatarInputRef} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={event => void handleAvatarChange(event)} />
       </div>
-      <label>Имя<input name="name" autoComplete="given-name" maxLength={50} defaultValue={profile.name} /></label>
-      <label>Класс<select name="grade" defaultValue={profile.grade}><option value="">Не указан</option>{['9','10','11'].map(grade => <option key={grade} value={grade}>{grade} класс</option>)}</select></label>
-      <label>Город или область<input name="region" maxLength={80} defaultValue={profile.region} /></label>
-      <label>Формат<select name="format" defaultValue={profile.format}><option value="">Любой формат</option><option>Онлайн</option><option>Очно</option><option>Любой формат</option></select></label>
-      <fieldset className="profile-interests"><legend>Что тебе интересно</legend><p>Выбирай любые направления вместе.</p><div>{[...new Set([...interestOptions, ...interests])].map(interest => <button type="button" key={interest} aria-pressed={interests.includes(interest)} onClick={() => { setInterests(values => values.includes(interest) ? values.filter(value => value !== interest) : [...values, interest]); setNotice('') }}>{interests.includes(interest) && <Check size={15} />}{interest}</button>)}</div></fieldset>
-      <label className="profile-custom">Свой интерес<input maxLength={120} placeholder="Можно несколько, через запятую" value={custom} onChange={event => setCustom(event.target.value)} /></label>
-      <div className="records-actions"><button className="records-primary">Сохранить профиль</button><span role="status">{notice}</span></div>
+    </header>
+    <hr className="orbit-rule orbit-rule--key" />
+    <form className="my-profile-form" onSubmit={submit}>
+      <div className="my-fields">
+        <label>Имя<input name="name" autoComplete="given-name" maxLength={50} value={draft.name}
+          onChange={event => edit({ name: event.target.value })} placeholder="Твоё имя" /></label>
+        <label>Класс<select name="grade" value={draft.grade} onChange={event => edit({ grade: event.target.value })}>
+          <option value="">Не указан</option>{grades.map(grade => <option key={grade} value={grade}>{grade} класс</option>)}
+        </select></label>
+        <label>Город или область<input name="region" maxLength={80} value={draft.region}
+          onChange={event => edit({ region: event.target.value })} placeholder="Не указан" /></label>
+        <label>Формат<select name="format" value={draft.format} onChange={event => edit({ format: event.target.value })}>
+          <option value={profile.format ? 'Любой формат' : ''}>Любой формат</option>
+          {formats.map(format => <option key={format}>{format}</option>)}
+        </select></label>
+      </div>
+      {!draft.grade && <p className="orbit-meta my-grade-note">Укажи класс, чтобы точнее подобрать олимпиады.</p>}
+      <div className="my-profile-options">
+        <section className="my-profile-interests" aria-labelledby="my-interests-title">
+          <h2 className="orbit-heading" id="my-interests-title">Мои интересы</h2>
+          <InterestChoices key={choicesRevision} compact previous={profile.interests} selected={interests} onToggle={toggleInterest} />
+          {explainEconomics && <p className="orbit-meta my-economics-note">В экономику входят финграм и предпринимательство.</p>}
+          <label>Свой интерес<input maxLength={120} placeholder="Можно несколько через запятую" value={custom} onChange={event => edit({ custom: event.target.value })} /></label>
+        </section>
+        <section ref={targets} className="my-profile-targets" aria-labelledby="my-targets-title">
+          <h2 className="orbit-heading" id="my-targets-title">Куда хочу поступить</h2>
+          {!showPicker && (selected.length ? <ul className="my-campus-line">
+            {selected.map(u => <li key={u.id}>
+              <img src={sitePath('images/campus/' + u.photo)} width={44} height={44} alt="" decoding="async" />
+              <span>{u.name}</span>
+            </li>)}
+          </ul> : <p className="orbit-meta">Вузы пока не выбраны</p>)}
+          <button type="button" className="my-link my-expand" aria-expanded={showPicker} onClick={() => setShowPicker(!showPicker)}>
+            {showPicker ? 'Свернуть' : selected.length ? 'Изменить вузы' : 'Выбрать вузы'} <ChevronDown size={16} />
+          </button>
+          {showPicker && <UniversityPicker selected={universityIds} onChange={ids => { edit({ universityIds: ids }); setRevision(value => value + 1) }} />}
+          <label>Моя цель<input name="goal" maxLength={160} value={draft.goal} onChange={event => edit({ goal: event.target.value })} placeholder="Например, выйти в финал" /></label>
+        </section>
+      </div>
+      <div className="my-save" data-changing={dirty || !!notice || saveFailed}>
+        <button ref={saveButton} className="orbit-action" type="submit" disabled={photoPending}>
+          {notice === 'saved' && !saveFailed && <Check size={17} aria-hidden />} Сохранить профиль
+        </button>
+        {dirty && <button className="my-link my-discard" type="button" onClick={discard}>Отменить</button>}
+        <span className="orbit-meta" role="status">{saveFailed ? 'Не удалось сохранить в браузере.' :
+          notice === 'saved' ? 'Профиль обновлён.' : notice === 'discarded' ? 'Изменения отменены.' :
+          dirty ? 'Изменения не сохранены' : 'Данные сохраняются в этом браузере.'}</span>
+      </div>
     </form>
-
-    <section className={`profile-plus-section ${isPlus ? 'is-active' : ''}`} aria-label="Настройки тарифа Поступишь+">
-      <div className="profile-plus-card">
-        <div className="profile-plus-card-body">
-          <div className="profile-plus-meta-row">
-            <span className={`profile-plus-pill ${isPlus ? 'is-active' : ''}`}>
-              <Sparkles size={13} aria-hidden="true" />
-              <span>{isPlus ? 'Режим Поступишь+' : 'Обычный аккаунт'}</span>
-            </span>
-            <span className="profile-plus-test-badge">Для тестирования</span>
-          </div>
-
-          <h2 className="profile-plus-heading">
-            {isPlus ? 'Включён режим «Поступишь+»' : 'Обычный аккаунт (только бесплатные функции)'}
-          </h2>
-
-          <p className="profile-plus-desc">
-            {isPlus
-              ? 'Включение открывает все платные функции для тестирования: подробное сопоставление наград с правилами приёма вузов (БВИ, 100 баллов, ИД), регламенты приёмных комиссий и персональные подсказки.'
-              : 'Выключение возвращает стандартный аккаунт: доступны только бесплатные функции (каталог 55+ олимпиад, календарь, базовое портфолио), а в карточках отображаются тизеры Поступишь+.'}
-          </p>
-        </div>
-
-        <div className="profile-plus-tumbler-wrap">
-          <label className="profile-tumbler" htmlFor="profile-plus-switch">
-            <input
-              id="profile-plus-switch"
-              type="checkbox"
-              role="switch"
-              aria-checked={isPlus}
-              checked={isPlus}
-              onChange={e => onTogglePlus?.(e.target.checked)}
-              className="profile-tumbler-input"
-            />
-            <span className="profile-tumbler-track" aria-hidden="true">
-              <span className="profile-tumbler-thumb">
-                {isPlus ? <Check size={13} strokeWidth={3} /> : null}
-              </span>
-            </span>
-            <span className="profile-tumbler-label">
-              <strong>{isPlus ? 'Включён' : 'Выключен'}</strong>
-              <small>{isPlus ? 'Поступишь+' : 'Бесплатный'}</small>
-            </span>
-          </label>
-        </div>
+    <section className="my-plus-test" aria-label="Настройки тарифа Поступишь+">
+      <div>
+        <h2 className="orbit-subhead">Поступишь+ <span>для тестирования</span></h2>
+        <p className="orbit-meta">Сопоставление дипломов с условиями приёма вузов. Переключатель не оформляет подписку.</p>
       </div>
+      <label className="my-switch" htmlFor="profile-plus-switch">
+        <input id="profile-plus-switch" type="checkbox" role="switch" aria-label="Тестовый доступ Поступишь+"
+          aria-checked={isPlus} checked={isPlus} onChange={e => onTogglePlus?.(e.target.checked)} />
+        <span aria-hidden="true">{isPlus && <Check size={13} strokeWidth={3} />}</span>
+        {isPlus ? 'Включён' : 'Выключен'}
+      </label>
     </section>
   </section>
 }

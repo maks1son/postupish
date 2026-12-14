@@ -1,0 +1,838 @@
+/* A ledger and its calendar occupy the same sheet. Deadlines are the only red data. */
+.orbit-root :is(.orb-ledger, .season-cal-page) {
+  padding-block: clamp(12px, 2.4vh, 32px) 48px;
+  --desk-figure: clamp(232px, 23vw, 350px);
+  --desk-live-height: clamp(154px, 14.2vw, 218px);
+}
+.orbit-root .orb-desk-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--desk-figure);
+  align-items: center;
+  column-gap: var(--orb-gutter);
+  padding-block-end: 8px;
+}
+.orbit-root .orb-desk-titles { display: grid; align-content: center; gap: clamp(16px, 1.65vw, 28px); }
+.orbit-root .orb-desk-object { height: var(--desk-live-height); min-width: 0; }
+.orbit-root .orb-desk-tools,
+.orbit-root .orb-ledger-tools,
+.orbit-root .orb-ledger-actions,
+.orbit-root .orb-desk-tabs {
+  display: flex;
+  align-items: center;
+  gap: var(--orb-gutter);
+  min-width: 0;
+}
+.orbit-root .orb-desk-tools { justify-content: space-between; border-bottom: 1px solid var(--orb-rule); }
+.orbit-root .orb-desk-link,
+.orbit-root .orb-desk-tabs button,
+.orbit-root .orb-ledger-identity :is(button,a),
+.orbit-root .orb-ledger-date,
+.orbit-root .orb-ledger-status,
+.orbit-root .orb-phase-dialog :is(.a-untrack, .a-phase-option-card),
+.orbit-root .orb-ledger .a-gmail button {
+  display: inline-flex;
+  position: relative;
+  align-items: center;
+  min-height: 44px;
+  min-width: 0;
+  gap: 7px;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.orbit-root .orb-desk-link,
+.orbit-root .orb-desk-tabs,
+.orbit-root .orb-ledger .a-gmail button { font: 550 .9375rem/1.26 var(--orb-font); letter-spacing: -.014em; }
+.orbit-root .orb-desk-tabs button {
+  min-height: 56px;
+  color: var(--orb-muted);
+  font-variant-numeric: tabular-nums;
+}
+.orbit-root .orb-desk-tabs button span { font-size: .85em; font-weight: 500; color: var(--orb-muted); }
+.orbit-root .orb-desk-tabs button[aria-pressed="true"] { color: var(--orb-ink); }
+.orbit-root .orb-desk-tabs button[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 3px;
+  background: var(--orb-action);
+}
+.orbit-root .orb-desk-search {
+  display: flex;
+  min-width: 0;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  color: var(--orb-muted);
+  cursor: text;
+}
+.orbit-root .orb-desk-search svg { flex: none; }
+.orbit-root .orb-desk-search input {
+  display: block;
+  width: clamp(132px, 15vw, 264px);
+  min-width: 0;
+  height: 44px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  border-radius: 0;
+  font: 400 .9375rem/1.25 var(--orb-font);
+  color: var(--orb-ink);
+  text-overflow: ellipsis;
+}
+.orbit-root .orb-desk-search input:focus-visible { outline: none; }
+.orbit-root .orb-desk-search:focus-within { box-shadow: inset 0 -2px var(--orb-action); color: var(--orb-ink); }
+.orbit-root .orb-desk-search input::placeholder { color: var(--orb-muted); opacity: 1; }
+.orbit-root .orb-desk-empty { display: grid; justify-items: start; gap: 12px; padding-block: 36px; }
+.orbit-root .orb-desk-empty .orb-desk-link { color: var(--orb-action); }
+
+/* Supporting service; the primary list never depends on a working mailbox. */
+.orbit-root .orb-mail-trigger { color: var(--orb-muted); font-weight: 450; font-size: .875rem; white-space: nowrap; }
+.orbit-root .orb-mail-trigger[aria-expanded="true"] svg:last-child,
+.orbit-root .orb-ledger .a-gmail button[aria-expanded="true"] svg:last-child { transform: rotate(180deg); }
+.orbit-root .orb-mail-trigger[data-issue],
+.orbit-root .orb-ledger .a-gmail :is(.a-disconnect, .a-gmail-error) { color: var(--orb-action); }
+.orbit-root .orb-ledger .a-gmail {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 12px;
+  padding-block: 12px;
+  border-bottom: 1px solid var(--orb-rule);
+  color: var(--orb-muted);
+  font-size: .875rem;
+  overflow-wrap: anywhere;
+}
+.orbit-root .orb-ledger .a-gmail h2 { font: 550 1rem/1.33 var(--orb-font); color: var(--orb-ink); }
+.orbit-root .orb-ledger .a-gmail-icon { display: flex; }
+.orbit-root .orb-ledger .a-gmail-actions { display: flex; gap: 8px; align-items: center; }
+.orbit-root .orb-ledger .a-gmail-expand { min-width: 44px; justify-content: center; }
+.orbit-root .orb-ledger .a-gmail button:disabled { opacity: .7; cursor: wait; }
+.orbit-root .orb-ledger :is(.a-gmail-details, .a-gmail-setup, .a-gmail-error) {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  max-width: 82ch;
+}
+.orbit-root .orb-ledger .a-provider-list {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(auto-fit, minmax(min(224px, 100%), 1fr));
+  gap: 8px 16px;
+  margin-block: 8px;
+}
+.orbit-root .orb-ledger .a-provider-list span { color: var(--orb-ink); }
+.orbit-root .orb-ledger .a-provider-list small { display: block; font-size: .875rem; color: var(--orb-muted); }
+
+/* The identity, calendar date and editable status each have their own native target. */
+.orbit-root :is(.orb-ledger-entry, .orb-ledger-columns) {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr) minmax(0, .85fr);
+  gap: 0 var(--orb-gutter);
+  align-items: center;
+}
+.orbit-root .orb-ledger-columns { padding-block: 24px 12px; }
+.orbit-root .orb-ledger-entry {
+  border-top: 1px solid var(--orb-rule);
+  padding-block: 6px 0;
+  position: relative;
+  overflow-wrap: anywhere;
+}
+.orbit-root .orb-ledger-entry:last-child { border-bottom: 1px solid var(--orb-rule); }
+.orbit-root .orb-ledger-identity { display: grid; justify-items: start; min-width: 0; }
+.orbit-root .orb-ledger-identity h2 { min-width: 0; max-width: 100%; }
+.orbit-root .orb-ledger-identity button { width: 100%; align-items: end; padding-block: 7px 3px; }
+.orbit-root .orb-ledger-identity button svg { margin-bottom: 3px; flex: none; color: var(--orb-muted); }
+.orbit-root .orb-ledger-identity a,
+.orbit-root .orb-ledger-status > span:last-child,
+.orbit-root .orb-ledger-date span {
+  color: var(--orb-muted);
+  font: 400 .875rem/1.33 var(--orb-font);
+  letter-spacing: -.01em;
+}
+.orbit-root .orb-ledger-identity a { gap: 3px; align-items: flex-start; padding-top: 2px; }
+.orbit-root :is(.orb-ledger-date, .orb-ledger-status) {
+  flex-direction: column;
+  align-items: start;
+  justify-content: center;
+  padding-block: 12px;
+  gap: 5px;
+  font: 550 1rem/1.3 var(--orb-font);
+  letter-spacing: -.015em;
+  overflow-wrap: anywhere;
+}
+.orbit-root .orb-ledger-entry div.orb-ledger-date { cursor: auto; }
+.orbit-root .orb-picks .orb-ledger-local {
+  display: block;
+  color: var(--orb-muted);
+  font-size: .8125rem;
+  font-weight: 400;
+  margin-top: 4px;
+}
+.orbit-root .orb-ledger-entry[data-deadline] time,
+.orbit-root .orb-picks [data-deadline] time { color: var(--orb-action); font-weight: 650; }
+.orbit-root button.orb-ledger-date time { text-decoration: underline dotted var(--orb-rule); text-underline-offset: .2em; }
+.orbit-root .orb-ledger-status strong { display: inline-flex; gap: 8px; align-items: baseline; font-weight: 550; }
+.orbit-root .orb-ledger-status strong svg { flex: none; color: var(--orb-muted); transform: translateY(1px); }
+.orbit-root .orb-ledger-status.a-card::before,
+.orbit-root .orb-ledger-status.a-card::after { content: none; }
+.orbit-root .orb-ledger-entry[data-saved] .orb-ledger-status strong { color: var(--orb-success); }
+.orbit-root .orb-ledger-entry[data-saved]::before {
+  content: "";
+  position: absolute;
+  inset: 20% auto 20% -12px;
+  width: 3px;
+  background: var(--orb-success);
+}
+
+.orbit-root .orb-ledger-notice {
+  position: fixed;
+  inset: auto var(--orb-gap) calc(16px + env(safe-area-inset-bottom));
+  z-index: 4;
+  width: fit-content;
+  max-width: min(42ch, calc(100vw - 2 * var(--orb-gap)));
+  margin-inline: auto;
+  border-radius: var(--orb-r);
+  padding: 12px 16px;
+  pointer-events: none;
+  background: var(--orb-ink);
+  color: var(--orb-paper);
+  font: 500 .875rem/1.35 var(--orb-font);
+  overflow-wrap: anywhere;
+}
+
+/* A first visit starts with an actual opportunity, not a fictional application. */
+.orbit-root .orb-ledger[data-empty] .orb-desk-head {
+  grid-template-columns: minmax(0, 1fr) min(45%, 550px);
+  padding-block: clamp(24px, 5vh, 68px);
+}
+.orbit-root .orb-ledger[data-empty] .orb-desk-object { height: clamp(220px, 23vw, 345px); }
+.orbit-root .orb-ledger[data-empty] .orbit-deck { max-width: 43ch; }
+.orbit-root .orb-ledger[data-empty] .orb-ledger-actions { flex-wrap: wrap; row-gap: 4px; }
+.orbit-root .orb-picks { padding-top: 24px; border-top: 1px solid var(--orb-rule); }
+.orbit-root .orb-picks > p { margin-block: 7px 18px; }
+.orbit-root .orb-picks button {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, .7fr) minmax(0, 1fr) auto;
+  width: 100%;
+  min-height: 76px;
+  padding: 12px 0;
+  gap: var(--orb-gutter);
+  background: none;
+  border: none;
+  border-top: 1px solid var(--orb-rule);
+  color: var(--orb-ink);
+  text-align: left;
+  cursor: pointer;
+}
+.orbit-root .orb-picks time { font-size: .9375rem; }
+.orbit-root .orb-picks button:is(:hover, :focus-visible) .orbit-subhead { color: var(--orb-action); }
+
+/* The native dialog owns focus and makes the rest of the sheet inert. */
+.orbit-root .orb-phase-dialog {
+  box-sizing: border-box;
+  width: min(520px, calc(100vw - 32px));
+  margin: auto;
+  padding: 0;
+  max-width: none;
+  max-height: calc(100dvh - 40px);
+  border: 0;
+  border-radius: 18px;
+  background: var(--orb-sheet);
+  color: var(--orb-ink);
+  font-family: var(--orb-font);
+  box-shadow: 0 16px 70px rgb(25 28 37 / 19%);
+  overscroll-behavior: contain;
+}
+.orbit-root .orb-phase-dialog::backdrop { background: rgb(15 23 33 / 40%); }
+.orbit-root .orb-phase-sheet { padding: 24px 28px 16px; }
+.orbit-root .orb-phase-sheet header,
+.orbit-root .orb-phase-sheet footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.orbit-root .orb-phase-sheet header { align-items: start; margin-bottom: 16px; }
+.orbit-root .orb-phase-sheet .orbit-kicker { margin-bottom: 8px; }
+.orbit-root .orb-phase-sheet .orb-phase-close { margin: -8px -8px 0 0; }
+.orbit-root .orb-phase-sheet > p { font: 400 .9375rem/1.42 var(--orb-font); color: var(--orb-muted); }
+.orbit-root .orb-phase-sheet #phase-instruction { margin-block: 8px 16px; }
+.orbit-root .orb-phase-proof { display: grid; gap: 6px; padding-block: 12px; border-block: 1px solid var(--orb-rule); }
+.orbit-root .orb-phase-proof p { overflow-wrap: anywhere; }
+.orbit-root .orb-phase-proof strong { font: 600 1rem/1.32 var(--orb-font); }
+.orbit-root .orb-phase-list { display: grid; }
+.orbit-root .orb-phase-list .a-phase-option-card {
+  width: 100%;
+  border-top: 1px solid var(--orb-rule);
+  padding: 10px 0;
+  gap: 14px;
+  font: 550 1rem/1.3 var(--orb-font);
+}
+.orbit-root .orb-phase-list .a-phase-option-card small {
+  display: block;
+  margin-block-start: 2px;
+  color: var(--orb-muted);
+  font: 400 .875rem/1.27 var(--orb-font);
+}
+.orbit-root .orb-phase-dot {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--orb-hint);
+  border-radius: 50%;
+}
+.orbit-root [aria-checked="true"] .orb-phase-dot { border-color: var(--orb-action); color: var(--orb-sheet); background: var(--orb-action); }
+.orbit-root .orb-phase-sheet footer { border-top: 1px solid var(--orb-rule); padding-top: 14px; flex-wrap: wrap; }
+.orbit-root .orb-phase-sheet .a-untrack { color: var(--orb-muted); font-weight: 500; font-size: .875rem; }
+
+@media (hover: hover) and (pointer: fine) {
+  .orbit-root :is(.orb-desk-link, .orb-ledger-identity :is(button, a), .orb-phase-sheet :is(.a-untrack,.a-phase-option-card), .orb-ledger .a-gmail button:not(:disabled)):hover,
+  .orbit-root .orb-ledger-status:hover strong { color: var(--orb-action); }
+  .orbit-root button.orb-ledger-date:hover time { text-decoration: underline; text-underline-offset: .2em; }
+  .orbit-root .orb-desk-tabs button:hover { color: var(--orb-ink); }
+}
+@media (max-width: 1080px) {
+  .orbit-root :is(.orb-ledger, .season-cal-page) { padding-block-start: 12px; }
+}
+@media (max-width: 780px) {
+  .orbit-root .orb-ledger-tools { gap: 14px; }
+  .orbit-root .orb-desk-tabs { gap: 16px; font-size: .875rem; }
+  .orbit-root .orb-desk-search input { font-size: 1rem; }
+}
+@media (max-width: 700px) {
+  .orbit-root :is(.orb-ledger, .season-cal-page) {
+    --desk-figure: clamp(112px, 35vw, 206px);
+    --desk-live-height: clamp(112px, 30vw, 158px);
+    padding-block-start: 0;
+  }
+  .orbit-root .orb-desk-head { column-gap: 4px; padding-block-end: 4px; }
+  .orbit-root .orb-desk-titles { gap: 14px; }
+  .orbit-root .orb-ledger-actions .a-add { padding: 8px 12px; font-size: .875rem; gap: 5px; }
+  .orbit-root .orb-ledger:not([data-empty]) .orb-ledger-actions .orb-desk-link { display: none; }
+  .orbit-root .orb-ledger[data-empty] .orb-desk-head {
+    grid-template-columns: 1fr min(48%, 235px);
+    gap: 14px 0;
+    padding-block: 20px;
+  }
+  .orbit-root .orb-ledger[data-empty] .orb-desk-titles { display: contents; }
+  .orbit-root .orb-ledger[data-empty] .orbit-deck { grid-column: 1 / -1; grid-row: 2; }
+  .orbit-root .orb-ledger[data-empty] .orb-desk-object { grid-row: 1; grid-column: 2; height: clamp(116px, 38vw, 185px); }
+  .orbit-root .orb-ledger[data-empty] .orb-ledger-actions { grid-column: 1 / -1; gap: 4px 8px; justify-content: space-between; }
+  .orbit-root .orb-mail-trigger svg:first-child { display: none; }
+  .orbit-root .orb-ledger[data-empty] .orbit-title { font-size: clamp(2.25rem, 9.5vw, 3rem); max-width: 6ch; }
+  .orbit-root .orb-picks { padding-top: 22px; }
+  .orbit-root .orb-picks button { grid-template-columns: 1fr auto auto; column-gap: 12px; row-gap: 6px; }
+  .orbit-root .orb-picks button .orbit-subhead { grid-column: 1 / 3; }
+  .orbit-root .orb-picks button .orbit-meta { grid-column: 1; }
+  .orbit-root .orb-picks button time { font-size: .875rem; text-align: right; }
+  .orbit-root .orb-picks button svg { grid-column: 3; grid-row: 1 / 3; }
+  .orbit-root .orb-desk-tools { flex-direction: column; align-items: stretch; gap: 0; }
+  .orbit-root .orb-desk-tabs { justify-content: space-between; gap: 6px; }
+  .orbit-root .orb-desk-tabs button { min-height: 48px; gap: 4px; }
+  .orbit-root .orb-ledger-tools { justify-content: space-between; border-top: 1px solid var(--orb-rule); }
+  .orbit-root .orb-desk-search { flex: 1; }
+  .orbit-root .orb-desk-search input { flex: 1; width: auto; }
+  .orbit-root .orb-ledger-columns { display: none; }
+  .orbit-root .orb-ledger-entry {
+    grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr);
+    gap: 0 12px;
+    align-items: start;
+    padding-block: 8px 14px;
+  }
+  .orbit-root .orb-ledger-entry:first-of-type { border-top: none; }
+  .orbit-root .orb-ledger-identity { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: start; }
+  .orbit-root .orb-ledger-identity a { padding: 0; min-width: 44px; min-height: 44px; align-items: center; justify-content: end; }
+  .orbit-root .orb-ledger-identity button { align-items: center; padding-block: 6px; }
+  .orbit-root .orb-ledger-identity button svg { display: none; }
+  .orbit-root .orb-ledger-identity a span { display: none; }
+  .orbit-root .orb-ledger-tools .orb-desk-search input::placeholder { color: var(--orb-ink); font-weight: 500; }
+  .orbit-root .orb-mail-trigger { gap: 4px; font-size: .78125rem; }
+  .orbit-root .orb-ledger-identity a svg { width: 19px; height: 19px; }
+  .orbit-root :is(.orb-ledger-date, .orb-ledger-status) { padding-block: 3px; gap: 4px; font-size: .9375rem; }
+  .orbit-root .orb-ledger-status strong { gap: 5px; }
+  .orbit-root .orb-ledger-status > span:last-child,
+  .orbit-root .orb-ledger-date span { font-size: .8125rem; }
+  .orbit-root .orb-ledger .a-gmail { grid-template-columns: minmax(0, 1fr) auto; gap: 4px; }
+  .orbit-root .orb-ledger .a-gmail h2 { font-size: .9375rem; }
+  .orbit-root .orb-ledger .a-gmail-icon { display: none; }
+  .orbit-root .orb-ledger .a-gmail-actions:has(.a-gmail-expand) { grid-column: 1 / -1; }
+  .orbit-root .orb-phase-dialog {
+    width: 100%;
+    margin: auto 0 0;
+    max-height: calc(100dvh - 14px - env(safe-area-inset-top));
+    border-radius: 16px 16px 0 0;
+  }
+  .orbit-root .orb-phase-sheet { padding: 20px var(--orb-gap) calc(12px + env(safe-area-inset-bottom)); }
+  .orbit-root .orb-phase-sheet header { margin-bottom: 12px; }
+  .orbit-root .orb-phase-sheet .orbit-kicker { margin-bottom: 5px; }
+  .orbit-root .orb-phase-list .a-phase-option-card { font-size: .9375rem; gap: 10px; padding: 9px 0; }
+  .orbit-root .orb-phase-list .a-phase-option-card small { font-size: .8125rem; }
+}
+@media (max-width: 360px) {
+  .orbit-root .orb-ledger-actions .a-add { font-size: .8125rem; padding-inline: 8px; }
+  .orbit-root .orb-desk-tabs { font-size: .8125rem; }
+  .orbit-root .orb-ledger-status strong, .orbit-root .orb-ledger-date { font-size: .875rem; }
+  .orbit-root .orb-phase-list .a-phase-option-card small { display: none; }
+}
+@media (forced-colors: active) {
+  .orbit-root .orb-desk-tabs button[aria-pressed="true"]::after { background: ButtonText; }
+  .orbit-root .orb-desk-search:focus-within { outline: 2px solid ButtonText; }
+}
+
+/* Calendar: neutral paper, print-like weeks and a separate index for the active day. */
+.orbit-root .season-cal-controls,
+.orbit-root .season-cal-month-picker,
+.orbit-root .season-cal-day,
+.orbit-root .season-cal-legend,
+.orbit-root .season-cal-legend button,
+.orbit-root .season-cal-event-links {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.orbit-root .season-cal-controls { margin-inline-start: -12px; gap: 5px; }
+.orbit-root .season-cal-month-picker {
+  min-height: 44px;
+  justify-content: center;
+  gap: 7px;
+  border-radius: 6px;
+  color: var(--orb-ink);
+  font: 700 clamp(1.25rem, 1.65vw, 1.75rem)/1.2 var(--orb-display);
+  letter-spacing: -.025em;
+}
+.orbit-root .season-cal-month-picker strong { font-weight: inherit; }
+.orbit-root .season-cal-month-picker strong::first-letter,
+.orbit-root .season-cal-month h2::first-letter { text-transform: uppercase; }
+.orbit-root .season-cal-month-picker svg { flex: none; color: var(--orb-muted); }
+.orbit-root .season-cal-month-picker input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.orbit-root .season-cal-month-picker input::-webkit-calendar-picker-indicator {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.orbit-root .season-cal-month-picker:focus-within { outline: 2px solid var(--orb-action); outline-offset: 3px; }
+.orbit-root .season-cal-face {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--orb-gutter);
+  border-bottom: 1px solid var(--orb-rule);
+}
+.orbit-root .season-cal-face .orb-desk-head { grid-column: 1 / -1; }
+.orbit-root .season-cal-toolbar { justify-content: flex-start; border-bottom: none; }
+.orbit-root .season-cal-toolbar .season-cal-filter button:first-child { gap: .22em; }
+.orbit-root .season-cal-toolbar .season-cal-filter button:first-child span { color: inherit; font: inherit; }
+.orbit-root .season-cal-toolbar .orb-desk-search { margin-inline: auto; }
+.orbit-root .season-cal-toolbar .season-cal-today { color: var(--orb-action); }
+.orbit-root :is(.season-cal-find, .season-cal-up, .season-cal-brief) { display: none; }
+.orbit-root .season-cal-layout {
+  display: grid;
+  align-items: start;
+  grid-template-columns: minmax(0, 1.72fr) minmax(310px, 1fr);
+  gap: clamp(24px, 3.3vw, 64px);
+  --mark-registration: var(--orb-success);
+  --mark-round: var(--orb-ink);
+  --mark-final: var(--orb-warn);
+  --mark-results: var(--orb-muted);
+}
+.orbit-root .season-cal-sheet { min-width: 0; }
+.orbit-root .season-cal-legend {
+  justify-content: flex-start;
+  align-items: center;
+  gap: clamp(16px, 2.15vw, 36px);
+  padding-block: 10px;
+}
+.orbit-root .season-cal-legend button {
+  min-height: 44px;
+  gap: 7px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--orb-muted);
+  font: 500 .875rem/1.26 var(--orb-font);
+  letter-spacing: -.014em;
+  cursor: pointer;
+}
+.orbit-root .season-cal-key-deadline {
+  margin-left: auto;
+  color: var(--orb-action);
+  font: 550 .875rem/1.26 var(--orb-font);
+}
+.orbit-root .season-cal-legend button[aria-pressed="true"] { color: var(--orb-ink); text-decoration: underline; text-underline-offset: .25em; }
+.orbit-root .season-cal-layout [data-kind] > i {
+  display: inline-block;
+  flex: none;
+  width: var(--mark-size, 8px);
+  height: var(--mark-size, 8px);
+  user-select: none;
+}
+.orbit-root .season-cal-layout [data-kind="registration"] > i { background: var(--mark-registration); border-radius: 50%; }
+.orbit-root .season-cal-layout [data-kind="round"] > i { background: var(--mark-round); }
+.orbit-root .season-cal-layout [data-kind="final"] > i { background: var(--mark-final); transform: rotate(45deg) scale(.9); }
+.orbit-root .season-cal-layout [data-kind="results"] > i { border: 2px solid var(--mark-results); border-radius: 50%; }
+.orbit-root .season-cal-months { display: grid; gap: 28px var(--orb-gutter); }
+.orbit-root .season-cal-month h2 { margin-block: 0 16px; }
+.orbit-root .season-cal-grid,
+.orbit-root .season-cal-weekdays { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.orbit-root .season-cal-weekdays {
+  padding-block-end: 10px;
+  color: var(--orb-muted);
+  font: 500 .875rem/1.3 var(--orb-font);
+  text-align: center;
+}
+.orbit-root .season-cal-grid { border-bottom: 1px solid var(--orb-rule); }
+.orbit-root .season-cal-cell {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: clamp(65px, 9.4vh, 99px);
+  padding: 5px 0;
+  border: none;
+  border-top: 1px solid var(--orb-rule);
+  border-radius: 0;
+  background: none;
+  font: 600 clamp(1.25rem, 1.72vw, 1.75rem)/1.1 var(--orb-display);
+  letter-spacing: -.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--orb-ink);
+  cursor: pointer;
+}
+.orbit-root .season-cal-cell:focus-visible { z-index: 1; outline-offset: -2px; }
+.orbit-root .season-cal-cell time { position: relative; }
+.orbit-root .season-cal-outside { color: var(--orb-muted); opacity: .46; cursor: default; }
+.orbit-root .season-cal-outside::after { content: ""; height: 16px; }
+.orbit-root .season-cal-cell[data-deadline] time { color: var(--orb-action); }
+.orbit-root .season-cal-cell[aria-current] time::after {
+  content: "";
+  position: absolute;
+  top: .125em;
+  left: calc(100% + 4px);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--orb-hot);
+}
+.orbit-root .season-cal-cell[aria-pressed="true"] {
+  --mark-registration: #7de6bd;
+  --mark-round: var(--orb-paper);
+  --mark-final: #ffd186;
+  --mark-results: #d3d8e1;
+  background: var(--orb-ink);
+  border-color: var(--orb-ink);
+  border-radius: var(--orb-r);
+  color: var(--orb-paper);
+}
+.orbit-root .season-cal-cell[aria-pressed="true"] time { color: var(--orb-paper); }
+.orbit-root .season-cal-marks,
+.orbit-root .season-cal-marks > span {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  justify-content: center;
+}
+.orbit-root .season-cal-marks {
+  --mark-size: 7px;
+  min-height: 16px;
+  max-width: 100%;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  font: 500 .8125rem/1 var(--orb-font);
+  color: inherit;
+  font-variant-numeric: tabular-nums;
+}
+.orbit-root .season-cal-marks b { font-weight: inherit; }
+.orbit-root .season-cal-layout:not([data-range="1"]) .season-cal-months {
+  grid-template-columns: repeat(auto-fit, minmax(min(292px, 100%), 1fr));
+}
+.orbit-root .season-cal-layout:not([data-range="1"]) .season-cal-cell {
+  min-height: 46px;
+  padding: 4px 0;
+  gap: 4px;
+  font-size: 1.0625rem;
+}
+.orbit-root .season-cal-layout:not([data-range="1"]) .season-cal-marks { --mark-size: 6px; min-height: 7px; gap: 4px; }
+.orbit-root .season-cal-layout:not([data-range="1"]) .season-cal-outside::after { height: 7px; }
+.orbit-root .season-cal-layout:not([data-range="1"]) .season-cal-marks b { display: none; }
+
+.orbit-root .season-cal-agenda {
+  position: sticky;
+  top: calc(var(--orb-head) + 10px);
+  box-sizing: border-box;
+  max-height: min(660px, calc(100dvh - var(--orb-head) - 28px));
+  min-width: 0;
+  padding-right: 10px;
+  margin-right: -10px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--orb-rule) transparent;
+  /* globals.css already reserves 35px when scrolling to an anchor. */
+  scroll-margin-block-start: calc(var(--orb-head) + env(safe-area-inset-top) - 35px);
+}
+.orbit-root .season-cal-day {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  min-height: 68px;
+  border-bottom: 1px solid var(--orb-rule);
+  background: var(--orb-paper);
+}
+.orbit-root .season-cal-day h2 {
+  margin-right: auto;
+  font-size: clamp(1.375rem, 1.98vw, 2rem);
+}
+.orbit-root .season-cal-day h2:focus { outline: none; }
+.orbit-root .season-cal-event { padding-block: 16px 3px; border-bottom: 1px solid var(--orb-rule); overflow-wrap: anywhere; }
+.orbit-root .season-cal-event-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 5px 10px;
+  margin-bottom: 11px;
+}
+.orbit-root .season-cal-event-top time {
+  color: var(--orb-action);
+  font-size: .875rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.orbit-root .season-cal-local,
+.orbit-root .season-cal-bridge {
+  color: var(--orb-muted);
+  font: 450 .875rem/1.34 var(--orb-font);
+  font-variant-numeric: tabular-nums;
+}
+.orbit-root .season-cal-local { flex-basis: 100%; }
+.orbit-root .season-cal-bridge {
+  display: grid;
+  justify-items: start;
+  gap: 5px;
+  min-height: 44px;
+  margin-bottom: 10px;
+  padding: 0;
+  background: none;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+}
+.orbit-root .season-cal-bridge[data-standalone] {
+  width: 100%;
+  margin: 0;
+  padding-block: 14px;
+  border-bottom: 1px solid var(--orb-rule);
+}
+.orbit-root .season-cal-bridge strong { color: var(--orb-ink); }
+.orbit-root .season-cal-bridge time { color: var(--orb-action); font-weight: 600; }
+.orbit-root .season-cal-jump { display: flex; align-items: center; gap: 7px; color: var(--orb-ink); }
+.orbit-root .season-cal-bridge:hover .season-cal-jump { text-decoration: underline; text-underline-offset: .2em; }
+.orbit-root .season-cal-group-label {
+  margin-bottom: 10px;
+  color: var(--orb-muted);
+  font: 550 .8125rem/1.32 var(--orb-font);
+}
+.orbit-root .season-cal-event[data-selected] .season-cal-group-label { color: var(--orb-action); }
+.orbit-root .season-cal-stage {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr);
+  gap: 0 9px;
+  color: var(--orb-muted);
+  font: 400 .875rem/1.34 var(--orb-font);
+}
+.orbit-root .season-cal-stage + .season-cal-stage { margin-top: 10px; }
+.orbit-root .season-cal-stage i { margin-top: 5px; }
+.orbit-root .season-cal-stage strong { font-weight: 550; color: var(--orb-ink); }
+.orbit-root .season-cal-stage .orbit-time { margin-block: 2px; font-weight: 450; text-wrap: pretty; }
+.orbit-root .season-cal-stage[data-due] .orbit-time { color: var(--orb-action); font-weight: 600; }
+.orbit-root .season-cal-event-links { flex-wrap: wrap; gap: 0 16px; margin-top: 2px; }
+.orbit-root .season-cal-event-links .orb-desk-link { gap: 5px; font-size: .875rem; scroll-margin-block-start: 76px; }
+.orbit-root .season-cal-event-links a.orb-desk-link { color: var(--orb-muted); font-weight: 450; }
+
+@media (hover: hover) and (pointer: fine) {
+  .orbit-root .season-cal-cell[aria-pressed="false"]:hover { background: var(--orb-wash); border-radius: var(--orb-r); }
+  .orbit-root .season-cal-legend button:hover,
+  .orbit-root .season-cal-event-links a.orb-desk-link:hover,
+  .orbit-root .season-cal-month-picker:hover { color: var(--orb-action); }
+}
+@media (max-width: 860px) {
+  .orbit-root .season-cal-layout { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .orbit-root .season-cal-agenda { position: static; max-height: none; margin: 0; padding: 0; overflow: visible; }
+  .orbit-root .season-cal-day { top: calc(var(--orb-head) + env(safe-area-inset-top) - 1px); min-height: 56px; }
+  .orbit-root .season-cal-day .season-cal-up { display: inline-flex; }
+  .orbit-root .season-cal-event-links .orb-desk-link { scroll-margin-block-start: calc(var(--orb-head) + 62px); }
+  .orbit-root .season-cal-cell { min-height: clamp(50px, 7.1vh, 76px); }
+  .orbit-root .season-cal-toolbar { gap: 14px; }
+  .orbit-root .season-cal-toolbar .orb-desk-tabs { gap: 14px; }
+  .orbit-root .season-cal-toolbar .orb-desk-search input { width: 132px; }
+  .orbit-root .season-cal-month-picker .season-cal-long span { display: none; }
+}
+@media (max-width: 700px), (max-width: 1080px) and (max-height: 510px) {
+  .orbit-root .season-cal-face {
+    grid-template-columns: minmax(0, 1fr) var(--desk-figure);
+    gap: 0 7px;
+    grid-template-areas: "title figure" "periods figure" "tools tools";
+    padding-block-start: 10px;
+  }
+  .orbit-root .season-cal-face .orb-desk-head { display: contents; }
+  .orbit-root .season-cal-face .orb-desk-titles { grid-area: title; gap: 2px; }
+  .orbit-root .season-cal-face .orb-desk-object { grid-area: figure; }
+  .orbit-root .season-cal-controls { margin-inline-start: -13px; gap: 0; }
+  .orbit-root .season-cal-month-picker { font-size: 1rem; gap: 3px; white-space: nowrap; }
+  .orbit-root .season-cal-controls button svg { width: 20px; }
+  .orbit-root .season-cal-face .season-cal-periods {
+    grid-area: periods;
+    gap: clamp(10px, 3.8vw, 22px);
+    justify-content: flex-start;
+    font-size: .8125rem;
+  }
+  .orbit-root .season-cal-periods button { min-height: 44px; }
+  .orbit-root .season-cal-periods button[aria-pressed="true"] { text-decoration: underline; text-underline-offset: .26em; font-weight: 600; }
+  .orbit-root .season-cal-periods button[aria-pressed="true"]::after { display: none; }
+  .orbit-root .season-cal-toolbar { grid-area: tools; }
+}
+@media (max-width: 700px) {
+  .orbit-root .season-cal-toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto 44px;
+    align-items: center;
+    gap: 0 12px;
+  }
+  .orbit-root .season-cal-toolbar .orb-desk-tabs { gap: clamp(13px, 4vw, 28px); justify-content: start; }
+  .orbit-root .season-cal-toolbar .orb-desk-tabs button { min-height: 44px; }
+  .orbit-root .season-cal-toolbar .season-cal-today { justify-self: end; font-size: .875rem; }
+  .orbit-root .season-cal-toolbar .season-cal-find { display: inline-flex; justify-self: end; justify-content: flex-end; }
+  .orbit-root .season-cal-toolbar .orb-desk-search { grid-column: 1 / -1; display: none; width: 100%; }
+  .orbit-root .season-cal-toolbar[data-search] .orb-desk-search { display: flex; }
+  .orbit-root .season-cal-legend { justify-content: space-between; gap: 6px; padding-block: 2px; }
+  .orbit-root .season-cal-key-deadline { margin-left: 0; font-size: .8125rem; }
+  .orbit-root .season-cal-legend button { font-size: .8125rem; gap: 5px; }
+  .orbit-root .season-cal-legend .season-cal-clear { display: none; }
+  .orbit-root .season-cal-weekdays { font-size: .8125rem; padding-bottom: 7px; }
+  .orbit-root .season-cal-cell { font-size: 1.125rem; gap: 5px; min-height: clamp(45px, 6.25vh, 62px); }
+  .orbit-root .season-cal-cell[aria-pressed="true"] { border-radius: 8px; }
+  .orbit-root .season-cal-marks { --mark-size: 6px; min-height: 7px; gap: 4px; }
+  .orbit-root .season-cal-marks b { display: none; }
+  .orbit-root .season-cal-outside::after { height: 7px; }
+  .orbit-root .season-cal-layout { gap: 5px; }
+  .orbit-root .season-cal-day { min-height: 52px; }
+  .orbit-root .season-cal-day .season-cal-up { margin-right: -8px; }
+  .orbit-root .season-cal-event { padding-top: 14px; }
+}
+@media (max-width: 380px) {
+  .orbit-root .season-cal-toolbar .season-cal-wide, .orbit-root .season-cal-long { display: none; }
+  .orbit-root .season-cal-brief { display: inline; }
+}
+@media (max-width: 360px) {
+  .orbit-root .season-cal-controls .orbit-icon { min-width: 40px; }
+  .orbit-root .season-cal-month-picker { font-size: 1rem; }
+  .orbit-root .season-cal-toolbar { column-gap: 9px; }
+  .orbit-root .season-cal-toolbar .season-cal-today { font-size: .8125rem; }
+  .orbit-root .season-cal-toolbar .orb-desk-tabs { gap: 10px; }
+  .orbit-root .season-cal-legend { --mark-size: 7px; gap: 4px; }
+  .orbit-root .season-cal-legend :is(button,.season-cal-key-deadline) { font-size: .75rem; }
+  .orbit-root .season-cal-event-top time { font-size: .8125rem; }
+  .orbit-root .season-cal-event-links { gap: 0 10px; }
+  .orbit-root .season-cal-event-links .orb-desk-link { font-size: .8125rem; }
+}
+@media (max-width: 360px), (min-width: 540px) and (max-width: 1080px) and (max-height: 510px) {
+  .orbit-root .season-cal-bridge[data-standalone] { padding-block: 8px; gap: 4px; }
+  .orbit-root .season-cal-bridge[data-standalone] strong { font-size: 1.0625rem; }
+  .orbit-root .season-cal-bridge[data-standalone] time { grid-row: 2; }
+}
+/* In a short viewport keep the first deadline in sight without shrinking the tapping area. */
+@media (max-width: 539px) and (max-height: 640px) {
+  .orbit-root .season-cal-face { padding-block-start: 2px; --desk-live-height: 112px; }
+  .orbit-root .season-cal-face .orb-desk-titles { gap: 0; }
+  .orbit-root .season-cal-page .season-cal-face .orbit-title { font-size: 1.5rem; line-height: 1; }
+  .orbit-root .season-cal-legend { padding-block: 0; }
+  .orbit-root .season-cal-weekdays { line-height: 1.12; padding-block-end: 3px; }
+  .orbit-root .season-cal-cell { min-height: 44px; }
+  .orbit-root .season-cal-layout { gap: 0; }
+  .orbit-root .season-cal-day { min-height: 44px; }
+  .orbit-root .season-cal-event { padding-top: 5px; }
+  .orbit-root .season-cal-event-top h3 { font-size: 1.0625rem; }
+}
+@media (min-width: 540px) and (max-width: 1080px) and (max-height: 510px) {
+  .orbit-root :is(.orb-ledger, .season-cal-page) {
+    --desk-figure: clamp(132px, 26vw, 224px);
+    --desk-live-height: 112px;
+    padding-block-start: 0;
+  }
+  .orbit-root .orb-desk-head { padding-block-end: 0; }
+  .orbit-root .orb-desk-titles { gap: 10px; }
+  .orbit-root .orb-desk-titles .orbit-title { font-size: 1.75rem; }
+  .orbit-root .orb-ledger-columns { display: none; }
+  .orbit-root .orb-desk-tabs button { min-height: 44px; }
+  .orbit-root .season-cal-face { padding-block-start: 0; }
+  .orbit-root .season-cal-face .orb-desk-titles { display: flex; align-items: center; gap: 24px; }
+  .orbit-root .season-cal-face .orbit-title { white-space: nowrap; }
+  .orbit-root .season-cal-month-picker .season-cal-long span { display: none; }
+  .orbit-root .season-cal-layout { grid-template-columns: minmax(0, 1.22fr) minmax(210px, 1fr); gap: 16px; }
+  .orbit-root .season-cal-agenda {
+    position: sticky;
+    top: calc(var(--orb-head) + env(safe-area-inset-top));
+    max-height: calc(100dvh - var(--orb-head) - 12px);
+    overflow-y: auto;
+  }
+  .orbit-root .season-cal-day { top: 0; min-height: 44px; }
+  .orbit-root .season-cal-day h2 { font-size: 1.1875rem; }
+  .orbit-root .season-cal-day .season-cal-up { display: none; }
+  .orbit-root .season-cal-event { padding-top: 8px; }
+  .orbit-root .season-cal-event-top h3 { font-size: 1.0625rem; }
+  .orbit-root .season-cal-event-top time { font-size: .8125rem; }
+  .orbit-root .season-cal-legend { justify-content: space-between; gap: 4px; padding-block: 0; --mark-size: 7px; }
+  .orbit-root .season-cal-legend :is(button,.season-cal-key-deadline) { gap: 4px; font-size: .75rem; }
+  .orbit-root .season-cal-key-deadline { margin-left: 0; }
+  .orbit-root .season-cal-legend .season-cal-clear { display: none; }
+  .orbit-root .season-cal-cell { min-height: 46px; gap: 5px; font-size: 1.0625rem; }
+  .orbit-root .season-cal-marks { --mark-size: 6px; min-height: 7px; gap: 4px; }
+  .orbit-root .season-cal-marks b { display: none; }
+  .orbit-root .season-cal-outside::after { height: 7px; }
+}
+@media (min-width: 540px) and (max-width: 700px) and (max-height: 510px) {
+  .orbit-root .season-cal-face .orbit-title { font-size: 1.5rem; }
+  .orbit-root .season-cal-face .season-cal-long { display: none; }
+  .orbit-root .season-cal-face .season-cal-brief { display: inline; }
+  .orbit-root .orb-ledger-entry {
+    grid-template-columns: minmax(0, 1.28fr) minmax(0, 1.05fr) minmax(0, .9fr);
+    gap: 0 8px;
+    padding-block: 6px;
+    align-items: center;
+  }
+  .orbit-root .orb-ledger-identity { grid-column: auto; }
+  .orbit-root .orb-ledger-identity h2 { font-size: 1.0625rem; }
+}
+@media (forced-colors: active) {
+  .orbit-root .season-cal-layout [data-kind] > i { background: ButtonText; }
+  .orbit-root .season-cal-cell[aria-pressed="true"] { outline: 2px solid ButtonText; outline-offset: -2px; }
+  .orbit-root .season-cal-cell[data-deadline] time { text-decoration: underline; }
+}
