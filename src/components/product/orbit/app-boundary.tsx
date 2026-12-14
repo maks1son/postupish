@@ -14,7 +14,7 @@ function EntrySheet({ failed = false }: { failed?: boolean }) {
       <p>Попробуй загрузить страницу ещё раз.</p>
       <div>
         <button type="button" onClick={() => window.location.reload()}>Повторить</button>
-        {(location.hash || location.search) && <a href={sitePath('app/')}>К обзору</a>}
+        {(location.hash || location.search) && <a href={sitePath('app/')}>На главную</a>}
       </div>
     </section> : <p role="status">Открываем приложение…</p>}
   </main>

@@ -1,0 +1,89 @@
+/* Campus photography belongs to the picker and ranking only. */
+.u-picker,.u-film,.rank-strip { min-width:0; width:100% }
+.u-film { overflow:hidden }
+.u-curved-film {height:clamp(195px,26vh,285px)}
+.u-campus-surface {transition:translate .5s var(--orb-ease),scale .5s var(--orb-ease)}
+.u-campus-surface.is-selected {translate:0 -9px;scale:1.04}
+.u-curved-film:has(.is-selected) .u-campus-surface:not(.is-selected) img {filter:saturate(.6) brightness(.83)}
+.u-photo-caption,.campus-name {display:flex;align-items:end;position:absolute;inset:0;padding:13px;color:white;background:linear-gradient(transparent 42%,#0a1427c9);font-size:17px;font-weight:650}
+.u-photo-caption small {display:block;font-size:11px;font-weight:400}
+.u-photo-caption.is-selected {box-shadow:inset 0 0 0 2px white,inset 0 0 0 3px #0005}
+.u-film-controls,.rank-strip>div:last-child {display:flex;justify-content:space-between;align-items:baseline;color:var(--orb-muted);font-size:13px;gap:14px}
+.u-film-controls button,.rank-strip button {color:var(--orb-action);min-height:36px}
+.u-choice-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 16px}
+.u-choice-grid button {display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--orb-rule);font-weight:600}
+.u-choice-grid span small {display:none}
+.u-choice-state,.u-selected-count,.u-credits {color:var(--orb-muted);font-weight:400;font-size:13px}
+.u-choice-grid [aria-pressed=true] small,.u-choice-grid [aria-pressed=true] span {color:var(--orb-action)}
+.rank-strip>div:first-child {height:clamp(145px,19vw,225px)}
+.rank-strip {margin-bottom:20px}
+.orbit-root .ex-ranking {background:#f5f6f3;border-radius:20px;padding:0 clamp(10px,2vw,24px)}
+.orbit-root .ex-ranking .ex-place {color:#963d27;font-weight:700}
+.orbit-root .ex-ranking li:hover {background:#ffffffb0}
+.campus-portals {display:grid;grid-template-columns:1fr 1.28fr;gap:16px;margin:12px 0 36px}
+.orbit-root .campus-portals button {position:relative;display:grid;align-content:space-between;overflow:hidden;text-align:left;border-radius:19px;padding:22px;min-height:158px;color:white;background:linear-gradient(100deg,#181d24eb,#1b1b1b22),url('/images/campus/msu-1.jpg') center 46%/cover}
+.orbit-root .campus-portals .o-everything {background:#f8e9d4;color:#302217}
+.campus-portals strong {font:700 clamp(23px,2.4vw,36px)/1.08 var(--orb-display);letter-spacing:-.05em;position:relative;z-index:1;margin-top:24px}
+.portal-eyebrow,.portal-sub {font-size:14px;position:relative;z-index:1}
+.portal-eyebrow {display:flex;justify-content:space-between;align-items:center;font-weight:550}
+.portal-tabs {position:absolute;right:5%;top:32%;width:26%;height:90%;transform:rotate(14deg);transition:transform .4s}
+.portal-tabs i {position:absolute;inset:0;background:#246c67;border-radius:12px;box-shadow:-6px 2px 12px #54200020}
+.portal-tabs i:nth-child(2) {background:#ed5531;transform:rotate(12deg) translate(16%,8%)}
+.portal-tabs i:last-child {background:#ffbc53;transform:rotate(24deg) translate(32%,15%)}
+.campus-portals button:hover .portal-tabs {transform:rotate(4deg) translateY(-6px)}
+.campus-portals .o-everything .portal-sub {max-width:70%}
+@media(max-width:760px){
+ .campus-portals {grid-template-columns:1fr;gap:10px;margin-bottom:20px}
+ .orbit-root .campus-portals button {min-height:120px;padding:16px}
+ .campus-portals strong {margin:10px 0 4px}
+ .u-choice-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .u-choice-state {font-size:11px}
+}
+
+.orbit-root [data-range="1"] .season-cal-grid {
+  gap:1px; border:1px solid #e3e6ea; background:#e3e6ea; overflow:hidden; border-radius:17px;
+}
+.orbit-root [data-range="1"] .season-cal-cell {
+  border:0; background:white; border-radius:0; transition:background .2s,color .2s;
+}
+.orbit-root [data-range="1"] .season-cal-outside { background:#f7f8fa; opacity:1; color:#abb1bb }
+.orbit-root [data-range="1"] button.season-cal-cell:hover { background:#f3f5f8 }
+.orbit-root [data-range="1"] .season-cal-cell[aria-pressed=true] {
+  background:var(--orb-ink); box-shadow:inset 0 0 0 2px white; border-radius:13px;
+}
+.orbit-root .season-cal-marks .day-count {color:var(--orb-action);font-weight:650}
+.orbit-root [aria-pressed=true] .season-cal-marks .day-count {color:white}
+.orbit-root .season-cal-stage i {display:none}
+.orbit-root .season-cal-event {background:white;border:1px solid #e8eaed;border-radius:16px;margin-top:10px;padding:17px}
+.orbit-root .season-cal-event .season-cal-stage {padding-left:9px;border-left:2px solid #fa654d}
+
+.orbit-root.orbit-plan.plus-show {
+  padding:0;width:min(480px,calc(100vw - 24px));overflow:hidden;background:white;border-radius:28px;
+}
+.plus-show .plus-scroll {height:min(660px,calc(100dvh - 40px));overflow:auto;overscroll-behavior:contain;text-align:center;scrollbar-width:none}
+.plus-show .plus-close {position:absolute;top:12px;right:12px;z-index:5}
+.plus-art {position:sticky;top:0;z-index:2;background:linear-gradient(white 94%,transparent);padding:22px 16px 10px}
+.plus-art h2 {margin:0;font:650 22px/1.1 var(--orb-display);letter-spacing:-.05em;outline:none}
+.plus-art h2 span {color:var(--orb-action)}
+.plus-art .orbit-live {height:min(30dvh,230px);width:100%}
+.plus-pitch,.plus-info {padding:0 7% 42px}
+.plus-show p {margin:14px auto;color:var(--orb-muted);max-width:330px;font:450 17px/1.35 var(--orb-font)}
+.plus-show .plus-pitch p:first-child {margin:0 auto;max-width:none;color:var(--orb-ink);font:650 clamp(32px,6dvh,48px)/1 var(--orb-display);letter-spacing:-.055em}
+.plus-cost {margin-top:24px;font:600 24px/1.2 var(--orb-display)}
+.plus-cost span {font:500 16px var(--orb-font)}
+.plus-show small {display:block;margin:7px auto 18px;color:var(--orb-muted)}
+.plus-show .plus-info {padding-top:30px;border-top:1px solid var(--orb-rule)}
+.plus-info h3 {margin:16px auto 0;font:600 24px/1.1 var(--orb-display);letter-spacing:-.04em}
+.plus-show .orbit-action {background:var(--orb-ink);color:white;border-radius:32px;padding:14px 24px}
+@media(max-height:500px){.plus-art{position:relative}}
+@media(prefers-reduced-motion:no-preference){
+ .plus-show:not([data-still]) {animation:plus-enter .55s cubic-bezier(.18,.85,.23,1)}
+ .plus-show:not([data-still]) .plus-scroll {scroll-behavior:smooth}
+}
+@keyframes plus-enter {from{opacity:0;transform:translate(-50%,calc(-50% + 65px)) scale(.92)}}
+.orbit-root.plus-show .plus-art h2:focus {outline:none!important}
+.orbit-root .season-cal-agenda .season-cal-bridge[data-standalone] {
+  margin:10px 0 0;padding:16px;background:white;border:1px solid #e8eaed;border-radius:16px;gap:6px;
+}
+.orbit-root .season-cal-agenda .season-cal-bridge[data-standalone]:hover {border-color:#b9c1cb}
+.orbit-root .season-cal-stage[data-kind] > i {display:none}

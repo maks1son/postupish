@@ -237,7 +237,7 @@ export default function Overview({ universityIds, onUniversitiesChange, name, gr
   const custom = interests.filter(i => !familiesForInterests([i]).length)
   const pairIdeas = !bookmarks.length && (!!events.length !== !!registrations.length)
   const ideasList = !!ideas.length && <DayList viewKey="ideas" title="Олимпиады по интересам" rows={ideas} {...controls} limit={4} onExplore={onExplore} />
-  return <section className="orbit-page orbit-today" aria-label="Обзор" onClickCapture={e => {
+  return <section className="orbit-page orbit-today" aria-label="Главное" onClickCapture={e => {
     const target = (e.target as Element).closest<HTMLElement>('[data-day-return]')?.dataset.dayReturn
     if (!target && !history.state?.dayReturn) return
     try { history.replaceState({ ...history.state, dayReturn: target }, '') } catch { /* Optional focus restoration. */ }

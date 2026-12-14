@@ -1,5 +1,5 @@
 import type * as THREE from 'three'
-export type PersonalKind = 'overview' | 'welcome' | 'profile' | 'portfolio' | 'documents'
+export type PersonalKind = 'plus' | 'overview' | 'welcome' | 'profile' | 'portfolio' | 'documents'
 export type DeskKind = 'opportunities' | 'applications' | 'calendar'
 export type Kind = PersonalKind | DeskKind
 export type LiveProps = { kind:Kind; value?:number; count?:number; revision?:string|number; completed?:boolean; className?:string }

@@ -74,7 +74,7 @@ export function LiveObject(props: LiveProps) {
     io.observe(el)
     return ()=>io.disconnect()
   },[])
-  useEffect(()=>observeReading(setClose),[])
+  useEffect(()=>kind==='plus' ? undefined : observeReading(setClose),[kind])
 
   useLayoutEffect(()=>{latest.current=props;handle.current?.update(props)},[props])
   useLayoutEffect(()=>{

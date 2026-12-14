@@ -413,7 +413,7 @@ export default function Calendar({ grade, audience, onBack, backLabel, trackedId
         <div className="season-cal-legend" role="group" aria-label="Фильтр по этапу">
           {kinds.map(([id, title]) => <button key={id} type="button" aria-pressed={kind === id}
             data-kind={id} onClick={() => setKind(kind === id ? '' : id)}>
-            <i aria-hidden="true" />{title}{kind === id && <X className="season-cal-clear" size={13} aria-hidden="true" />}
+            {title}{kind === id && <X className="season-cal-clear" size={13} aria-hidden="true" />}
           </button>)}
           <span className="season-cal-key-deadline">Срок</span>
         </div>
@@ -448,7 +448,7 @@ export default function Calendar({ grade, audience, onBack, backLabel, trackedId
                     onKeyDown={e => moveDay(e, value)} onClick={() => openDay(value)}>
                     <time dateTime={isoDate(value)}>{number}</time>
                     <span className="season-cal-marks" aria-hidden="true">
-                      {marks.map(m => <span key={m.id} data-kind={m.id}><i /><b>{m.count}</b></span>)}
+                      {list.length > 0 && <span className="day-count">{list.length}</span>}
                     </span>
                   </button>
                 })}

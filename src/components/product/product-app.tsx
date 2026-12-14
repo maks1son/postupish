@@ -34,9 +34,9 @@ import { workspaceFrom, workspaceKey, writeWorkspaceChanges, type Profile, type 
 
 const SeasonPage = screen(() => import('./season-page'), <p role="status" className="orbit-loading">Открываем сезон…</p>)
 
-type Section = 'Обзор' | 'Возможности' | 'Весь сезон' | 'Подготовка' | 'Мои заявки' | 'Календарь' | 'Портфолио' | 'Документы' | 'Мой профиль'
+type Section = 'Главное' | 'Возможности' | 'Весь сезон' | 'Подготовка' | 'Мои заявки' | 'Календарь' | 'Портфолио' | 'Документы' | 'Мой профиль'
 export type { Profile } from './orbit/workspace'
-const sections: Section[] = ['Обзор', 'Возможности', 'Весь сезон', 'Подготовка', 'Мои заявки', 'Календарь', 'Портфолио', 'Документы', 'Мой профиль']
+const sections: Section[] = ['Главное', 'Возможности', 'Весь сезон', 'Подготовка', 'Мои заявки', 'Календарь', 'Портфолио', 'Документы', 'Мой профиль']
 function opportunityFromUrl(): string | null {
   const id = new URLSearchParams(window.location.hash.slice(1)).get('opportunity')
   return opportunities.some(item => item.id === id) ? id : null
@@ -46,8 +46,9 @@ function sectionFromUrl(): Section {
   const params = new URLSearchParams(window.location.search)
   const hash = new URLSearchParams(window.location.hash.slice(1))
   const section = (hash.get('section') ?? params.get('section')) as Section
+  if (String(section) === 'Обзор') return 'Главное'
   if (!section && seasonFamilies.some(f => f.id === hash.get('world'))) return 'Весь сезон'
-  return sections.includes(section) ? section : params.has('gmail') ? 'Мои заявки' : 'Обзор'
+  return sections.includes(section) ? section : params.has('gmail') ? 'Мои заявки' : 'Главное'
 }
 // A link opened while the calendar is already mounted may point to a different
 // day. Scope its local state and the scroll-restoration observer to that link.
@@ -70,7 +71,7 @@ function routeFamilies(value: unknown): SeasonFamilyId[] {
 // always opens on its own, without sending the student out of the cabinet.
 const returnNames: Partial<Record<Section, string>> = {
   'Весь сезон': 'К расписанию', 'Мои заявки': 'К заявкам',
-  'Календарь': 'К календарю', 'Обзор': 'К обзору', 'Возможности': 'К возможностям',
+  'Календарь': 'К календарю', 'Главное': 'На главную', 'Возможности': 'К возможностям',
   'Мой профиль': 'К профилю', 'Портфолио': 'К портфолио', 'Документы': 'К документам',
 }
 
@@ -95,7 +96,7 @@ function shouldOpenPlusFromUrl(): boolean {
   return params.has('plus') || [...hash.keys()].some(name => /^(?:postupish-)?plus$/i.test(name))
 }
 const navigation = [
-  { title: 'Обзор', icon: House },
+  { title: 'Главное', icon: House },
   { title: 'Возможности', icon: LayoutGrid },
   { title: 'Весь сезон', icon: Route },
   { title: 'Мои заявки', icon: Layers },
@@ -344,8 +345,8 @@ export default function ProductApp() {
     [focusFamilies, personalAudience, profile.interests, seasonSubscriptions])
   // Editing recommendations is not a new account. Keeping completion intact
   // lets a student leave mid-edit without ever losing their home screen.
-  const editingInterests = profile.complete && section === 'Обзор' && editTopics
-  const onboarding = section === 'Обзор' && (!profile.complete || editingInterests)
+  const editingInterests = profile.complete && section === 'Главное' && editTopics
+  const onboarding = section === 'Главное' && (!profile.complete || editingInterests)
   const step = editingInterests ? 2 : introStep
   const locationName = editingInterests ? 'Интересы' : onboarding ? 'Знакомство' : section
   useEffect(() => {
@@ -443,13 +444,13 @@ export default function ProductApp() {
   }
   const finishInterestEdit = () => {
     addCustom()
-    if (history.state?.fromSection === 'Обзор') {
+    if (history.state?.fromSection === 'Главное') {
       history.back()
       return
     }
     const hash = new URLSearchParams(location.hash.slice(1))
     hash.delete('edit')
-    hash.set('section', 'Обзор')
+    hash.set('section', 'Главное')
     history.replaceState(history.state, '', '#' + hash.toString())
     setEditTopics(false)
   }
@@ -518,14 +519,14 @@ export default function ProductApp() {
   }
   const renderSection = () => {
     switch (section) {
-      case 'Обзор':
+      case 'Главное':
         return (
           <Overview {...overviewLinks}
             universityIds={profile.universityIds} onUniversitiesChange={universityIds => update({ universityIds })}
             name={profile.name} savedIds={savedIds} participation={participation}
             onTrack={startTracking} onUpdate={updateParticipation} onRemove={stopTracking} onOpen={openOpportunity}
             onExplore={() => switchSection('Возможности')}
-            onEditInterests={() => navigate('Обзор', undefined, { edit: 'interests' })} isPremium={devPremium} />
+            onEditInterests={() => navigate('Главное', undefined, { edit: 'interests' })} isPremium={devPremium} />
         )
       case 'Портфолио':
       case 'Документы':
@@ -650,11 +651,11 @@ export default function ProductApp() {
         <button type="button" className="orbit-link" aria-label="Повторить сохранение" onClick={() => setSaveAttempt(n => n + 1)}>Повторить</button>
       </p>}
       <main id="product-content" ref={main} tabIndex={-1} aria-label={locationName} className={onboarding ? 'p-main p-onboarding' : 'p-main'}>
-        <SectionBoundary key={section} alternative={section === 'Обзор' ? 'Календарь' : 'К обзору'}
-          onLeave={() => switchSection(section === 'Обзор' ? 'Календарь' : 'Обзор')}>
+        <SectionBoundary key={section} alternative={section === 'Главное' ? 'Календарь' : 'На главную'}
+          onLeave={() => switchSection(section === 'Главное' ? 'Календарь' : 'Главное')}>
         {onboarding ? <section className={`p-welcome p-step-${step}`} aria-label={editingInterests ? 'Мои интересы' : 'Первое знакомство'}>
           <div className="orbit-welcome-object"><LiveObject kind="welcome" value={step} count={profile.interests.length} revision={profile.universityIds.length} /></div>
-          <div className="p-stepper">{editingInterests ? <span>Обзор</span> : <>
+          <div className="p-stepper">{editingInterests ? <span>Главное</span> : <>
             <span>Первое знакомство</span><span className="p-step-count">{step} из 4</span>
             <div className="p-step-dots" aria-hidden="true">{[1, 2, 3, 4].map(i => <span key={i} className={i <= step ? 'filled' : ''} />)}</div>
           </>}</div>
@@ -665,13 +666,13 @@ export default function ProductApp() {
             <h1 ref={heading} tabIndex={-1}>{editingInterests ? <>Мои <em>интересы</em></> : <>Что тебе <em>интересно?</em></>}</h1>
             <p className="p-subtitle" aria-live="polite" aria-atomic="true">
               {profile.interests.includes('Экономика') && <span className="orbit-economics-note">В экономику входят финграм и предпринимательство.</span>}
-              <span>{editingInterests ? 'Выбор сразу меняет рекомендации в твоём обзоре.' : 'Можно выбрать сколько угодно и изменить позже.'}</span>
+              <span>{editingInterests ? 'Выбор сразу меняет рекомендации на главной.' : 'Можно выбрать сколько угодно и изменить позже.'}</span>
               {editingInterests && ' Отслеживание не изменится.'}
             </p>
             <InterestChoices selected={profile.interests} onToggle={toggleInterest} />
             <form className="p-custom-interest" onSubmit={e => { e.preventDefault(); addCustom() }}><label htmlFor="custom-interest">Свой вариант (необязательно)</label><div><Pencil size={19} /><input id="custom-interest" maxLength={120} placeholder="Например, бионика" value={custom} onChange={e => setCustom(e.target.value)} />{custom.trim() && <button type="submit" aria-label="Добавить интерес"><Plus size={22} /></button>}</div></form>
           </> : step === 3 ? <>
-            <h1 ref={heading} tabIndex={-1}>Куда хочешь <em>поступить?</em></h1><p className="p-subtitle">Выбранные вузы появятся в обзоре.</p>
+            <h1 ref={heading} tabIndex={-1}>Куда хочешь <em>поступить?</em></h1><p className="p-subtitle">Выбранные вузы появятся на главной.</p>
             <UniversityPicker selected={profile.universityIds} onChange={universityIds => update({ universityIds })} />
           </> : <>
             <h1 ref={heading} tabIndex={-1}>Как тебе <em>удобнее?</em></h1><p className="p-subtitle">Выбирай формат. Или оставь все варианты.</p>
@@ -679,10 +680,10 @@ export default function ProductApp() {
 
           </>}
           <div className="p-welcome-actions">
-            {editingInterests ? <Action onClick={finishInterestEdit}>К обзору</Action> : <>
+            {editingInterests ? <Action onClick={finishInterestEdit}>На главную</Action> : <>
               {step > 1 && <button className="p-back" onClick={() => setStep(step - 1)} aria-label="Предыдущий шаг"><ArrowLeft size={22} /></button>}
-              <Action onClick={advance}>{step === 4 ? 'К моему обзору' : 'Продолжить'}</Action>
-              {step < 4 && <button className="p-text-button" onClick={finish}>Сразу к обзору</button>}
+              <Action onClick={advance}>{step === 4 ? 'На главную' : 'Продолжить'}</Action>
+              {step < 4 && <button className="p-text-button" onClick={finish}>Сразу на главную</button>}
             </>}
           </div>
         </section> : renderSection()}

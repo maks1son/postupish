@@ -4,7 +4,7 @@ import { enamel, alloy, paper, shadow } from './studio'
 
 // Match the pose of the printed plate, even when WebGL starts a moment later.
 const openingTime: Record<PersonalKind, number> = {
-  overview: .84, welcome: .53, profile: .42, portfolio: .13, documents: .81,
+  plus: 1, overview: .84, welcome: .53, profile: .42, portfolio: .13, documents: .81,
 }
 
 const PI = Math.PI
@@ -141,79 +141,95 @@ function event(phase: number, reduced: boolean) {
   return reduced || phase <= 0 || phase >= 1 ? 0 : sin(PI * phase)
 }
 
-// The day's dial rises out of three unequal pressed leaves. The needle
-// describes the next task, not the current time; it settles after a change.
+// A miniature neoclassical campus. The clock, cloth and windows move independently.
 function overview(): Piece {
-  const { group, object, shade } = stage(3.43, -1.29)
-  object.position.y = -.027
-  const dial = place(object, new THREE.Group(), 0, .12, -.77)
-  const rim = alloy(brass, .25)
-  const sun = enamel(red, .24)
-  const alloyRing = alloy(0xe4d4bc, .31)
-  mesh(dial, turned([[0, -.10], [.92, -.10], [.98, -.075], [1, -.023], [.998, .024], [.97, .056],
-    [.922, .076], [.69, .133], [.38, .179], [0, .198]], 96), sun)
-  mesh(dial, hoop(1.002, .021), rim)
-  mesh(dial, hoop(1.108, .011), alloyRing, 0, 0, -.092)
-  const rays = repeats(dial, new THREE.BoxGeometry(.021, .1, .047), rim, 31, (n, i) => {
-    const a = (i - 15) * PI / 28
-    n.position.set(1.183 * sin(a), 1.183 * cos(a), -.085)
-    n.rotation.z = -a
-    n.scale.y = i % 5 === 0 ? 1.72 : .70
-  })
-  const needle = place(dial, new THREE.Group())
-  mesh(needle, new THREE.CylinderGeometry(.013, .018, 1.23, 10), rim, 0, .613, .232)
-  mesh(needle, new THREE.SphereGeometry(.067, 18, 12), alloyRing, 0, 1.117, .232)
-  mesh(needle, new THREE.SphereGeometry(.076, 18, 12), rim, 0, 0, .22)
-  const crest = Array.from({ length: 3 }, () => new Float32Array(57))
-  const leaves = [enamel(tide, .32), paper(cream), enamel(ink, .31)].map((m, i) => {
-    const sheet = skin(object, m, 56, 10, (p, u, v) => {
-      if (i === 2) return .68 + .32 * v
-      const d = Math.max(0, p.y - crest[i + 1][Math.round(u * 56)])
-      return 1 - .63 * Math.exp(-d * 14)
-    })
-    const lip = skin(object, i === 1 ? paper(0xdac6a0) : rim, 56, 3)
-    const offset = [-.67, 2.27, .14][i]
-    const bottom = new Float32Array(57)
-    const height = new Float32Array(57)
-    const depth = new Float32Array(57)
-    return (t: number, push: number, compact: boolean) => {
-      const sway = .33 * sin(.91 * t + 2.35 * i) + .37 * push
-      const w = compact ? 1.627 : 2.071
-      for (let k = 0; k <= 56; k++) {
-        const x = k / 28 - 1
-        bottom[k] = -.302 + .186 * x - (.751 + .089 * i) * (1 - x * x)
-        height[k] = (1 - x * x) ** .68 * (1.12 - .286 * i + .464 * sin(3.16 * x + offset + sway))
-        crest[i][k] = bottom[k] + height[k]
-        depth[k] = .41 * i + .147 * sin(3.69 * x + offset + sway * .48)
+  const {group, object} = stage(3.65,-1.27)
+  const stone = enamel(0xffeed1,.44), trim = enamel(0xfffcf4), roof = enamel(0x086664)
+  const glass = enamel(0x1e3944), gold = alloy(brass), coral = enamel(red)
+  const block = (x:number,y:number,z:number,w:number,h:number,d:number,m:Material) =>
+    mesh(object, new THREE.BoxGeometry(w,h,d),m,x,y,z)
+  object.position.y = -.03
+  for (let n=0;n<3;n++) block(0,-1+n*.082,0,3.8-n*.17,.09,1.67-n*.17,n===0?roof:stone)
+  block(0,-.31,-.18,3.22,.96,.78,stone)
+  const panes = Array.from({length:6},()=>glass.clone())
+  for(const side of [-1,1]){
+    for(let n=0;n<3;n++){
+      const x=side*(.91+n*.27)
+      for(const y of [-.56,-.1]){
+        block(x,y,.23,.163,.284,.048,panes[n+(side>0?3:0)])
+        block(x,y-.15,.25,.199,.027,.09,trim)
+        block(x,y,.26,.013,.28,.012,gold)
       }
-      sheet((p, u, v) => {
-        const k = Math.round(u * 56)
-        p.set(w * (2 * u - 1), bottom[k] + v * height[k], depth[k] + height[k] * (.084 * cos(v * 3.15) - .08 * v))
-      })
-      lip((p, u, v) => {
-        const k = Math.round(u * 56)
-        const r = Math.min(height[k], .03)
-        p.set(w * (2 * u - 1), bottom[k] + height[k] - r * .38 * (1 + cos(v * PI)),
-          depth[k] - .164 * height[k] + r * (.22 + .68 * sin(v * PI)))
-      })
     }
-  }).reverse()
-  return { group, update(time, _dt, s) {
-    const t = s.reduced ? openingTime.overview : time
-    const push = event(s.phase, s.reduced)
-    const lift = sin(.79 * t)
-    dial.position.x = -.146 + .12 * sin(.54 * t)
-    dial.position.y = .116 + .066 * lift + .076 * push + (s.completed ? .04 : 0)
-    dial.rotation.set(.095 * cos(.74 * t), -.22 + .14 * sin(.83 * t), -.067)
-    rays.rotation.z = .034 * sin(.7 * t) + .18 * push
-    needle.rotation.z = (s.completed ? -.99 : -.55 - .037 * Math.min(7, s.count)) + .154 * sin(.72 * t) - .46 * push
-    sun.emissive.setHex(0x751601)
-    // The light follows the hand rather than rocking the whole instrument.
-    sun.emissiveIntensity = .095 + .043 * sin((t - openingTime.overview) * 1.44) + .20 * push
-    leaves.forEach(l => l(t, push, s.compact))
-    object.scale.setScalar(s.compact ? .91 : .975)
-    shade.scale.x = s.compact ? .8 : 1
-  } }
+    block(side*1.17,.23,-.18,1.02,.105,.94,trim)
+    block(side*1.17,.315,-.18,.99,.09,.9,roof)
+    block(side*1.17,-.33,.23,.9,.047,.09,trim)
+    for(let i=0;i<2;i++){
+      const x=side*(1.55-i*.26)
+      block(x,-.665,.487,.034,.23,.034,gold)
+      mesh(object,new THREE.SphereGeometry(.138,16,12),i?roof:enamel(0x33988a),x,-.492,.487).scale.y=i?1:1.55
+    }
+  }
+  block(0,-.17,-.02,1.39,1.25,.84,trim)
+  block(0,-.2,.41,1.28,1.02,.048,roof)
+  block(0,-.41,.444,.37,.67,.04,glass)
+  for(const x of [-.59,-.355,.355,.59]){
+    mesh(object,new THREE.CylinderGeometry(.064,.082,.96,16),trim,x,-.18,.61)
+    for(const y of [-.68,.32]) block(x,y,.61,.189,.078,.2,stone)
+  }
+  for(let i=0;i<3;i++) block(0,-.806+i*.067,.65,1.55-.08*i,.076,.57-.135*i,trim)
+  block(0,.405,.16,1.65,.105,1.32,trim)
+  const pediment = new THREE.Shape()
+  pediment.moveTo(-.87,0); pediment.lineTo(0,.415); pediment.lineTo(.87,0); pediment.closePath()
+  mesh(object,slab(pediment,1.34,.014),coral,0,.465,.155)
+  mesh(object,slab(pediment,.02,.008),stone,0,.495,.839).scale.set(.8,.73,1)
+  mesh(object,hoop(.09,.018,32),gold,0,.612,.873)
+  block(0,.821,-.255,.57,.53,.53,stone)
+  block(0,1.078,-.255,.685,.065,.66,roof)
+  mesh(object,new THREE.SphereGeometry(.306,28,14,0,TAU,0,PI/2),roof,0,1.11,-.255).scale.y=.78
+  mesh(object,new THREE.CircleGeometry(.17,36),glass,0,.89,.02)
+  mesh(object,hoop(.17,.019,36),gold,0,.89,.03)
+  const hands=[.085,.134].map(len=>mesh(object,new THREE.BoxGeometry(.016,len,.014).translate(0,len/2,0),trim,0,.89,.046))
+  block(0,1.49,-.255,.02,.37,.02,gold)
+  const cloth=new THREE.PlaneGeometry(.43,.2,16,1).translate(.215,0,0)
+  coral.side=THREE.DoubleSide
+  mesh(object,cloth,coral,0,1.56,-.255)
+  const pos=cloth.attributes.position
+  return {group,update(time,_dt,s){
+    const t=s.reduced?0:time
+    object.scale.setScalar(s.compact?.75:.89)
+    object.rotation.set(.22+.036*sin(t*.71),-.27+.265*sin(t*.6),0)
+    object.position.y=-.12+.05*sin(t*1.2)
+    hands[0].rotation.z=.62-t*.09
+    hands[1].rotation.z=-.85-t*1.08
+    panes.forEach((p,i)=>{p.emissive.setHex(0xffa43e);p.emissiveIntensity=.9*Math.pow((1+cos(t*1.8-i*1.05))/2,4)})
+    for(let i=0;i<pos.count;i++){
+      const x=pos.getX(i)
+      pos.setZ(i,x*.17*sin(17*x-4*t))
+      pos.setY(i,(i<17?.1:-.1)+x*.08*cos(13*x-4*t))
+    }
+    pos.needsUpdate=true
+    cloth.computeVertexNormals()
+  }}
+}
+
+function plus(): Piece {
+  const {group,object}=stage(2.65,-1.32,.16)
+  const cross=new THREE.Shape()
+  const a=.315
+  const path=[[-a,1],[a,1],[a,a],[1,a],[1,-a],[a,-a],[a,-1],[-a,-1],[-a,-a],[-1,-a],[-1,a],[-a,a]]
+  path.forEach(([x,y],i)=>i?cross.lineTo(x,y):cross.moveTo(x,y))
+  cross.closePath()
+  const layers=[alloy(0xffb679,.18),enamel(0xa41f09),alloy(0xffdfb8,.16),enamel(0xff4821,.19)]
+    .map((m,i)=>mesh(object,slab(cross,i===3?.18:.075,.047),m))
+  let progress=0
+  return {group,update(t,dt,s){
+    progress+=(s.value-progress)*(1-Math.exp(-dt*10))
+    if(s.reduced)t=0
+    object.rotation.set(.32*cos(t*.85),-.47+.48*sin(t*.94)+progress*PI*1.75,.15*sin(t*.7)-.18)
+    object.position.y=.095*sin(t*1.6)
+    layers.forEach((l,i)=>{l.position.z=(i-1.5)*(.21+.08*(1+sin(t*1.6))+.21*sin(progress*PI));l.rotation.z=(i-1.5)*.11*sin(t*1.6)})
+  }}
 }
 
 // The four setup steps are four resting angles of the same unbound leaf.
@@ -660,5 +676,5 @@ function documents(): Piece {
 }
 
 export function makePersonal(kind: PersonalKind): Piece {
-  return { ...({ overview, welcome, profile, portfolio, documents })[kind](), openingTime: openingTime[kind] }
+  return { ...({ plus, overview, welcome, profile, portfolio, documents })[kind](), openingTime: openingTime[kind] }
 }

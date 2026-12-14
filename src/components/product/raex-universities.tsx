@@ -1,3 +1,7 @@
+import { TiltedGridHero } from '@/components/ui/tilted-grid-hero'
+import { universityImages } from './universities'
+import { useIllustrationPause } from './orbit/motion-preference'
+import campusCredits from '../../../public/images/campus/credits.json'
 import { useState } from 'react'
 import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronRight, Heart, Search, X } from 'lucide-react'
 import { sitePath } from '@/lib/site-path'
@@ -105,7 +109,7 @@ export default function RaexUniversities({ rank, previous, universityQuery, only
     <header className="ex-intro">
       <div className="ex-intro-title">
         <button type="button" className="ex-back raex-back" onClick={onBack}><ArrowLeft size={17} /> {previous === 'catalog' ? 'К поиску' : 'Возможности'}</button>
-        <h1 className="orbit-title" id="raex-title" tabIndex={-1}>Вузы России</h1>
+        <h1 className="orbit-title" id="raex-title" tabIndex={-1}>Топ-100 вузов</h1>
         <button type="button" className="ex-marked" aria-label="Избранное" aria-pressed={onlyFavorites}
           onClick={() => { setLastSaved(0); onFilter({ onlyFavorites: !onlyFavorites }) }}>
           <Heart size={18} fill={onlyFavorites ? 'currentColor' : 'none'} />Избранное <span>{favorites.length}</span>
@@ -126,6 +130,7 @@ export default function RaexUniversities({ rank, previous, universityQuery, only
       </div>
     </header>
     {alert}
+    <CampusStrip />
     <div className="ex-section-title">
       <h2 className="orbit-subhead">Топ-100 · RAEX 2026</h2>
       <p className="orbit-meta" role="status">Найдено: {visible.length}</p>
@@ -203,4 +208,14 @@ export default function RaexUniversities({ rank, previous, universityQuery, only
     </div>
     {rank === 2 || rank === 3 || rank === 4 ? <RaexGallerySupplement rank={rank} name={fullName} /> : !photos && <RaexCampusPhoto key={rank} rank={rank} name={fullName} />}
   </article>
+}
+
+function CampusStrip() {
+  const [paused, setPaused] = useIllustrationPause()
+  return <div className="rank-strip">
+    <TiltedGridHero images={universityImages} speed={6} tileHeight={77} axis={50} aspectRatio={1.55} curve={54} fade={6} paused={paused}
+      renderImageOverlay={image => <span className="campus-name">{image.alt}</span>} />
+    <div><details><summary>Фото кампусов и авторы</summary>{campusCredits.filter(c => universityImages.some(i=>i.src.endsWith('/'+c.file))).map(c=><p key={c.file}><a href={c.source} target="_blank" rel="noreferrer">{c.alt} · {c.author}</a> · {c.license}</p>)}</details>
+    <button type="button" onClick={()=>setPaused(!paused)}>{paused?'Продолжить движение':'Пауза'}</button></div>
+  </div>
 }

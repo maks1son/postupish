@@ -574,7 +574,7 @@ export default function Opportunities({ grade, audience, dismissedIds, savedIds,
     visit({ ...defaults, view: 'universities', rank, universityQuery: query })
   }
   const item = itemById.get(route.id)
-  const backNames: Record<string, string> = { 'Обзор': 'К обзору', 'Весь сезон': 'К расписанию', 'Мои заявки': 'К заявкам', 'Календарь': 'К календарю' }
+  const backNames: Record<string, string> = { 'Главное': 'На главную', 'Весь сезон': 'К расписанию', 'Мои заявки': 'К заявкам', 'Календарь': 'К календарю' }
   const backText = route.previous === 'catalog' ? 'К списку' : route.previous === 'college' ? 'К вузу' :
     backNames[history.state?.fromSection] || (history.state?.fromSection ? 'Назад' : 'К возможностям')
   const heading = route.saved ? 'Сохранённое' : 'Возможности'
@@ -623,12 +623,17 @@ export default function Opportunities({ grade, audience, dismissedIds, savedIds,
       </header>
 
       {feed ? <>
-        <nav className="ex-jumps" aria-label="Разделы возможностей">
+        <nav className="campus-portals" aria-label="Разделы возможностей">
           <button className="o-everything" id="ex-catalog" type="button" onClick={() => browse()}>
-            Каталог <span className="orbit-time">{catalog.length}</span><ArrowUpRight size={18} />
+            <span className="portal-eyebrow">{catalog.length} в каталоге <ArrowUpRight size={21}/></span>
+            <strong>Каталог</strong>
+            <span className="portal-sub">Олимпиады, конкурсы и гранты</span>
+            <span className="portal-tabs" aria-hidden="true"><i/><i/><i/></span>
           </button>
           <button className="raex-entry-head" id="ex-universities" type="button" onClick={() => universities()}>
-            Топ-100 вузов <ArrowUpRight size={18} />
+            <span className="portal-eyebrow">RAEX · 2026 <ArrowUpRight size={21}/></span>
+            <strong>Топ-100 вузов</strong>
+            <span className="portal-sub">Рейтинг, олимпиады и льготы</span>
           </button>
         </nav>
 
