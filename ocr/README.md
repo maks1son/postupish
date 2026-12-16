@@ -1,0 +1,1 @@
+Russian OCR model from the `4.0.0_best_int` distribution of `@tesseract.js-data/rus@1.0.0` ([distribution](https://github.com/naptha/tessdata), [upstream](https://github.com/tesseract-ocr/tessdata_best)). The model is redistributed under Apache 2.0. The browser downloads this static file only when it needs OCR.

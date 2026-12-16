@@ -1,0 +1,3 @@
+- challenges.jpg — [фоторепортаж Сириуса о финале «Больших вызовов»](https://sochisirius.ru/news/7661).
+- constellation.jpg — [фоторепортаж Сириуса о конкурсе «Созвездие»](https://sochisirius.ru/news/7626).
+- talent.jpg — иллюстрация imagegen. Запрос: Wide editorial photograph-style illustration for a Russian education product card about a digital portfolio competition, not an actual event photo. Close-up desk with open laptop showing abstract project thumbnails without legible text, small handmade electronics prototype, folded engineering sketches. No people, no logos, neutral daylight, deep graphite and subtle coral accents, premium authentic student maker workspace.
